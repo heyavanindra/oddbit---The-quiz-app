@@ -265,3 +265,125 @@
     touch-action: manipulation;
   }
 }
+
+/* Hand-drawn paper highlighter stroke (SVG displacement edges + ink-pool start + multiply blend) */
+.marker-stroke {
+  filter: url(#highlighter-rough);
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+
+.marker-stroke-selected {
+  background: linear-gradient(90deg, #a78bfa 0%, #c5bdff 16%, #ccc5ff 100%);
+}
+
+.marker-stroke-correct {
+  background: linear-gradient(90deg, #86e3a3 0%, #b7f0c7 16%, #c3f5d1 100%);
+}
+
+.marker-stroke-wrong {
+  background: linear-gradient(90deg, #ffa8a1 0%, #ffd5d2 16%, #ffdedb 100%);
+}
+
+.dark .marker-stroke {
+  mix-blend-mode: normal;
+  opacity: 0.94;
+}
+
+.dark .marker-stroke-selected {
+  background: linear-gradient(90deg, #6254d6 0%, #4d41b3 18%, #4539a3 100%);
+}
+
+.dark .marker-stroke-correct {
+  background: linear-gradient(90deg, #2b7543 0%, #235734 18%, #1e4b2d 100%);
+}
+
+.dark .marker-stroke-wrong {
+  background: linear-gradient(90deg, #7f2c2c 0%, #5e2424 18%, #521f1f 100%);
+}
+
+/* Practice Cover Banner surface — CSS-driven so Frame 0 matches Day/Night with zero flash */
+.practice-banner-surface {
+  background:
+    radial-gradient(80% 80% at 88% 15%, #ded8ff 0%, transparent 62%),
+    linear-gradient(155deg, #c5bdff 0%, #d9d3ff 58%, #e7e6ff 100%);
+}
+
+.dark .practice-banner-surface {
+  background:
+    radial-gradient(80% 80% at 88% 15%, rgba(140, 142, 255, 0.24) 0%, transparent 64%),
+    linear-gradient(155deg, #262146 0%, #1d1a34 60%, #171625 100%);
+}
+
+/* Shared-element View Transitions (/test <-> /test/[slug]) */
+.vt-test-card {
+  view-transition-class: test-card;
+}
+
+.vt-test-banner {
+  view-transition-class: test-banner;
+}
+
+.vt-test-title {
+  view-transition-class: test-title;
+}
+
+::view-transition-group(.test-card),
+::view-transition-group(.test-banner),
+::view-transition-group(.test-title) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  overflow: clip;
+}
+
+::view-transition-image-pair(.test-card),
+::view-transition-image-pair(.test-banner) {
+  isolation: isolate;
+}
+
+::view-transition-old(.test-card),
+::view-transition-new(.test-card),
+::view-transition-old(.test-banner),
+::view-transition-new(.test-banner) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 768px) {
+  ::view-transition-group(.test-card) {
+    border-radius: 30px;
+  }
+
+  ::view-transition-group(.test-banner) {
+    border-radius: 29px 29px 24px 24px;
+  }
+}
+
+::view-transition-old(.test-title),
+::view-transition-new(.test-title) {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.test-card),
+  ::view-transition-group(.test-banner),
+  ::view-transition-group(.test-title),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 140ms;
+  }
+
+  ::view-transition-group(*) {
+    animation-name: none;
+  }
+}

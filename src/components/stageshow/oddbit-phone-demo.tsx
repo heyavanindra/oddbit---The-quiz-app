@@ -95,7 +95,6 @@ export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" 
         const top = TOPS[PICK];
         return (
           <>
-            <div className="ob-wash" />
             <Phone
               width={layout === "compact" ? 326 : 316}
               dark={isDark}

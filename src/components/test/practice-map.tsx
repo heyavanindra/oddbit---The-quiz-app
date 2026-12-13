@@ -15,7 +15,7 @@ export interface PracticeMapProps {
 }
 
 const FIT_OPTIONS = {
-  padding: { top: 28, bottom: 28, left: 20, right: 20 },
+  padding: { top: 16, bottom: 16, left: 16, right: 16 },
   duration: 0,
 };
 
@@ -66,7 +66,7 @@ export function PracticeMap(props: PracticeMapProps) {
   return (
     <div
       style={{ boxShadow: "var(--shadow-capsule)" }}
-      className="relative h-[34dvh] min-h-[240px] max-h-[320px] w-full overflow-hidden rounded-[20px] border border-border bg-map-ocean lg:h-[380px] lg:max-h-[400px]"
+      className="relative h-[32dvh] min-h-[235px] max-h-[300px] w-full overflow-hidden rounded-[20px] border border-border bg-map-ocean lg:h-[400px] lg:max-h-[420px]"
     >
       <MapErrorBoundary key={attempt} onRetry={() => setAttempt((n) => n + 1)}>
         <Map
@@ -74,11 +74,11 @@ export function PracticeMap(props: PracticeMapProps) {
           styles={practiceMapStyles}
           bounds={INDIA_BOUNDS}
           fitBoundsOptions={FIT_OPTIONS}
-          minZoom={2.2}
+          minZoom={2}
           maxZoom={7.5}
           maxBounds={[
-            [56, 0],
-            [108, 46],
+            [36, -6],
+            [128, 52],
           ]}
           dragRotate={false}
           touchPitch={false}

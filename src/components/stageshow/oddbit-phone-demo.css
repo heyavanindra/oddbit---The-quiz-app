@@ -4,22 +4,7 @@
   & .ss-stage {
     --ob-open: cubic-bezier(0.3, 0.75, 0.1, 1);
     overflow: hidden;
-    border-radius: 20px;
-    background: var(--ss-well);
-  }
-
-  .ob-wash {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(65% 50% at 50% 0%, rgba(197, 189, 255, 0.34), transparent 70%),
-      radial-gradient(60% 50% at 50% 100%, rgba(83, 71, 230, 0.08), transparent 72%);
-  }
-
-  & .ss-stage[data-theme="dark"] .ob-wash {
-    background:
-      radial-gradient(65% 50% at 50% 0%, rgba(140, 142, 255, 0.16), transparent 70%),
-      radial-gradient(60% 50% at 50% 100%, rgba(190, 181, 255, 0.08), transparent 72%);
+    background: transparent;
   }
 
   /* Pinned bottom bleed: inset one clean gutter from top, centered, runs off bottom */

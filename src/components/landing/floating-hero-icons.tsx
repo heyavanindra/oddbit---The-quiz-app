@@ -221,7 +221,7 @@ const HANGING_CHARMS: HangingCharmItem[] = [
     pointer: {
       text: "start test",
       direction: "right-down",
-      offsetClass: "-top-2 -left-[126px] sm:-left-[138px]",
+      offsetClass: "-top-3 -left-[132px] sm:-left-[150px]",
       textClass: "w-[76px] sm:w-[84px] text-right -rotate-[4deg]",
       arrowClass: "h-[22px] w-[30px] translate-y-2.5",
       delay: 0.94,

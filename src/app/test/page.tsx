@@ -1,10 +1,23 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { PracticeTestPlayer } from "@/components/test/practice-test-player";
+import { connection } from "next/server";
+import { listPublicPracticeSets } from "@/lib/test-repository";
+import { PracticeSetsList } from "@/components/test/practice-sets-list";
 
 export const metadata: Metadata = {
-  title: "Practice Test | Oddbit",
+  title: "Tests | Oddbit",
 };
 
-export default function TestPage() {
-  return <PracticeTestPlayer />;
+async function FreeSetsContent() {
+  await connection();
+  const sets = listPublicPracticeSets({ hasPaidAccess: false });
+  return <PracticeSetsList sets={sets} />;
+}
+
+export default function TestsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
+      <FreeSetsContent />
+    </Suspense>
+  );
 }

@@ -107,6 +107,14 @@ export function PracticeTestResults({
           </button>
 
           <Link
+            href="/test"
+            onClick={() => playTapPop()}
+            className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-background px-6 text-[14.5px] font-semibold text-foreground transition-colors duration-150 hover:border-foreground/40"
+          >
+            Tests
+          </Link>
+
+          <Link
             href="/"
             onClick={() => playTapPop()}
             className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-background px-6 text-[14.5px] font-semibold text-foreground transition-colors duration-150 hover:border-foreground/40"

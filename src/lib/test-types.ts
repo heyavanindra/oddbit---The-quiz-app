@@ -1,6 +1,6 @@
 export type PracticeQuestionType = "map" | "statements" | "pairs";
 export type StaticOrNews = "static" | "news";
-export type FreeOrPaid = "free" | "paid";
+export type SetAccess = "free" | "paid" | null;
 
 export interface QuestionOption {
   id: string;
@@ -13,7 +13,8 @@ export interface QuestionPair {
 }
 
 /**
- * Full server-side question record matching the 14-field JSON schema.
+ * Full server-side question record stored inside src/data/sets/<slug>.json.
+ * Free/paid access is controlled at the set level in src/data/sets.json, never per question.
  * Never sent raw to the browser before test submission.
  */
 export interface PracticeQuestionRecord {
@@ -29,15 +30,41 @@ export interface PracticeQuestionRecord {
   options: QuestionOption[];
   correct_option: string;
   explanation: string;
-  source_url: string;
-  free_or_paid: FreeOrPaid;
+  source_url: string | null;
 }
 
-export interface PracticeTestFile {
-  id: string;
-  title: string;
-  time_limit_minutes: number;
+/**
+ * Per-set server-side question file under src/data/sets/<slug>.json.
+ */
+export interface PracticeSetDataFile {
+  slug: string;
+  name: string;
   questions: PracticeQuestionRecord[];
+}
+
+/**
+ * Set configuration entry in src/data/sets.json.
+ * A set stays hidden while access is null.
+ */
+export interface PracticeSetSettingsEntry {
+  slug: string;
+  name: string;
+  access: SetAccess;
+  time_limit_minutes: number | null;
+}
+
+export interface PracticeSetsSettingsFile {
+  sets: PracticeSetSettingsEntry[];
+}
+
+/**
+ * Public summary shown on the /test sets page (free sets only).
+ */
+export interface PublicPracticeSetSummary {
+  slug: string;
+  name: string;
+  questionCount: number;
+  time_limit_minutes: number;
 }
 
 /**
@@ -79,7 +106,7 @@ export interface GradedQuestionResult {
   correct_option: string;
   outcome: QuestionOutcome;
   explanation: string;
-  source_url: string;
+  source_url: string | null;
 }
 
 export interface GradedTestResult {

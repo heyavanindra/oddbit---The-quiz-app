@@ -5,13 +5,29 @@ import { Check, X } from "lucide-react";
 
 const SWIPE_EASE = [0.22, 1, 0.36, 1] as const;
 
-// Subtle per-row hand-drawn tilt & chisel-tip corner variation so adjacent options feel hand-marked
+// Per-row uneven corners, slight tilt (-1.5deg..1.3deg), and chisel skew so adjacent marks feel hand-drawn
 const STROKE_VARIANTS = [
-  "-rotate-[0.65deg] rounded-tl-[10px] rounded-tr-[7px] rounded-br-[11px] rounded-bl-[8px]",
-  "rotate-[0.45deg] rounded-tl-[8px] rounded-tr-[11px] rounded-br-[8px] rounded-bl-[10px]",
-  "-rotate-[0.5deg] rounded-tl-[11px] rounded-tr-[8px] rounded-br-[9px] rounded-bl-[7px]",
-  "rotate-[0.55deg] rounded-tl-[7px] rounded-tr-[10px] rounded-br-[11px] rounded-bl-[9px]",
-];
+  {
+    rotate: -0.75,
+    skewX: -5.5,
+    borderRadius: "4px 12px 6px 14px / 10px 6px 12px 5px",
+  },
+  {
+    rotate: 0.6,
+    skewX: -4.5,
+    borderRadius: "10px 5px 13px 6px / 6px 11px 5px 10px",
+  },
+  {
+    rotate: -0.55,
+    skewX: -6,
+    borderRadius: "6px 14px 5px 11px / 11px 5px 10px 6px",
+  },
+  {
+    rotate: 0.75,
+    skewX: -5,
+    borderRadius: "12px 6px 10px 5px / 5px 10px 12px 6px",
+  },
+] as const;
 
 export type OptionVisualState = "idle" | "selected" | "correct" | "wrong";
 
@@ -36,19 +52,19 @@ export function HighlighterOptionRow({
   const isCorrect = state === "correct";
   const isWrong = state === "wrong";
 
-  const strokeVariant = STROKE_VARIANTS[index % STROKE_VARIANTS.length];
+  const stroke = STROKE_VARIANTS[index % STROKE_VARIANTS.length];
 
-  const highlightBg = isCorrect
-    ? "bg-[#B7F0C7] dark:bg-[#235734]"
+  const strokeToneClass = isCorrect
+    ? "marker-stroke-correct"
     : isWrong
-      ? "bg-[#FFD5D2] dark:bg-[#5E2424]"
-      : "bg-highlighter";
+      ? "marker-stroke-wrong"
+      : "marker-stroke-selected";
 
   const markedTextClass = isCorrect
     ? "text-[#0A4A21] dark:text-[#D5FCE0]"
     : isWrong
       ? "text-[#7A1020] dark:text-[#FFD6D4]"
-      : "text-highlighter-foreground";
+      : "text-foreground dark:text-[#F7F6F2]";
 
   return (
     <motion.button
@@ -104,9 +120,9 @@ export function HighlighterOptionRow({
         )}
       </span>
 
-      {/* Option text with natural left-to-right paper highlighter swipe */}
+      {/* Option text with organic low-slung rough paper-highlighter swipe */}
       <span
-        className={`relative inline-block px-2 py-0.5 leading-snug font-semibold tracking-[-0.015em] ${
+        className={`relative z-0 inline-block px-1.5 py-0.5 leading-snug font-semibold tracking-[-0.015em] ${
           compact ? "text-[14.5px]" : "text-[15.5px] sm:text-[16px]"
         }`}
       >
@@ -116,15 +132,18 @@ export function HighlighterOptionRow({
           animate={{
             scaleX: isMarked ? 1 : 0,
             opacity: isMarked ? 1 : 0,
+            rotate: stroke.rotate,
+            skewX: stroke.skewX,
           }}
           transition={
             reducedMotion
               ? { duration: 0.08 }
               : isMarked
-                ? { duration: 0.26, ease: SWIPE_EASE }
+                ? { duration: 0.28, ease: SWIPE_EASE }
                 : { duration: 0.15, ease: SWIPE_EASE }
           }
-          className={`pointer-events-none absolute -inset-x-0.5 inset-y-0 origin-left transition-colors duration-200 ${strokeVariant} ${highlightBg}`}
+          style={{ borderRadius: stroke.borderRadius }}
+          className={`marker-stroke pointer-events-none absolute -inset-x-1.5 inset-y-0 -z-10 origin-left ${strokeToneClass}`}
         />
         <span
           className={`relative z-10 transition-colors duration-150 ${
