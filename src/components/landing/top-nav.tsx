@@ -62,10 +62,7 @@ export function TopNav({
 
         {/* Navigation links + tactile controls */}
         <div className="flex items-center gap-3 sm:gap-6">
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-6 md:flex"
-          >
+          <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-6">
             <Link
               href="/quiz"
               className="text-[14px] font-semibold text-foreground transition-colors duration-150 hover:text-ink-accent"
@@ -74,15 +71,9 @@ export function TopNav({
             </Link>
             <Link
               href="/#phone-demo"
-              className="text-[14px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="hidden text-[14px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground md:inline-flex"
             >
-              Experience
-            </Link>
-            <Link
-              href="/#why-oddbit"
-              className="text-[14px] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
-            >
-              Why Oddbit
+              Map quiz preview
             </Link>
           </nav>
 

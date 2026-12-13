@@ -15,7 +15,7 @@ type FilterId = "all" | "map" | "trivia";
 
 const FILTERS: { id: FilterId; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "map", label: "Maps" },
+  { id: "map", label: "Map quizzes" },
   { id: "trivia", label: "Trivia" },
 ];
 
@@ -57,8 +57,6 @@ export function QuizDirectory() {
     );
   }, [filter]);
 
-  const totalCount = BUILT_IN_QUIZZES.length;
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -68,19 +66,9 @@ export function QuizDirectory() {
           {/* Editorial Header */}
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-[540px]">
-              <p className="text-[12px] font-semibold tracking-[0.08em] text-ink-accent uppercase">
-                Play now · {totalCount} {totalCount === 1 ? "quiz" : "quizzes"}
-              </p>
-              <h1 className="mt-2 text-[34px] leading-[1.08] font-bold tracking-[-0.035em] text-display-muted sm:text-[46px]">
-                Pick a quiz{" "}
-                <span className="font-extrabold text-foreground">
-                  and tap in.
-                </span>
+              <h1 className="text-[34px] leading-[1.08] font-bold tracking-[-0.035em] text-foreground sm:text-[46px]">
+                Pick a quiz
               </h1>
-              <p className="mt-3 text-[15px] leading-[1.55] text-muted-foreground sm:text-[16px]">
-                Interactive maps, pin-drops, and quick trivia — tap any card to
-                play instantly right in your browser.
-              </p>
             </div>
 
             {/* Segmented Filter Pill */}
@@ -143,10 +131,9 @@ export function QuizDirectory() {
         {/* Minimal Footer */}
         <footer className="border-t border-border">
           <div className="mx-auto flex w-full max-w-[1000px] flex-col items-center justify-between gap-3 px-4 py-7 text-[13px] text-muted-foreground sm:flex-row sm:px-8">
-            <Link href="/" className="inline-flex items-center">
+            <Link href="/" aria-label="Oddbit home" className="inline-flex items-center">
               <Logo className="h-[17px] w-auto text-foreground" aria-hidden />
             </Link>
-            <p>Playful quizzes &amp; interactive maps.</p>
           </div>
         </footer>
       </div>
@@ -181,11 +168,10 @@ function QuizCard({
       <Link
         href={`/quiz/${encodeURIComponent(quiz.id)}`}
         onClick={() => playTapPop()}
-        style={{ boxShadow: "var(--shadow-capsule)" }}
-        className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-[var(--shadow-popover)] active:scale-[0.985]"
+        className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-border bg-card transition-all duration-150 hover:-translate-y-0.5 hover:border-foreground/25 active:scale-[0.985]"
       >
-        {/* Inset Mini Cover Banner matching the Live Quiz aesthetic */}
-        <div className="p-2 pb-0">
+        {/* Flat matte recessed well matching the hero's paper-and-ink craft */}
+        <div className="p-2.5 pb-0">
           <CardCoverArt quiz={quiz} isDark={isDark} />
         </div>
 
@@ -205,7 +191,7 @@ function QuizCard({
                 className="size-3.5 text-ink-accent"
                 strokeWidth={2.2}
               />
-              {quiz.questionCount} stops · {quiz.minutes} min
+              {quiz.questionCount} questions · About {quiz.minutes} min
             </span>
 
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-[12.5px] font-bold text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
@@ -232,132 +218,155 @@ function CardCoverArt({
   const [imgFailed, setImgFailed] = useState(false);
   const showPhoto = Boolean(quiz.coverImage && !imgFailed);
 
-  const bgGradient =
-    quiz.accent === "route"
-      ? isDark
-        ? "radial-gradient(85% 85% at 88% 15%, rgba(140, 142, 255, 0.25) 0%, transparent 65%), linear-gradient(155deg, #262146 0%, #1c1932 62%, #171625 100%)"
-        : "radial-gradient(85% 85% at 88% 15%, #ded8ff 0%, transparent 64%), linear-gradient(155deg, #c5bdff 0%, #d9d3ff 58%, #e7e6ff 100%)"
-      : quiz.accent === "pin"
-        ? isDark
-          ? "radial-gradient(75% 85% at 76% 24%, rgba(254, 149, 20, 0.18) 0%, transparent 64%), linear-gradient(155deg, #1d2038 0%, #191a2c 62%, #151622 100%)"
-          : "radial-gradient(75% 85% at 78% 24%, rgba(254, 149, 20, 0.16) 0%, transparent 64%), linear-gradient(155deg, #d7d2ff 0%, #e7e6ff 56%, #f4f1ea 100%)"
-        : isDark
-          ? "radial-gradient(85% 85% at 20% 20%, rgba(190, 181, 255, 0.20) 0%, transparent 65%), linear-gradient(155deg, #211f35 0%, #1a1a28 65%, #161620 100%)"
-          : "radial-gradient(85% 85% at 20% 20%, #e7e6ff 0%, transparent 65%), linear-gradient(155deg, #f3efe6 0%, #e7e6ff 58%, #d6d0ff 100%)";
+  const inkStroke = isDark ? "#BEB5FF" : "#5347E6";
+  const mutedLine = isDark ? "#383944" : "#D6D3CC";
+  const dotFill = isDark ? "#F7F6F2" : "#141210";
+  const paperFill = isDark ? "#101014" : "#F9F8F4";
 
   return (
-    <div
-      className="relative h-[132px] w-full overflow-hidden rounded-[19px]"
-      style={showPhoto ? undefined : { background: bgGradient }}
-    >
-      {showPhoto && quiz.coverImage && (
-        <>
-          <img
-            src={quiz.coverImage}
-            alt=""
-            onError={() => setImgFailed(true)}
-            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+    <div className="relative h-[136px] w-full overflow-hidden rounded-[16px] border border-border/80 bg-background">
+      {/* Subtle flat drafting dot-grid texture (zero glow, zero gradient) */}
+      {!showPhoto && (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 size-full text-foreground/[0.08]"
+        >
+          <defs>
+            <pattern
+              id={`oddbit-grid-${quiz.id}`}
+              width="16"
+              height="16"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="1.5" cy="1.5" r="1" fill="currentColor" />
+            </pattern>
+          </defs>
+          <rect
+            width="100%"
+            height="100%"
+            fill={`url(#oddbit-grid-${quiz.id})`}
           />
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-black/20"
-          />
-        </>
+        </svg>
       )}
 
-      {/* Subtle bespoke sketchbook artwork per quiz mode */}
+      {showPhoto && quiz.coverImage && (
+        <img
+          src={quiz.coverImage}
+          alt=""
+          onError={() => setImgFailed(true)}
+          className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+      )}
+
+      {/* Flat crisp cartographic / tactile art per quiz mode */}
       {!showPhoto && quiz.accent === "route" && (
         <svg
-          viewBox="0 0 320 132"
+          viewBox="0 0 320 136"
           preserveAspectRatio="none"
           className="pointer-events-none absolute inset-0 size-full"
           aria-hidden
         >
+          {/* Dashed remaining route */}
           <path
-            d="M -10 92 C 56 76, 98 104, 158 66 C 216 30, 266 56, 330 48"
+            d="M 16 102 C 74 86, 110 110, 164 72 C 216 36, 260 64, 304 54"
             fill="none"
-            stroke={isDark ? "#8C8EFF" : "#5347E6"}
+            stroke={mutedLine}
+            strokeWidth="2.4"
+            strokeDasharray="5 6"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+          {/* Solid completed trail */}
+          <path
+            d="M 16 102 C 74 86, 110 110, 164 72"
+            fill="none"
+            stroke={inkStroke}
             strokeWidth="2.6"
-            strokeDasharray="6 6"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            opacity={0.45}
-          />
-          <path
-            d="M -10 92 C 56 76, 98 104, 158 66"
-            fill="none"
-            stroke={isDark ? "#BEB5FF" : "#5347E6"}
-            strokeWidth="2.8"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
+          {/* Start & end flat waypoint nodes */}
           <circle
-            cx="158"
-            cy="66"
-            r="13"
-            fill={isDark ? "#BEB5FF" : "#5347E6"}
-            opacity="0.18"
+            cx="54"
+            cy="94"
+            r="4"
+            fill={paperFill}
+            stroke={inkStroke}
+            strokeWidth="2.2"
           />
           <circle
-            cx="158"
-            cy="66"
-            r="5.8"
-            fill="#FE9514"
-            stroke={isDark ? "#F7F6F2" : "#141210"}
+            cx="264"
+            cy="55"
+            r="4"
+            fill={paperFill}
+            stroke={mutedLine}
             strokeWidth="2"
+          />
+          {/* Active flat tangerine stop pin (solid stroke, zero glow) */}
+          <circle
+            cx="164"
+            cy="72"
+            r="6.2"
+            fill="#FE9514"
+            stroke={dotFill}
+            strokeWidth="2.2"
           />
         </svg>
       )}
 
       {!showPhoto && quiz.accent === "pin" && (
         <svg
-          viewBox="0 0 320 132"
+          viewBox="0 0 320 136"
           preserveAspectRatio="xMidYMid slice"
           className="pointer-events-none absolute inset-0 size-full"
           aria-hidden
         >
+          {/* Clean hairline distance rings (zero glow fill) */}
           <circle
             cx="212"
-            cy="74"
-            r="52"
+            cy="76"
+            r="46"
             fill="none"
-            stroke={isDark ? "#8C8EFF" : "#5347E6"}
-            strokeWidth="1.5"
+            stroke={mutedLine}
+            strokeWidth="1.4"
             strokeDasharray="4 5"
-            opacity="0.32"
           />
           <circle
             cx="212"
-            cy="74"
-            r="28"
-            fill={isDark ? "#8C8EFF" : "#5347E6"}
-            opacity="0.12"
+            cy="76"
+            r="24"
+            fill="none"
+            stroke={inkStroke}
+            strokeWidth="1.5"
+            opacity="0.65"
           />
+          {/* Measurement line */}
           <line
-            x1="96"
-            y1="92"
+            x1="102"
+            y1="94"
             x2="212"
-            y2="74"
-            stroke={isDark ? "#BEB5FF" : "#5347E6"}
+            y2="76"
+            stroke={inkStroke}
             strokeWidth="2.2"
-            strokeDasharray="5 5"
+            strokeDasharray="4 5"
             strokeLinecap="round"
-            opacity="0.7"
           />
+          {/* Guess dot */}
           <circle
-            cx="96"
-            cy="92"
-            r="5.5"
-            fill={isDark ? "#BEB5FF" : "#5347E6"}
-            stroke={isDark ? "#101014" : "#FFFFFF"}
+            cx="102"
+            cy="94"
+            r="5"
+            fill={inkStroke}
+            stroke={paperFill}
             strokeWidth="2"
           />
+          {/* Target dot */}
           <circle
             cx="212"
-            cy="74"
-            r="7"
+            cy="76"
+            r="6.2"
             fill="#FE9514"
-            stroke={isDark ? "#F7F6F2" : "#141210"}
+            stroke={dotFill}
             strokeWidth="2.2"
           />
         </svg>
@@ -366,49 +375,30 @@ function CardCoverArt({
       {!showPhoto && quiz.accent === "trivia" && (
         <div
           aria-hidden
-          className="pointer-events-none absolute right-5 bottom-4 flex items-center gap-2"
+          className="pointer-events-none absolute right-5 bottom-4.5 flex items-end gap-2.5"
         >
-          {["1", "2", "3"].map((num, idx) => (
-            <span
-              key={num}
-              className={`inline-flex size-9 items-center justify-center rounded-xl border text-[13px] font-bold tabular-nums shadow-xs ${
-                idx === 1
-                  ? "-translate-y-1.5 border-ink-accent bg-ink-accent text-white"
-                  : isDark
-                    ? "border-white/15 bg-white/10 text-white/80"
-                    : "border-border bg-card/90 text-foreground/75"
-              }`}
-            >
-              {num}
-            </span>
-          ))}
+          <span className="inline-flex size-10 -rotate-4 items-center justify-center rounded-[12px] border border-border bg-card text-[13.5px] font-bold text-muted-foreground tabular-nums">
+            1
+          </span>
+          <span className="inline-flex size-11 -translate-y-1.5 rotate-3 items-center justify-center rounded-[13px] border-2 border-foreground bg-highlighter text-[15px] font-extrabold text-highlighter-foreground tabular-nums">
+            2
+          </span>
+          <span className="inline-flex size-10 rotate-4 items-center justify-center rounded-[12px] border border-border bg-card text-[13.5px] font-bold text-muted-foreground tabular-nums">
+            3
+          </span>
         </div>
       )}
 
-      {/* Top Row: Tag Pill + Corner Arrow */}
-      <div className="relative z-10 flex items-center justify-between p-3">
+      {/* Top-Left Crisp Matte Tag Pill */}
+      <div className="relative z-10 flex items-center p-3">
         <span
-          className={`inline-flex h-7 items-center rounded-full px-2.5 text-[11.5px] font-semibold backdrop-blur-md ${
+          className={`inline-flex h-7 items-center rounded-full px-2.5 text-[11.5px] font-semibold ${
             showPhoto
-              ? "bg-black/40 text-white"
-              : isDark
-                ? "bg-white/12 text-[#F7F6F2]"
-                : "bg-card/85 text-foreground"
+              ? "bg-black/65 text-white"
+              : "border border-border bg-card text-foreground"
           }`}
         >
           {quiz.tag}
-        </span>
-
-        <span
-          className={`inline-flex size-8 items-center justify-center rounded-full backdrop-blur-md transition-transform duration-150 group-hover:scale-105 ${
-            showPhoto
-              ? "bg-black/35 text-white"
-              : isDark
-                ? "bg-white/12 text-[#F7F6F2]"
-                : "bg-[#141210]/10 text-[#141210]"
-          }`}
-        >
-          <ArrowUpRight className="size-4" strokeWidth={2.3} />
         </span>
       </div>
     </div>

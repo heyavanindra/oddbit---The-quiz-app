@@ -49,17 +49,10 @@ export function QuizResults({
         )
       : null;
 
-  const headline =
-    accuracy >= 85
-      ? "Spot-on run."
-      : accuracy >= 60
-        ? "Sharp eye."
-        : "Good warm-up.";
-
   const handleShare = async () => {
     playChimeCorrect();
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const text = `I scored ${correctCount}/${total} (${accuracy}%) on "${pack.title}" on Oddbit!`;
+    const text = `I got ${correctCount} of ${total} right in ${pack.title} on Oddbit. Can you beat my score?`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -100,6 +93,7 @@ export function QuizResults({
         >
           <span className="text-[30px] font-extrabold tracking-[-0.04em] text-highlighter-foreground tabular-nums">
             {correctCount}/{total}
+            <span className="sr-only"> correct</span>
           </span>
           {/* Subtle decorative sparks */}
           <span
@@ -114,15 +108,8 @@ export function QuizResults({
           {pack.title}
         </p>
         <h1 className="mt-1.5 text-[32px] leading-[1.12] font-extrabold tracking-[-0.03em] text-foreground sm:text-[40px]">
-          {headline}
+          Your results
         </h1>
-        <p className="mt-2 max-w-[420px] text-[15px] text-muted-foreground">
-          You got{" "}
-          <span className="font-semibold text-foreground tabular-nums">
-            {correctCount} of {total}
-          </span>{" "}
-          right ({accuracy}% accuracy).
-        </p>
 
         {/* Compact 3-stat strip */}
         <dl className="mt-6 grid w-full grid-cols-3 gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-[var(--shadow-capsule)]">
@@ -144,7 +131,7 @@ export function QuizResults({
           </div>
           <div className="flex flex-col items-center">
             <dt className="text-[11.5px] font-medium text-muted-foreground">
-              {avgDistance !== null ? "Avg pin error" : "Questions"}
+              {avgDistance !== null ? "Average distance" : "Questions"}
             </dt>
             <dd className="mt-0.5 text-[20px] font-extrabold tracking-[-0.02em] text-foreground tabular-nums">
               {avgDistance !== null ? `${avgDistance} km` : total}
@@ -170,7 +157,7 @@ export function QuizResults({
                   className="inline-flex items-center gap-2"
                 >
                   <Check className="size-4 text-correct" strokeWidth={2.6} />
-                  Result copied!
+                  Score copied
                 </motion.span>
               ) : (
                 <motion.span
@@ -182,7 +169,7 @@ export function QuizResults({
                   className="inline-flex items-center gap-2"
                 >
                   <Share2 className="size-4" strokeWidth={2.1} />
-                  Share result
+                  Share score
                 </motion.span>
               )}
             </AnimatePresence>
@@ -206,7 +193,7 @@ export function QuizResults({
       <section className="mt-10">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[14px] font-bold tracking-[-0.01em] text-foreground">
-            Question review
+            Review your answers
           </h2>
           <span className="text-[12.5px] font-medium text-muted-foreground tabular-nums">
             {correctCount} right · {total - correctCount} missed

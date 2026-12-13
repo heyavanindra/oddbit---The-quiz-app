@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "india-atlas",
   "title": "India Atlas Mix",
-  "description": "Six quick rounds blending pin-drops, map points, state selection, and sharp trivia.",
+  "description": "Find parks and lakes on the map and answer trivia about India’s geography.",
   "version": 1,
   "questions": [
     {

@@ -246,7 +246,7 @@ export function QuizCoverBanner({
             type="button"
             onClick={onToggleTheme}
             aria-label={
-              isDark ? "Switch to Day Paper" : "Switch to Night Ink"
+              isDark ? "Switch to light mode" : "Switch to dark mode"
             }
             className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-all active:scale-90 ${iconButtonClass}`}
           >

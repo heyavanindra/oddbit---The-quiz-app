@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { QuizDirectory } from "@/components/quiz/quiz-directory";
 
 export const metadata: Metadata = {
-  title: "Quizzes — Oddbit",
-  description:
-    "Browse interactive map quizzes, pin-drops, and quick trivia decks on Oddbit.",
+  title: "Quizzes | Oddbit",
+  description: "Pick a map quiz or try a round of trivia.",
 };
 
 export default function QuizzesPage() {

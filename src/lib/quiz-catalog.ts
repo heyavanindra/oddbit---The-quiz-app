@@ -18,8 +18,8 @@ export const BUILT_IN_QUIZZES: BuiltInQuizMeta[] = [
     id: "india-atlas",
     title: "India Atlas Mix",
     description:
-      "Six quick rounds blending pin-drops, map points, state selection, and sharp river trivia.",
-    tag: "Map + Trivia",
+      "Find parks and lakes on the map and answer trivia about India’s geography.",
+    tag: "Map and trivia",
     kind: "mixed",
     accent: "route",
     questionCount: 6,
@@ -30,8 +30,8 @@ export const BUILT_IN_QUIZZES: BuiltInQuizMeta[] = [
     id: "india-landmarks",
     title: "India Pin-Drop",
     description:
-      "Drop pins across ten verifiable Indian rivers, mountain passes, parks, wetlands, and coasts.",
-    tag: "Pin Drop",
+      "Drop pins on Indian landmarks, from Dhuandhar Falls to Kanyakumari.",
+    tag: "Pin drop",
     kind: "map",
     accent: "pin",
     questionCount: 10,
@@ -42,8 +42,8 @@ export const BUILT_IN_QUIZZES: BuiltInQuizMeta[] = [
     id: "quick-odd-bits",
     title: "Quick Odd Bits",
     description:
-      "Five snappy trivia questions across cities, design, oceans, and odd facts for a sixty-second break.",
-    tag: "Fast Trivia",
+      "Try five trivia questions, from the world’s deepest trench to the planet that spins on its side.",
+    tag: "Trivia",
     kind: "trivia",
     accent: "trivia",
     questionCount: 5,
@@ -59,21 +59,33 @@ export async function fetchQuizPack(
 
   const meta = BUILT_IN_QUIZZES.find((q) => q.id === normalized);
   if (!meta) {
-    return { pack: null, error: "We couldn't find that quiz." };
+    return {
+      pack: null,
+      error: "We couldn’t find that quiz. Check the link or pick another quiz below.",
+    };
   }
 
   try {
     const res = await fetch(meta.path, { cache: "no-store" });
     if (!res.ok) {
-      return { pack: null, error: "Could not load this quiz right now." };
+      return {
+        pack: null,
+        error: "Try refreshing the page or choose another quiz below.",
+      };
     }
     const data = await res.json();
     const validated = parseAndValidateQuiz(data, meta.id);
     if (!validated.ok) {
-      return { pack: null, error: "This quiz is temporarily unavailable." };
+      return {
+        pack: null,
+        error: "This quiz is unavailable. Choose another quiz below.",
+      };
     }
     return { pack: validated.pack };
   } catch {
-    return { pack: null, error: "Failed to load quiz data." };
+    return {
+      pack: null,
+      error: "Try refreshing the page or choose another quiz below.",
+    };
   }
 }

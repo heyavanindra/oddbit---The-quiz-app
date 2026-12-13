@@ -345,8 +345,8 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                   onClick={toggleTheme}
                   aria-label={
                     theme === "dark"
-                      ? "Switch to Day Paper"
-                      : "Switch to Night Ink"
+                      ? "Switch to light mode"
+                      : "Switch to dark mode"
                   }
                   className="inline-flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:opacity-85 active:scale-95"
                 >
@@ -408,11 +408,8 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
           {/* Not Found Fallback */}
           {!loading && !pack && (
             <div className="mx-auto w-full max-w-[540px] px-4 py-10 sm:px-6 sm:py-14">
-              <p className="text-[12.5px] font-semibold tracking-[0.06em] text-ink-accent uppercase">
-                Quiz not found
-              </p>
-              <h1 className="mt-2 text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-foreground sm:text-[34px]">
-                Pick a quiz to start playing.
+              <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-foreground sm:text-[34px]">
+                Couldn’t open quiz
               </h1>
               {loadError && (
                 <p className="mt-2 text-[14.5px] text-muted-foreground">
@@ -472,7 +469,7 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
             >
               {/* Full-Bleed Top Cover Banner with Rounded Bottom Corners */}
               <QuizCoverBanner
-                kicker={`Stop ${currentIndex + 1} of ${totalQuestions} · ${question.category}`}
+                kicker={`Question ${currentIndex + 1} of ${totalQuestions} · ${question.category}`}
                 title={question.title ?? pack.title}
                 coverImage={question.coverImage ?? pack.coverImage}
                 progress={routeProgress}
@@ -517,12 +514,12 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                       <p className="mt-1.5 pl-6 text-[13px] text-muted-foreground sm:text-[13.5px]">
                         {question.type === "pin" &&
                           (pinGuess
-                            ? "Pin placed — tap anywhere else to adjust, or lock it in."
-                            : "Tap anywhere on the map to drop your pin.")}
+                            ? "Tap a different spot to move your pin."
+                            : "Tap the map to drop a pin.")}
                         {question.type === "map-point" &&
-                          "Tap a dot on the map or pick an option below."}
+                          "Choose a dot on the map or a location below."}
                         {question.type === "map-region" &&
-                          "Tap a state directly on the map or search below."}
+                          "Choose a region on the map or search below."}
                       </p>
                     )}
 
@@ -702,8 +699,8 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             type="text"
                             value={regionQuery}
                             onChange={(e) => setRegionQuery(e.target.value)}
-                            placeholder="Or search a state / UT..."
-                            aria-label="Filter states and union territories"
+                            placeholder="Search states and territories"
+                            aria-label="Search states and union territories"
                             className="h-11 w-full rounded-[14px] border border-border bg-background pr-4 pl-10 text-[16px] text-foreground placeholder:text-placeholder outline-none focus:border-ink-accent sm:text-[14px]"
                           />
                         </div>
@@ -732,7 +729,7 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             })}
                             {filteredStates.length === 0 && (
                               <span className="px-2 py-1 text-[13px] text-muted-foreground">
-                                No matching state found.
+                                No matches. Try a different name.
                               </span>
                             )}
                           </div>
@@ -782,10 +779,10 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             {question.type === "pin" &&
                             typeof lastResult.distanceKm === "number"
                               ? lastResult.correct
-                                ? `Spot on · ${formatDistance(lastResult.distanceKm, question.radiusKm)} away`
+                                ? `Correct · ${formatDistance(lastResult.distanceKm, question.radiusKm)} away`
                                 : `${formatDistance(lastResult.distanceKm, question.radiusKm)} away · ${lastResult.correctLabel}`
                               : lastResult.correct
-                                ? "Correct!"
+                                ? "Correct"
                                 : `Answer: ${lastResult.correctLabel}`}
                           </p>
                         </div>
@@ -803,7 +800,7 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             rel="noreferrer"
                             className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-ink-accent hover:underline"
                           >
-                            Verify source
+                            Read source
                             <ExternalLink className="size-3" />
                           </a>
                         )}
@@ -905,15 +902,15 @@ function PrimaryQuizAction({
 }) {
   const idleLabel =
     question.type === "pin"
-      ? "Tap map to drop a pin"
+      ? "Drop a pin"
       : question.type === "map-region"
-        ? "Tap a state on the map"
+        ? "Choose a region"
         : question.type === "map-point"
-          ? "Pick a spot on the map"
+          ? "Choose a location"
           : "Check answer";
 
   const readyLabel =
-    question.type === "pin" ? "Lock in pin" : "Check answer";
+    question.type === "pin" ? "Check pin" : "Check answer";
 
   const nextLabel = isLast ? "See results" : "Next question";
 
