@@ -1,0 +1,76 @@
+/* Oddbit Stageshow Look — binds Stageshow kit tokens directly to Oddbit's
+   Day Paper (light) and Night Ink (dark) design tokens and Goeist typefaces. */
+
+.look-oddbit .ss-stage {
+  --ss-font: var(--font-goeist-sans), system-ui, -apple-system, sans-serif;
+  --ss-mono: var(--font-goeist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ss-canvas: #f9f8f4;
+  --ss-surface: #ffffff;
+  --ss-chrome: #f3f1ec;
+  --ss-well: #eeece7;
+  --ss-raised: #ffffff;
+
+  --ss-line: rgba(20, 18, 16, 0.1);
+  --ss-line-faint: rgba(20, 18, 16, 0.055);
+
+  --ss-text-strong: #141210;
+  --ss-text: #5c5953;
+  --ss-text-faint: #8d8a85;
+  --ss-icon: #5c5953;
+  --ss-icon-faint: #8d8a85;
+
+  --ss-accent: #5347e6;
+  --ss-accent-2: #c5bdff;
+  --ss-accent-soft: #e7e6ff;
+  --ss-accent-text: #3e33bf;
+
+  --ss-success: #35d06a;
+  --ss-success-soft: #e0f7e4;
+  --ss-success-text: #006224;
+
+  --ss-danger: #ea363f;
+  --ss-danger-soft: #ffe8e6;
+  --ss-danger-text: #ac0d27;
+
+  --ss-warning: #fe9514;
+  --ss-warning-soft: #fff2de;
+  --ss-warning-text: #995400;
+
+  --ss-radius-sm: 8px;
+  --ss-radius-md: 11px;
+  --ss-radius-lg: 14px;
+  --ss-radius-window: 16px;
+  --ss-radius-pill: 999px;
+}
+
+.dark .look-oddbit .ss-stage,
+.look-oddbit .ss-stage[data-theme="dark"] {
+  --ss-canvas: #101014;
+  --ss-surface: #1a1b1f;
+  --ss-chrome: #202127;
+  --ss-well: #16171c;
+  --ss-raised: #25252b;
+
+  --ss-line: rgba(247, 246, 242, 0.11);
+  --ss-line-faint: rgba(247, 246, 242, 0.06);
+
+  --ss-text-strong: #f7f6f2;
+  --ss-text: #aca9a2;
+  --ss-text-faint: #7f7b74;
+  --ss-icon: #aca9a2;
+  --ss-icon-faint: #7f7b74;
+
+  --ss-accent: #8c8eff;
+  --ss-accent-2: #beb5ff;
+  --ss-accent-soft: #292544;
+  --ss-accent-text: #c5bdff;
+
+  --ss-success: #35d06a;
+  --ss-success-soft: #102b18;
+  --ss-success-text: #61d580;
+
+  --ss-danger: #ef4444;
+  --ss-danger-soft: #391919;
+  --ss-danger-text: #ff7f7b;
+}

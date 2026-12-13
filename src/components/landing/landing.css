@@ -1,0 +1,177 @@
+/* Scoped landing page motion primitives — GPU-composited, phone-safe,
+   and fully honoring prefers-reduced-motion. */
+
+@keyframes oddbit-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes oddbit-tile-pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--tile-y, 0px) + 10px)) rotate(var(--tile-rot, 0deg)) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--tile-y, 0px)) rotate(var(--tile-rot, 0deg)) scale(1);
+  }
+}
+
+@keyframes oddbit-stroke-draw {
+  from {
+    stroke-dashoffset: var(--dash-len, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes oddbit-flourish-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Signature word-swap blur-in + staggered sticker vertical hop */
+@keyframes oddbit-word-enter {
+  0% {
+    opacity: 0.25;
+    filter: blur(5px);
+    transform: scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+@keyframes oddbit-sticker-hop {
+  0% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.78) rotate(-15deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-9px) scale(1.08) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-6deg);
+  }
+}
+
+.oddbit-hero-fade {
+  animation: oddbit-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.oddbit-arc-tile {
+  transform: translateY(var(--tile-y, 0px)) rotate(var(--tile-rot, 0deg));
+  animation: oddbit-tile-pop 440ms cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay, 80ms) both;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oddbit-arc-tile:hover {
+    transform: translateY(calc(var(--tile-y, 0px) - 5px)) rotate(var(--tile-rot, 0deg)) scale(1.07);
+  }
+
+  .oddbit-pill:hover .oddbit-pill-sticker {
+    transform: translateY(-2px) scale(1.11) rotate(-12deg);
+  }
+}
+
+.oddbit-pill-sticker {
+  transform: rotate(-6deg);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.oddbit-word-swap {
+  animation: oddbit-word-enter 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.oddbit-sticker-hop {
+  animation: oddbit-sticker-hop 320ms cubic-bezier(0.22, 1.25, 0.36, 1) 45ms both;
+}
+
+/* Centerpiece hand-drawn SVG stroke animations */
+.oddbit-draw-squircle {
+  --dash-len: 280;
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: oddbit-stroke-draw 500ms cubic-bezier(0.45, 0, 0.2, 1) 520ms forwards;
+}
+
+.oddbit-draw-hatch {
+  --dash-len: 920;
+  stroke-dasharray: 920;
+  stroke-dashoffset: 920;
+  animation: oddbit-stroke-draw 760ms cubic-bezier(0.25, 0.85, 0.35, 1) 920ms forwards;
+}
+
+.oddbit-draw-curl {
+  --dash-len: 120;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: oddbit-stroke-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) 1580ms forwards;
+}
+
+.oddbit-pop-flourish {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: oddbit-flourish-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms forwards;
+}
+
+.oddbit-draw-arrow {
+  --dash-len: 80;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: oddbit-stroke-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 780ms forwards;
+}
+
+.oddbit-draw-arrow-late {
+  --dash-len: 90;
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: oddbit-stroke-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 960ms forwards;
+}
+
+.oddbit-yours-label {
+  opacity: 0;
+  animation: oddbit-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) 900ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oddbit-hero-fade,
+  .oddbit-arc-tile,
+  .oddbit-word-swap,
+  .oddbit-sticker-hop,
+  .oddbit-draw-squircle,
+  .oddbit-draw-hatch,
+  .oddbit-draw-curl,
+  .oddbit-pop-flourish,
+  .oddbit-draw-arrow,
+  .oddbit-draw-arrow-late,
+  .oddbit-yours-label {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    filter: none !important;
+  }
+}

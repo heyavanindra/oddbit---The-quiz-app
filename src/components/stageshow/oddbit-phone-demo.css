@@ -1,0 +1,458 @@
+/* Scoped styles for OddbitPhoneDemo (modeled on stageshow gold phone-touch). */
+
+.ob-demo {
+  & .ss-stage {
+    --ob-open: cubic-bezier(0.3, 0.75, 0.1, 1);
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--ss-well);
+  }
+
+  .ob-wash {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(65% 50% at 50% 0%, rgba(197, 189, 255, 0.34), transparent 70%),
+      radial-gradient(60% 50% at 50% 100%, rgba(83, 71, 230, 0.08), transparent 72%);
+  }
+
+  & .ss-stage[data-theme="dark"] .ob-wash {
+    background:
+      radial-gradient(65% 50% at 50% 0%, rgba(140, 142, 255, 0.16), transparent 70%),
+      radial-gradient(60% 50% at 50% 100%, rgba(190, 181, 255, 0.08), transparent 72%);
+  }
+
+  /* Pinned bottom bleed: inset one clean gutter from top, centered, runs off bottom */
+  .ob-phone {
+    position: absolute;
+    top: 32px;
+    left: 52px;
+  }
+
+  & .ss-stage[data-layout="compact"] .ob-phone {
+    top: 16px;
+    left: 16px;
+  }
+
+  .ob-phone .ss-phone__status {
+    transition: color 0.3s ease;
+  }
+
+  .ob-phone[data-open] .ss-phone__status {
+    color: #141210;
+  }
+
+  /* ---- Route list screen ---- */
+
+  .ob-list {
+    position: absolute;
+    inset: 0;
+    background: var(--ss-canvas);
+    transition: opacity 0.55s ease;
+  }
+
+  .ob-list[data-back] {
+    opacity: 0.52;
+  }
+
+  .ob-head {
+    position: absolute;
+    top: 66px;
+    right: 32px;
+    left: 32px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .ob-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .ob-mini-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ss-text-strong);
+  }
+
+  .ob-head__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ob-title {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 34px;
+    color: var(--ss-text-strong);
+  }
+
+  .ob-progress-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--ss-well);
+    font-family: var(--ss-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ss-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ob-card,
+  .ob-slot {
+    position: absolute;
+    left: 16px;
+    width: calc(100% - 32px);
+    height: 122px;
+    border-radius: 20px;
+  }
+
+  .ob-card {
+    display: grid;
+    align-content: center;
+    gap: 8px;
+    padding: 16px;
+    background: var(--ss-surface);
+    border: 1px solid var(--ss-line);
+    box-sizing: border-box;
+  }
+
+  .ob-card--next {
+    opacity: 0.85;
+  }
+
+  .ob-card__top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .ob-stop-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ss-well);
+    color: var(--ss-text);
+    flex: none;
+  }
+
+  .ob-stop-dot--done {
+    background: var(--ss-success-soft);
+    color: var(--ss-success-text);
+  }
+
+  .ob-card__name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 22px;
+    color: var(--ss-text-strong);
+  }
+
+  /* ---- Expanding Istanbul card -> full quiz ---- */
+
+  .ob-press {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.18s ease;
+    will-change: transform;
+  }
+
+  .ob-phone:has(.ob-slot[data-pressed]) .ob-press {
+    transform: scale(0.97);
+  }
+
+  .ob-detail {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .ob-detail__inner {
+    position: relative;
+    min-height: 100%;
+    background: var(--ss-surface);
+    will-change: transform;
+    transition: transform 0.58s var(--ob-open), background-color 0.18s ease-out;
+  }
+
+  .ob-detail:not([data-open]) .ob-detail__inner {
+    background-color: transparent;
+    transition: transform 0.58s var(--ob-open), background-color 0.16s ease-out 0.08s;
+  }
+
+  .ob-detail:not([data-open]) .ob-body {
+    opacity: 0;
+    transition: opacity 0.08s ease-out;
+  }
+
+  /* Oddbit Periwinkle Highlighter Hero Banner */
+  .ob-hero {
+    position: relative;
+    height: 212px;
+    background:
+      radial-gradient(80% 80% at 88% 15%, #ded8ff 0%, transparent 62%),
+      linear-gradient(155deg, #c5bdff 0%, #d9d3ff 58%, #e7e6ff 100%);
+    transition: clip-path 0.58s var(--ob-open);
+    overflow: hidden;
+  }
+
+  .ob-map-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ob-close {
+    position: absolute;
+    top: 62px;
+    right: 18px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(20, 18, 16, 0.12);
+    color: #141210;
+    opacity: 0;
+    transition: opacity 0.28s ease, transform 0.15s ease;
+  }
+
+  .ob-detail[data-open] .ob-close {
+    opacity: 1;
+    transition-delay: 0.22s, 0s;
+  }
+
+  .ob-close[data-pressed] {
+    transform: scale(0.9);
+  }
+
+  .ob-hero__text {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    display: grid;
+    gap: 4px;
+    will-change: transform;
+    transition: transform 0.58s var(--ob-open);
+  }
+
+  .ob-hero__kicker {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 17px;
+    color: #3e33bf;
+  }
+
+  .ob-hero__title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 30px;
+    color: #141210;
+  }
+
+  /* ---- Quiz Body ---- */
+
+  .ob-body {
+    display: grid;
+    gap: 14px;
+    padding: 20px 20px 24px;
+  }
+
+  .ob-question {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 22px;
+    color: var(--ss-text-strong);
+  }
+
+  .ob-options {
+    display: grid;
+    gap: 9px;
+  }
+
+  .ob-option {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 13px;
+    color: var(--ss-text-strong);
+    transition: color 0.18s ease;
+  }
+
+  /* Scale only the surface layer on press so option text never lands on a transform */
+  .ob-option::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid var(--ss-line);
+    background: var(--ss-canvas);
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.14s ease;
+  }
+
+  .ob-option[data-pressed]::before {
+    transform: scale(0.98);
+  }
+
+  .ob-option[data-picked]::before {
+    background: var(--ss-accent-soft);
+    border-color: var(--ss-accent);
+  }
+
+  .ob-option[data-correct] {
+    color: var(--ss-success-text);
+  }
+
+  .ob-option[data-correct]::before {
+    background: var(--ss-success-soft);
+    border-color: var(--ss-success);
+  }
+
+  .ob-option__key {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--ss-surface);
+    border: 1px solid var(--ss-line);
+    font-family: var(--ss-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ss-text);
+    flex: none;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .ob-option[data-picked] .ob-option__key {
+    background: var(--ss-accent);
+    border-color: var(--ss-accent);
+    color: #ffffff;
+  }
+
+  .ob-option[data-correct] .ob-option__key {
+    background: var(--ss-success);
+    border-color: var(--ss-success);
+    color: #141210;
+  }
+
+  .ob-option__label {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  .ob-option__mark {
+    margin-left: auto;
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ss-success);
+    color: #141210;
+    opacity: 0;
+    transform: scale(0.65);
+    transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1.3, 0.36, 1);
+  }
+
+  .ob-option__mark[data-show] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .ob-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
+  .ob-score-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ss-text);
+  }
+
+  .ob-score-val {
+    font-family: var(--ss-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ss-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ob-meter {
+    height: 7px;
+    margin-top: -6px;
+    border-radius: 999px;
+    background: var(--ss-well);
+  }
+
+  .ob-cta {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    height: 46px;
+    margin-top: 2px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+    transition: color 0.2s ease;
+  }
+
+  .ob-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: #141210;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  & .ss-stage[data-theme="dark"] .ob-cta {
+    color: #141210;
+  }
+
+  & .ss-stage[data-theme="dark"] .ob-cta::before {
+    background: #f7f6f2;
+  }
+
+  .ob-cta[data-done] {
+    color: #141210;
+  }
+
+  .ob-cta[data-done]::before {
+    background: #c5bdff;
+  }
+
+  .ob-cta[data-pressed]::before {
+    transform: scale(0.97);
+  }
+}
