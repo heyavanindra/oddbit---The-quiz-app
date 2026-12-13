@@ -91,12 +91,60 @@ export function DieCutSticker({
     case "deck":
       return (
         <StickerFrame className={className}>
-          <g transform="rotate(-6 18 18)">
-            <rect x="7" y="7" width="22" height="22" rx="5.5" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="6" />
-            <rect x="7" y="7" width="22" height="22" rx="5.5" fill="#FFFFFF" stroke="#141210" strokeWidth="2.3" />
-            <rect x="11.5" y="12.5" width="13" height="3.2" rx="1.6" fill="#5347E6" />
-            <rect x="11.5" y="18.2" width="9" height="2.6" rx="1.3" fill="#C5BDFF" />
-            <circle cx="23.5" cy="23.5" r="2.6" fill="#35D06A" stroke="#141210" strokeWidth="1.6" />
+          <g transform="rotate(-7 18 18)">
+            <rect
+              x="5.5"
+              y="6"
+              width="25"
+              height="24"
+              rx="6"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="5.6"
+            />
+            <rect
+              x="5.5"
+              y="6"
+              width="25"
+              height="24"
+              rx="6"
+              fill="#141210"
+              stroke="#141210"
+              strokeWidth="2.2"
+            />
+            <rect
+              x="10"
+              y="11.5"
+              width="12"
+              height="3.2"
+              rx="1.6"
+              fill="#C5BDFF"
+            />
+            <rect
+              x="10"
+              y="17.2"
+              width="8.5"
+              height="2.8"
+              rx="1.4"
+              fill="#FFFFFF"
+              fillOpacity="0.88"
+            />
+            <circle
+              cx="24.5"
+              cy="22.5"
+              r="3.8"
+              fill="#35D06A"
+              stroke="#141210"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M22.9 22.6 24.1 23.8 26.2 21.4"
+              fill="none"
+              stroke="#141210"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </g>
         </StickerFrame>
       );
@@ -245,52 +293,73 @@ export function DieCutSticker({
   }
 }
 
+const INK_ARROWS = {
+  "up-right": {
+    viewBox: "0 0 28 24",
+    shaft: "M3 20.5C11 19.5 18 14 22.5 5",
+    head: "M16.5 5.6 22.8 4.4 24.4 10.6",
+    defaultDelay: 0.72,
+  },
+  "right-down": {
+    viewBox: "0 0 38 30",
+    shaft: "M3 7.5C14.5 6 24.5 11 29.5 23.5",
+    head: "M23.5 21.8 29.8 24.5 32.5 18.2",
+    defaultDelay: 0.9,
+  },
+  "left-down": {
+    viewBox: "0 0 38 30",
+    shaft: "M35 7.5C23.5 6 13.5 11 8.5 23.5",
+    head: "M14.5 21.8 8.2 24.5 5.5 18.2",
+    defaultDelay: 0.82,
+  },
+} as const;
+
+export type InkArrowDirection = keyof typeof INK_ARROWS;
+
 /**
  * Hand-drawn curved electric-indigo ink arrows drawn with motion/react pathLength.
  */
 export function InkArrow({
   direction,
+  delay,
   className = "",
 }: {
-  direction: "up-right" | "right-down";
+  direction: InkArrowDirection;
+  delay?: number;
   className?: string;
 }) {
-  const isUpRight = direction === "up-right";
-  const delay = isUpRight ? 0.72 : 0.9;
+  const arrow = INK_ARROWS[direction];
+  const resolvedDelay = delay ?? arrow.defaultDelay;
 
   return (
     <svg
-      viewBox={isUpRight ? "0 0 28 24" : "0 0 38 30"}
+      viewBox={arrow.viewBox}
       fill="none"
       aria-hidden
       className={`inline-block shrink-0 text-ink-accent ${className}`}
     >
       <motion.path
-        d={
-          isUpRight
-            ? "M3 20.5C11 19.5 18 14 22.5 5"
-            : "M3 7.5C14.5 6 24.5 11 29.5 23.5"
-        }
+        d={arrow.shaft}
         stroke="currentColor"
         strokeWidth="2.1"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.3, delay, ease: INK_EASE }}
+        transition={{ duration: 0.3, delay: resolvedDelay, ease: INK_EASE }}
       />
       <motion.path
-        d={
-          isUpRight
-            ? "M16.5 5.6 22.8 4.4 24.4 10.6"
-            : "M23.5 21.8 29.8 24.5 32.5 18.2"
-        }
+        d={arrow.head}
         stroke="currentColor"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.18, delay: delay + 0.18, ease: INK_EASE }}
+        transition={{
+          duration: 0.18,
+          delay: resolvedDelay + 0.18,
+          ease: INK_EASE,
+        }}
       />
     </svg>
   );
@@ -380,24 +449,58 @@ export function HatchedQuizSquircle({
 }
 
 /**
- * Organic chisel-tip highlighter marker SVG paths behind interactive words.
+ * Organic chisel-tip highlighter marker stroke built as a 3-piece seamless SVG
+ * (un-squished semicircular left cap + subtle wavy middle + rising semicircular right cap)
+ * so short ("quiz") and long ("trivia quiz") pills keep plump, hand-drawn rounded endcaps.
  */
-export function HighlighterStroke({ variant }: { variant: 0 | 1 | 2 }) {
-  const paths = [
-    "M14 11C58 8 158 7 204 10C214 11 218 22 217 34C216 46 209 55 198 56C148 58 64 56 16 58C6 58 2 47 3 34C4 21 6 12 14 11Z",
-    "M12 13C66 10 144 8 206 11C215 12 218 24 216 36C214 48 207 56 196 56C136 57 70 59 15 56C5 55 2 44 3 33C4 22 5 14 12 13Z",
-    "M15 10C62 12 152 6 205 10C215 11 218 22 217 35C216 47 208 56 197 57C142 56 58 58 14 56C5 55 2 45 3 32C4 19 7 10 15 10Z",
+export function HighlighterStroke({ variant = 0 }: { variant?: 0 | 1 | 2 }) {
+  const middlePaths = [
+    // Variant 0: gentle dip in center, soft rise toward right cap
+    "M0 9.5 C34 11.5 66 8 100 5.5 L100 65.5 C68 65 34 67.5 0 67 Z",
+    // Variant 1: slight top arch, smooth organic bottom
+    "M0 9.5 C36 8 64 9 100 5.5 L100 65.5 C64 67 36 65.5 0 67 Z",
+    // Variant 2: subtle S-wave brush stroke
+    "M0 9.5 C30 11 70 7 100 5.5 L100 65.5 C70 64.5 30 68 0 67 Z",
   ];
-  const tilts = ["-rotate-[1.3deg]", "-rotate-[1.7deg]", "-rotate-[1.1deg]"];
+  const tilts = ["-rotate-[1.1deg]", "-rotate-[1.5deg]", "-rotate-[0.9deg]"];
 
   return (
-    <svg
-      viewBox="0 0 220 66"
-      preserveAspectRatio="none"
+    <span
       aria-hidden
-      className={`pointer-events-none absolute -inset-x-[0.24em] -inset-y-[0.06em] z-0 h-[1.14em] w-[calc(100%+0.48em)] ${tilts[variant]}`}
+      className={`pointer-events-none absolute inset-0 z-0 flex items-stretch ${tilts[variant]}`}
     >
-      <path d={paths[variant]} fill="var(--highlighter)" />
-    </svg>
+      {/* Left plump semicircular marker cap (never stretched) */}
+      <svg
+        viewBox="0 0 36 72"
+        preserveAspectRatio="xMaxYMid meet"
+        className="h-full w-auto shrink-0 overflow-visible"
+      >
+        <path
+          d="M36 9.5 C27 9.5 19 9.5 13 13 C3.5 18.5 0.5 31 2.5 45 C4.5 59.5 14 68.5 26 67.5 C30 67.2 33 67 36 67 Z"
+          fill="var(--highlighter)"
+        />
+      </svg>
+
+      {/* Seamless organic wavy body (stretches to exact word width) */}
+      <svg
+        viewBox="0 0 100 72"
+        preserveAspectRatio="none"
+        className="-mx-[1.5px] h-full min-w-[8px] flex-1"
+      >
+        <path d={middlePaths[variant]} fill="var(--highlighter)" />
+      </svg>
+
+      {/* Right plump semicircular marker cap with slight organic upward swell */}
+      <svg
+        viewBox="0 0 38 72"
+        preserveAspectRatio="xMinYMid meet"
+        className="h-full w-auto shrink-0 overflow-visible"
+      >
+        <path
+          d="M0 5.5 C7 4.2 14.5 3 21.5 5.5 C33.5 9.8 38 22.5 36.5 37.5 C35 52.5 26 63.5 12.5 65 C8 65.5 4 65.5 0 65.5 Z"
+          fill="var(--highlighter)"
+        />
+      </svg>
+    </span>
   );
 }

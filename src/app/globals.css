@@ -94,7 +94,7 @@
    ========================================================================== */
 :root {
   /* Neutrals */
-  --background: oklch(0.978 0.005 88);            /* #F9F8F4 warm cotton paper */
+  --background: #f0f8ff;                          /* #F0F8FF crisp alice-blue canvas */
   --foreground: oklch(0.185 0.006 80);            /* #141210 carbon-espresso ink (17.59:1) */
   --card: oklch(1 0 90);                          /* #FFFFFF elevated physical card / capsule */
   --card-foreground: oklch(0.185 0.006 80);       /* #141210 */
@@ -104,10 +104,10 @@
   /* Controls & Surfaces */
   --primary: oklch(0.185 0.006 80);               /* #141210 solid dark CTA pill */
   --primary-foreground: oklch(0.99 0.002 88);     /* #FDFCFA crisp paper-white label */
-  --secondary: oklch(0.942 0.007 86);             /* #EEECE7 warm stone track & icon well */
+  --secondary: #e4effa;                           /* cool sky-mist track & icon well */
   --secondary-foreground: oklch(0.185 0.006 80);  /* #141210 */
-  --muted: oklch(0.942 0.007 86);                 /* #EEECE7 */
-  --muted-foreground: oklch(0.465 0.01 82);       /* #5C5953 body copy & nav links (6.57:1) */
+  --muted: #e4effa;                               /* cool sky-mist muted surface */
+  --muted-foreground: oklch(0.465 0.01 240);      /* cool slate body copy & nav links */
   --accent: oklch(0.935 0.042 288);               /* #E7E6FF soft periwinkle hover/select wash */
   --accent-foreground: oklch(0.185 0.006 80);     /* #141210 */
 
@@ -116,8 +116,8 @@
   --destructive-foreground: oklch(0.99 0.002 88); /* #FDFCFA */
 
   /* Borders & Focus */
-  --border: oklch(0.878 0.007 86);                /* #D9D6D2 warm hairline border */
-  --input: oklch(0.878 0.007 86);                 /* #D9D6D2 */
+  --border: #d2e0ee;                              /* cool hairline border harmonized with #F0F8FF */
+  --input: #d2e0ee;                               /* cool hairline input border */
   --ring: oklch(0.515 0.23 278);                  /* #5347E6 electric indigo focus ring */
 
   /* Oddbit Editorial & Sketchbook Tokens */

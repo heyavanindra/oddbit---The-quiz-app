@@ -5,10 +5,10 @@
   --ss-font: var(--font-goeist-sans), system-ui, -apple-system, sans-serif;
   --ss-mono: var(--font-goeist-sans), system-ui, -apple-system, sans-serif;
 
-  --ss-canvas: #f9f8f4;
+  --ss-canvas: #f0f8ff;
   --ss-surface: #ffffff;
-  --ss-chrome: #f3f1ec;
-  --ss-well: #eeece7;
+  --ss-chrome: #e9f3fc;
+  --ss-well: #e4effa;
   --ss-raised: #ffffff;
 
   --ss-line: rgba(20, 18, 16, 0.1);
