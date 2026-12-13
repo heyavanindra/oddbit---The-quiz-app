@@ -5,7 +5,7 @@
 - **`JsonToPhoneDemo`** (`json-to-phone-demo.tsx`) — adapted from `examples/device-pair` (`<Window />` + `<Code />` JSON editor paired with straddling dark `<Phone />` lockscreen notification, with dedicated `compact` 358px phone layout).
 
 ## Product Adaptations
-- Mapped Oddbit's **Day Paper** (`#F9F8F4`, `#C5BDFF`, `#5347E6`, `#35D06A`, `#FE9514`) and **Night Ink** (`#101014`, `#BEB5FF`, `#8C8EFF`) tokens + **Goeist Sans / Goeist Mono** into `oddbit-look.css`.
+- Mapped Oddbit's **Day Paper** (`#F9F8F4`, `#C5BDFF`, `#5347E6`, `#35D06A`, `#FE9514`) and **Night Ink** (`#101014`, `#BEB5FF`, `#8C8EFF`) tokens + single-font **Goeist Sans** into `oddbit-look.css`.
 - Used Oddbit's real 2×2 odd-bit mark in the phone header and lockscreen notification (no generic placeholder marks).
 
 ## Captured & Verified

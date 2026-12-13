@@ -65,10 +65,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Typography — Goeist Family */
+  /* Typography — Single-Font Discipline (Goeist Sans only; hierarchy via size, weight & tracking) */
   --font-sans: var(--font-goeist-sans);
-  --font-mono: var(--font-goeist-mono);
-  --font-serif: var(--font-goeist-serif);
+  --font-mono: var(--font-goeist-sans);
+  --font-serif: var(--font-goeist-sans);
   --font-heading: var(--font-goeist-sans);
 
   /* Elevation Shadows (Warm-Tinted) */
@@ -264,18 +264,4 @@
   [role="button"] {
     touch-action: manipulation;
   }
-}
-
-/* Goeist Serif Element Shape (ELSH) utilities for playful Oddbit accents */
-.serif-dots-round {
-  font-variation-settings: "ELSH" 0;
-}
-.serif-dots-square {
-  font-variation-settings: "ELSH" 25;
-}
-.serif-dots-triangle {
-  font-variation-settings: "ELSH" 50;
-}
-.serif-dots-heart {
-  font-variation-settings: "ELSH" 100;
 }

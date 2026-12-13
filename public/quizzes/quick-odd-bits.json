@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "id": "quick-odd-bits",
+  "title": "Quick Odd Bits",
+  "description": "Five snappy trivia questions made for a sixty-second phone break.",
+  "version": 1,
+  "questions": [
+    {
+      "id": "strait-istanbul",
+      "type": "mcq",
+      "category": "World Cities",
+      "title": "Istanbul",
+      "prompt": "Which strait divides Istanbul between Europe and Asia?",
+      "options": [
+        { "id": "gibraltar", "label": "Strait of Gibraltar" },
+        { "id": "bosphorus", "label": "Bosphorus Strait" },
+        { "id": "malacca", "label": "Strait of Malacca" },
+        { "id": "hormuz", "label": "Strait of Hormuz" }
+      ],
+      "correctId": "bosphorus",
+      "context": "The 31 km Bosphorus connects the Black Sea to the Sea of Marmara right through the heart of Istanbul."
+    },
+    {
+      "id": "color-paper",
+      "type": "mcq",
+      "category": "Design",
+      "title": "Perceptual Color",
+      "prompt": "Which color space models perceptual lightness and hue more uniformly than HSL?",
+      "options": [
+        { "id": "rgb", "label": "sRGB" },
+        { "id": "cmyk", "label": "CMYK" },
+        { "id": "oklch", "label": "OKLCH" },
+        { "id": "hex", "label": "Hexadecimal" }
+      ],
+      "correctId": "oklch",
+      "context": "OKLCH keeps perceived brightness predictable when rotating hues — making accessible palettes much easier to craft."
+    },
+    {
+      "id": "deepest-trench",
+      "type": "mcq",
+      "category": "Oceans",
+      "title": "Challenger Deep",
+      "prompt": "Challenger Deep, the deepest known point in Earth's oceans, lies in which trench?",
+      "options": [
+        { "id": "tonga", "label": "Tonga Trench" },
+        { "id": "mariana", "label": "Mariana Trench" },
+        { "id": "java", "label": "Java Trench" },
+        { "id": "puerto-rico", "label": "Puerto Rico Trench" }
+      ],
+      "correctId": "mariana",
+      "context": "Located in the western Pacific Ocean, Challenger Deep reaches nearly 10,935 meters below sea level."
+    },
+    {
+      "id": "json-creator",
+      "type": "mcq",
+      "category": "Computing",
+      "title": "Plain JSON",
+      "prompt": "Who popularized the JSON data format in the early 2000s?",
+      "options": [
+        { "id": "crockford", "label": "Douglas Crockford" },
+        { "id": "eich", "label": "Brendan Eich" },
+        { "id": "berners-lee", "label": "Tim Berners-Lee" },
+        { "id": "ritchie", "label": "Dennis Ritchie" }
+      ],
+      "correctId": "crockford",
+      "context": "Crockford documented the minimal subset of JavaScript object notation and launched json.org in 2002."
+    },
+    {
+      "id": "only-letter",
+      "type": "mcq",
+      "category": "Odd Fact",
+      "title": "Sideways Orbit",
+      "prompt": "Which planet in our solar system rotates on its side at an axial tilt of about 98°?",
+      "options": [
+        { "id": "venus", "label": "Venus" },
+        { "id": "mars", "label": "Mars" },
+        { "id": "uranus", "label": "Uranus" },
+        { "id": "neptune", "label": "Neptune" }
+      ],
+      "correctId": "uranus",
+      "context": "Uranus effectively rolls around the Sun on its side, giving each pole 42 straight years of sunlight followed by 42 years of darkness."
+    }
+  ]
+}

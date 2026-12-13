@@ -3,7 +3,7 @@
 
 .look-oddbit .ss-stage {
   --ss-font: var(--font-goeist-sans), system-ui, -apple-system, sans-serif;
-  --ss-mono: var(--font-goeist-mono), ui-monospace, SFMono-Regular, monospace;
+  --ss-mono: var(--font-goeist-sans), system-ui, -apple-system, sans-serif;
 
   --ss-canvas: #f9f8f4;
   --ss-surface: #ffffff;

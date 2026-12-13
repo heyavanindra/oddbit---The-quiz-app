@@ -14,8 +14,10 @@
     "cn": "^0.5.2",
     "goeist": "^0.1.0",
     "lucide-react": "^1.91.0",
+    "maplibre-gl": "^6.22.0",
     "motion": "^15.0.2",
     "next": "16.5.1",
+    "next-view-transitions": "^0.3.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
@@ -23,6 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

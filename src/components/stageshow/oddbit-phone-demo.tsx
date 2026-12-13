@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoMark } from "@/components/brand/logo";
 import {
   Stage,
   Phone,
@@ -75,17 +76,6 @@ const script = async (a: Act<S>) => {
   await a.wait(300);
 };
 
-function OddbitMiniMark() {
-  return (
-    <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden>
-      <rect x="4" y="4" width="18" height="18" rx="5" fill="currentColor" />
-      <rect x="26" y="4" width="18" height="18" rx="5" fill="currentColor" />
-      <rect x="4" y="26" width="18" height="18" rx="5" fill="currentColor" />
-      <circle cx="35" cy="35" r="9" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" }) {
   const isDark = theme === "dark";
 
@@ -117,7 +107,7 @@ export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" 
                 <header className="ob-head">
                   <div className="ob-brand-row">
                     <span className="ob-mini-mark">
-                      <OddbitMiniMark />
+                      <LogoMark width={14} height={14} aria-hidden />
                     </span>
                     <Bar w={78} h={7} r={3.5} tone={3} />
                   </div>

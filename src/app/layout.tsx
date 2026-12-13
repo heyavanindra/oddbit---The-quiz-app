@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { GoeistSans } from "goeist/font/sans";
-import { GoeistMono } from "goeist/font/mono";
-import { GoeistSerif } from "goeist/font/serif";
+import { ViewTransitions } from "next-view-transitions";
 import "./globals.css";
 
 const description = "A shareable quiz app.";
@@ -26,11 +26,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${GoeistSans.variable} ${GoeistMono.variable} ${GoeistSerif.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${GoeistSans.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <Suspense>
+          <ViewTransitions>{children}</ViewTransitions>
+        </Suspense>
+      </body>
     </html>
   );
 }

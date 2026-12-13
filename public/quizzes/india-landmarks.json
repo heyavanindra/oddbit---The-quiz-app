@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "india-landmarks",
+  "title": "India Pin-Drop",
+  "description": "Ten verifiable Indian rivers, mountain passes, parks, wetlands, and coasts.",
+  "version": 1,
+  "questions": [
+    {
+      "id": "dhuandhar-falls",
+      "type": "pin",
+      "category": "Rivers",
+      "title": "Dhuandhar Falls",
+      "prompt": "Where are the Dhuandhar Falls?",
+      "answer": "Dhuandhar Falls",
+      "target": [79.81342, 23.12529],
+      "radiusKm": 50,
+      "context": "The Narmada plunges through the Marble Rocks at Bhedaghat, near Jabalpur in Madhya Pradesh.",
+      "source": "https://www.incredibleindia.gov.in/en/madhya-pradesh/jabalpur/dhuandhar-falls"
+    },
+    {
+      "id": "rohtang-pass",
+      "type": "pin",
+      "category": "Mountain passes",
+      "title": "Rohtang Pass",
+      "prompt": "Where is Rohtang Pass?",
+      "answer": "Rohtang Pass",
+      "target": [77.24639, 32.37139],
+      "radiusKm": 45,
+      "context": "Rohtang Pass links the Kullu Valley with Lahaul in Himachal Pradesh.",
+      "source": "https://himachaltourism.gov.in/destination/manali/"
+    },
+    {
+      "id": "kaziranga-national-park",
+      "type": "pin",
+      "category": "National parks",
+      "title": "Kaziranga",
+      "prompt": "Where is Kaziranga National Park?",
+      "answer": "Kaziranga National Park",
+      "target": [93.41667, 26.66667],
+      "radiusKm": 55,
+      "context": "Kaziranga lies on the Brahmaputra floodplain in Assam and is known for the greater one-horned rhinoceros.",
+      "source": "https://whc.unesco.org/en/list/337"
+    },
+    {
+      "id": "triveni-sangam",
+      "type": "pin",
+      "category": "Rivers",
+      "title": "Triveni Sangam",
+      "prompt": "Where do the Ganga and Yamuna meet?",
+      "answer": "Triveni Sangam, Prayagraj",
+      "target": [81.8875, 25.4225],
+      "radiusKm": 50,
+      "context": "Triveni Sangam is the Ganga–Yamuna confluence at Prayagraj in Uttar Pradesh.",
+      "source": "https://prayagraj.nic.in/about-district/"
+    },
+    {
+      "id": "nathu-la",
+      "type": "pin",
+      "category": "Mountain passes",
+      "title": "Nathu La",
+      "prompt": "Where is Nathu La?",
+      "answer": "Nathu La",
+      "target": [88.83095, 27.38681],
+      "radiusKm": 40,
+      "context": "Nathu La is a Himalayan pass on the historic trade route from Sikkim to the Tibetan Plateau.",
+      "source": "https://www.incredibleindia.gov.in/en/sikkim/gangtok/nathu-la-pass"
+    },
+    {
+      "id": "chilika-lake",
+      "type": "pin",
+      "category": "Wetlands",
+      "title": "Chilika Lake",
+      "prompt": "Where is Chilika Lake?",
+      "answer": "Chilika Lake",
+      "target": [85.33333, 19.7],
+      "radiusKm": 65,
+      "context": "Chilika is a brackish coastal lagoon in Odisha, separated from the Bay of Bengal by a narrow sandbar.",
+      "source": "https://rsis.ramsar.org/ris/229"
+    },
+    {
+      "id": "keoladeo-national-park",
+      "type": "pin",
+      "category": "National parks",
+      "title": "Keoladeo",
+      "prompt": "Where is Keoladeo National Park?",
+      "answer": "Keoladeo National Park",
+      "target": [77.52472, 27.15917],
+      "radiusKm": 45,
+      "context": "This managed wetland at Bharatpur, Rajasthan, provides habitat for resident and migratory birds.",
+      "source": "https://whc.unesco.org/en/list/340"
+    },
+    {
+      "id": "barren-island",
+      "type": "pin",
+      "category": "Islands",
+      "title": "Barren Island",
+      "prompt": "Where is Barren Island?",
+      "answer": "Barren Island",
+      "target": [93.858, 12.278],
+      "radiusKm": 60,
+      "context": "Barren Island is an active volcano in the Andaman Sea, east of the main Andaman Islands.",
+      "source": "https://volcano.si.edu/volcano.cfm?vn=260010"
+    },
+    {
+      "id": "dholavira",
+      "type": "pin",
+      "category": "Landmarks",
+      "title": "Dholavira",
+      "prompt": "Where is the Harappan city of Dholavira?",
+      "answer": "Dholavira",
+      "target": [70.213, 23.887],
+      "radiusKm": 50,
+      "context": "Dholavira stands on Khadir Island in the Great Rann of Kachchh in Gujarat.",
+      "source": "https://whc.unesco.org/en/list/1645/maps/"
+    },
+    {
+      "id": "kanyakumari",
+      "type": "pin",
+      "category": "Coasts",
+      "title": "Kanyakumari",
+      "prompt": "Where is Kanyakumari?",
+      "answer": "Kanyakumari",
+      "target": [77.551, 8.079],
+      "radiusKm": 45,
+      "context": "Kanyakumari sits at the southern tip of mainland India in Tamil Nadu.",
+      "source": "https://www.incredibleindia.gov.in/en/tamil-nadu/kanniyakumari/what-to-see-eat-and-do-in-kanyakumari"
+    }
+  ]
+}

@@ -117,3 +117,28 @@ export function playChimeCorrect(): void {
     osc.stop(start + 0.2);
   });
 }
+
+/**
+ * Soft, non-punitive 80ms low-mid thud for incorrect answers or invalid JSON.
+ */
+export function playThudWrong(): void {
+  if (!getSoundEnabled()) return;
+  const ctx = getContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(190, now);
+  osc.frequency.exponentialRampToValueAtTime(125, now + 0.08);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.09, now + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.09);
+}

@@ -1,0 +1,71 @@
+/* macOS Dock magnification using CSS :has() sibling selectors
+   (adapted from frontendfyi/macos-dock-animation-with-css).
+   Kept in raw CSS because relational :has(+ ...) sibling rules with dynamic
+   --dock-offset-left / --dock-offset-right custom properties are cleanest here. */
+
+.oddbit-dock-item {
+  --dock-size: 56px;
+  width: var(--dock-size);
+  height: var(--dock-size);
+  transition:
+    width 120ms cubic-bezier(0.25, 1, 0.5, 1),
+    height 120ms cubic-bezier(0.25, 1, 0.5, 1),
+    margin-top 120ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.oddbit-dock-item--center {
+  --dock-size: 68px;
+}
+
+@media (min-width: 640px) {
+  .oddbit-dock-item {
+    --dock-size: 64px;
+  }
+
+  .oddbit-dock-item--center {
+    --dock-size: 76px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Hovered icon */
+  .oddbit-dock-item:hover {
+    width: calc(var(--dock-size) + 26px);
+    height: calc(var(--dock-size) + 26px);
+    margin-top: -24px;
+  }
+
+  /* Immediate right neighbor */
+  .oddbit-dock-item:hover + .oddbit-dock-item {
+    width: calc(var(--dock-size) + 15px + var(--dock-offset-right, 0px));
+    height: calc(var(--dock-size) + 15px + var(--dock-offset-right, 0px));
+    margin-top: calc(-14px + var(--dock-offset-right, 0px) * -1);
+  }
+
+  /* Second right neighbor */
+  .oddbit-dock-item:hover + .oddbit-dock-item + .oddbit-dock-item {
+    width: calc(var(--dock-size) + 6px + var(--dock-offset-right, 0px));
+    height: calc(var(--dock-size) + 6px + var(--dock-offset-right, 0px));
+    margin-top: calc(-6px + var(--dock-offset-right, 0px) * -1);
+  }
+
+  /* Immediate left neighbor */
+  .oddbit-dock-item:has(+ .oddbit-dock-item:hover) {
+    width: calc(var(--dock-size) + 15px + var(--dock-offset-left, 0px));
+    height: calc(var(--dock-size) + 15px + var(--dock-offset-left, 0px));
+    margin-top: calc(-14px + var(--dock-offset-left, 0px) * -1);
+  }
+
+  /* Second left neighbor */
+  .oddbit-dock-item:has(+ .oddbit-dock-item + .oddbit-dock-item:hover) {
+    width: calc(var(--dock-size) + 6px + var(--dock-offset-left, 0px));
+    height: calc(var(--dock-size) + 6px + var(--dock-offset-left, 0px));
+    margin-top: calc(-6px + var(--dock-offset-left, 0px) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oddbit-dock-item {
+    transition: none;
+  }
+}
