@@ -32,9 +32,9 @@ const HERO_FADE = {
 };
 
 const WORD_BLUR_SWAP = {
-  initial: { opacity: 0, filter: "blur(5px)", scale: 0.98 },
+  initial: { opacity: 0, filter: "blur(3px)", scale: 0.98 },
   animate: { opacity: 1, filter: "blur(0px)", scale: 1 },
-  exit: { opacity: 0, filter: "blur(5px)", scale: 0.98 },
+  exit: { opacity: 0, filter: "blur(3px)", scale: 0.98 },
   transition: { duration: 0.18, ease: [0.22, 1, 0.36, 1] as const },
 };
 
@@ -113,22 +113,17 @@ export function HeroSection() {
   const interactedRef = useRef(false);
 
   const rawPointerX = useMotionValue(0);
-  const rawPointerY = useMotionValue(0);
   const smoothPointerX = useSpring(rawPointerX, PARALLAX_SPRING);
-  const smoothPointerY = useSpring(rawPointerY, PARALLAX_SPRING);
 
   const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
     rawPointerX.set(nx);
-    rawPointerY.set(ny);
   };
 
   const handlePointerLeave = () => {
     rawPointerX.set(0);
-    rawPointerY.set(0);
   };
 
   // Silent auto-demo swaps shortly after entrance to teach interactivity
@@ -162,16 +157,14 @@ export function HeroSection() {
   };
 
   return (
-    <section
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="relative mx-auto flex min-h-[min(calc(100dvh-4rem),760px)] w-full max-w-[1160px] flex-col items-center justify-center overflow-x-clip px-4 py-28 text-center sm:px-8 sm:py-24"
-    >
-      {/* Tasteful perimeter-floating quiz icons with depth-layered mouse parallax */}
-      <FloatingHeroIcons
-        pointerX={smoothPointerX}
-        pointerY={smoothPointerY}
-      />
+    <div className="w-full overflow-clip border-t border-border/55">
+      <section
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className="relative mx-auto flex min-h-[min(calc(100dvh-4rem),760px)] w-full max-w-[1160px] flex-col items-center justify-center px-4 pt-36 pb-20 text-center sm:px-8 sm:py-24"
+      >
+        {/* Hanging quiz charms dropping on textured cotton threads with real pendulum springs */}
+        <FloatingHeroIcons pointerX={smoothPointerX} />
 
       {/* Centered editorial stage */}
       <div className="relative z-10 flex max-w-[660px] flex-col items-center">
@@ -220,7 +213,7 @@ export function HeroSection() {
           <Link
             href="/quiz"
             onClick={() => playTapPop()}
-            className="group inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[15.5px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="group inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[15.5px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             <span>Browse quizzes</span>
             <ArrowRight
@@ -231,5 +224,6 @@ export function HeroSection() {
         </motion.div>
       </div>
     </section>
+    </div>
   );
 }
