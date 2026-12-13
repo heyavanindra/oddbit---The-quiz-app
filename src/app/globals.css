@@ -316,6 +316,10 @@
 }
 
 /* Shared-element View Transitions (/test <-> /test/[slug]) */
+::view-transition {
+  pointer-events: none;
+}
+
 .vt-test-card {
   view-transition-class: test-card;
 }
@@ -326,6 +330,18 @@
 
 .vt-test-title {
   view-transition-class: test-title;
+}
+
+::view-transition-group(.test-card) {
+  z-index: 10;
+}
+
+::view-transition-group(.test-banner) {
+  z-index: 20;
+}
+
+::view-transition-group(.test-title) {
+  z-index: 30;
 }
 
 ::view-transition-group(.test-card),
@@ -339,24 +355,167 @@
 ::view-transition-image-pair(.test-card),
 ::view-transition-image-pair(.test-banner) {
   isolation: isolate;
+  overflow: clip;
+}
+
+::view-transition-image-pair(.test-card) {
+  background: var(--card);
+}
+
+@keyframes vt-card-radius-open-mobile {
+  from {
+    border-radius: 26px;
+  }
+  to {
+    border-radius: 0px;
+  }
+}
+
+@keyframes vt-card-radius-close-mobile {
+  from {
+    border-radius: 0px;
+  }
+  to {
+    border-radius: 26px;
+  }
+}
+
+@keyframes vt-banner-radius-open-mobile {
+  from {
+    border-radius: 25px 25px 22px 22px;
+  }
+  to {
+    border-radius: 0px 0px 28px 28px;
+  }
+}
+
+@keyframes vt-banner-radius-close-mobile {
+  from {
+    border-radius: 0px 0px 28px 28px;
+  }
+  to {
+    border-radius: 25px 25px 22px 22px;
+  }
+}
+
+:root[data-vt-dir="open"]::view-transition-image-pair(.test-card) {
+  animation: vt-card-radius-open-mobile 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-dir="close"]::view-transition-image-pair(.test-card) {
+  animation: vt-card-radius-close-mobile 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-dir="open"]::view-transition-image-pair(.test-banner) {
+  animation: vt-banner-radius-open-mobile 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+:root[data-vt-dir="close"]::view-transition-image-pair(.test-banner) {
+  animation: vt-banner-radius-close-mobile 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 ::view-transition-old(.test-card),
-::view-transition-new(.test-card),
+::view-transition-new(.test-card) {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: top center;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.test-card) {
+  animation: vt-fade-out 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+::view-transition-new(.test-card) {
+  animation: vt-fade-in 240ms cubic-bezier(0.23, 1, 0.32, 1) 40ms both;
+}
+
 ::view-transition-old(.test-banner),
 ::view-transition-new(.test-banner) {
   height: 100%;
   width: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 @media (min-width: 768px) {
-  ::view-transition-group(.test-card) {
+  @keyframes vt-card-radius-open-desktop {
+    from {
+      border-radius: 26px;
+    }
+    to {
+      border-radius: 30px;
+    }
+  }
+
+  @keyframes vt-card-radius-close-desktop {
+    from {
+      border-radius: 30px;
+    }
+    to {
+      border-radius: 26px;
+    }
+  }
+
+  @keyframes vt-banner-radius-open-desktop {
+    from {
+      border-radius: 25px 25px 22px 22px;
+    }
+    to {
+      border-radius: 29px 29px 24px 24px;
+    }
+  }
+
+  @keyframes vt-banner-radius-close-desktop {
+    from {
+      border-radius: 29px 29px 24px 24px;
+    }
+    to {
+      border-radius: 25px 25px 22px 22px;
+    }
+  }
+
+  ::view-transition-image-pair(.test-card) {
     border-radius: 30px;
   }
 
-  ::view-transition-group(.test-banner) {
+  ::view-transition-image-pair(.test-banner) {
     border-radius: 29px 29px 24px 24px;
+  }
+
+  :root[data-vt-dir="open"]::view-transition-image-pair(.test-card) {
+    animation: vt-card-radius-open-desktop 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  :root[data-vt-dir="close"]::view-transition-image-pair(.test-card) {
+    animation: vt-card-radius-close-desktop 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  :root[data-vt-dir="open"]::view-transition-image-pair(.test-banner) {
+    animation: vt-banner-radius-open-desktop 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  :root[data-vt-dir="close"]::view-transition-image-pair(.test-banner) {
+    animation: vt-banner-radius-close-desktop 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 }
 
@@ -370,7 +529,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 220ms;
+  animation-duration: 240ms;
   animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -378,9 +537,14 @@
   ::view-transition-group(.test-card),
   ::view-transition-group(.test-banner),
   ::view-transition-group(.test-title),
+  ::view-transition-image-pair(.test-card),
+  ::view-transition-image-pair(.test-banner),
+  ::view-transition-old(.test-card),
+  ::view-transition-new(.test-card),
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 140ms;
+    animation-delay: 0ms;
   }
 
   ::view-transition-group(*) {

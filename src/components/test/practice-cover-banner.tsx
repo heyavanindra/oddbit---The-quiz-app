@@ -1,9 +1,9 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Link } from "next-view-transitions";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Clock, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { TestTransitionLink } from "./test-transition-link";
 
 interface PracticeCoverBannerProps {
   /** Small kicker above the title (e.g. "Question 1 of 12 · Biosphere Reserves") */
@@ -240,40 +240,45 @@ export function PracticeCoverBanner({
             )}
           </button>
 
-          <Link
+          <TestTransitionLink
             href="/test"
+            waitForReady="test-list"
+            transitionDirection="close"
+            prefetch={true}
             aria-label="Tests"
             className={`inline-flex size-8 items-center justify-center rounded-full transition-all active:scale-90 sm:size-9 ${iconButtonClass}`}
           >
             <X className="size-[16px]" strokeWidth={2.4} />
-          </Link>
+          </TestTransitionLink>
         </div>
       </div>
 
-      {/* Bottom-Left Kicker & Title */}
+      {/* Bottom-Left Kicker & Title (<h1> renders directly at opacity: 1 so View Transition snapshots crisp text on frame 0) */}
       <div className="absolute right-5 bottom-4 left-5 z-10 md:right-6 md:bottom-4 md:left-6">
-        <motion.div
-          key={`${kicker}-${title}`}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <p className="text-[13px] font-semibold tracking-[-0.01em] text-[#3E33BF] dark:text-[#BEB5FF]">
-            {kicker}
-          </p>
-          <h1
-            style={
-              transitionSlug
-                ? ({
-                    viewTransitionName: `test-title-${transitionSlug}`,
-                  } as CSSProperties)
-                : undefined
-            }
-            className="vt-test-title mt-0.5 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#141210] sm:text-[29px] dark:text-[#F7F6F2]"
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={kicker}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="text-[13px] font-semibold tracking-[-0.01em] text-[#3E33BF] dark:text-[#BEB5FF]"
           >
-            {title}
-          </h1>
-        </motion.div>
+            {kicker}
+          </motion.p>
+        </AnimatePresence>
+        <h1
+          style={
+            transitionSlug
+              ? ({
+                  viewTransitionName: `test-title-${transitionSlug}`,
+                } as CSSProperties)
+              : undefined
+          }
+          className="vt-test-title mt-0.5 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#141210] sm:text-[29px] dark:text-[#F7F6F2]"
+        >
+          {title}
+        </h1>
       </div>
     </div>
   );

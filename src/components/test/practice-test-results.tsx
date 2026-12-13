@@ -9,6 +9,7 @@ import {
   type GradedTestResult,
 } from "@/lib/test-types";
 import { playTapPop } from "@/lib/sound";
+import { TestTransitionLink } from "./test-transition-link";
 
 function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60);
@@ -106,13 +107,16 @@ export function PracticeTestResults({
             Retake
           </button>
 
-          <Link
+          <TestTransitionLink
             href="/test"
+            waitForReady="test-list"
+            transitionDirection="close"
+            prefetch={true}
             onClick={() => playTapPop()}
             className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-background px-6 text-[14.5px] font-semibold text-foreground transition-colors duration-150 hover:border-foreground/40"
           >
             Tests
-          </Link>
+          </TestTransitionLink>
 
           <Link
             href="/"

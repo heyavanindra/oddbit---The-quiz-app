@@ -20,6 +20,7 @@ import {
 } from "@/lib/sound";
 import type { PublicPracticeSetSummary } from "@/lib/test-types";
 import { PracticeBannerRoute } from "./practice-cover-banner";
+import { TestTransitionLink } from "./test-transition-link";
 
 const THEME_KEY = "oddbit:theme";
 
@@ -69,7 +70,10 @@ export function PracticeSetsList({
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div
+      data-vt-ready="test-list"
+      className="flex min-h-dvh flex-col bg-background text-foreground"
+    >
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-[1040px] items-center justify-between px-4 sm:px-6">
           <Link
@@ -132,8 +136,11 @@ export function PracticeSetsList({
           >
             {sets.map((set) => (
               <li key={set.slug}>
-                <Link
+                <TestTransitionLink
                   href={`/test/${set.slug}`}
+                  waitForReady={`test-player:${set.slug}`}
+                  transitionDirection="open"
+                  prefetch={true}
                   onClick={() => playTapPop()}
                   style={
                     {
@@ -206,7 +213,7 @@ export function PracticeSetsList({
                       />
                     </span>
                   </div>
-                </Link>
+                </TestTransitionLink>
               </li>
             ))}
           </ul>

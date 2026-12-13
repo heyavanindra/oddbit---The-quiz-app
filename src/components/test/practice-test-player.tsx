@@ -8,7 +8,6 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { Link } from "next-view-transitions";
 import {
   AnimatePresence,
   MotionConfig,
@@ -43,6 +42,7 @@ import {
 import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeMap } from "./practice-map";
 import { PracticeTestResults } from "./practice-test-results";
+import { TestTransitionLink } from "./test-transition-link";
 
 const THEME_KEY = "oddbit:theme";
 const SESSION_PREFIX = "oddbit:practice-test:";
@@ -552,8 +552,11 @@ export function PracticeTestPlayer({
         {!isActiveTest && (
           <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur-md">
             <div className="mx-auto flex h-14 w-full max-w-[1020px] items-center justify-between gap-3 px-4 sm:px-8">
-              <Link
+              <TestTransitionLink
                 href="/test"
+                waitForReady="test-list"
+                transitionDirection="close"
+                prefetch={true}
                 aria-label="Tests"
                 className="inline-flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 text-[14px] font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
               >
@@ -563,7 +566,7 @@ export function PracticeTestPlayer({
                 />
                 <LogoMark className="size-[18px] text-foreground" />
                 <span>Tests</span>
-              </Link>
+              </TestTransitionLink>
 
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
@@ -629,7 +632,10 @@ export function PracticeTestPlayer({
 
           {/* Error Fallback */}
           {!loading && loadError && (
-            <div className="mx-auto max-w-[480px] px-4 py-16 text-center">
+            <div
+              data-vt-ready={`test-player:${testSlug}`}
+              className="mx-auto max-w-[480px] px-4 py-16 text-center"
+            >
               <p className="text-[16px] font-semibold text-foreground">
                 {loadError}
               </p>
@@ -645,13 +651,16 @@ export function PracticeTestPlayer({
 
           {/* Result Page (Shown Only After Submission) */}
           {!loading && result && (
-            <PracticeTestResults result={result} onRetake={handleRetake} />
+            <div data-vt-ready={`test-player:${testSlug}`}>
+              <PracticeTestResults result={result} onRetake={handleRetake} />
+            </div>
           )}
 
           {/* Active Practice Test — Full-Bleed Screen on Mobile, Centered Tactile Card on Desktop */}
           {isActiveTest && test && question && (
             <section
               aria-label={test.title}
+              data-vt-ready={`test-player:${test.id}`}
               style={
                 {
                   viewTransitionName: `test-card-${test.id}`,
@@ -684,16 +693,7 @@ export function PracticeTestPlayer({
               />
 
               {/* Compact Clickable Question Numbers Strip + Overview Trigger */}
-              <motion.div
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.24,
-                  delay: 0.06,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-                className="flex items-center gap-2 border-b border-border/75 bg-background/35 px-4 py-2 md:px-6"
-              >
+              <div className="flex items-center gap-2 border-b border-border/75 bg-background/35 px-4 py-2 md:px-6">
                 <div
                   aria-label="Question numbers"
                   className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-1.5"
@@ -741,28 +741,22 @@ export function PracticeTestPlayer({
                 >
                   <LayoutGrid className="size-3.5" strokeWidth={2.1} />
                 </button>
-              </motion.div>
+              </div>
 
               {/* Question Body */}
-              <motion.div
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.28,
-                  delay: 0.11,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-                className="flex-1 px-5 pt-5 pb-5 md:flex-none md:px-6 md:pt-5 md:pb-5"
-              >
-                {isMapQuestion &&
-                typeof question.latitude === "number" &&
-                typeof question.longitude === "number" ? (
-                  /* Map Layout: single CSS Grid keeps ONE PracticeMap instance across mobile (between prompt & options) and desktop (right split column) */
-                  <motion.div
-                    key={question.id}
-                    {...QUESTION_ENTER}
-                    className="flex flex-col gap-4 lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4"
-                  >
+              <div className="flex-1 px-5 pt-5 pb-5 md:flex-none md:px-6 md:pt-5 md:pb-5">
+                <AnimatePresence initial={false}>
+                  {isMapQuestion &&
+                  typeof question.latitude === "number" &&
+                  typeof question.longitude === "number" ? (
+                    /* Map Layout: single CSS Grid keeps ONE PracticeMap instance across mobile (between prompt & options) and desktop (right split column) */
+                    <motion.div
+                      key={question.id}
+                      initial={reducedMotion ? false : QUESTION_ENTER.initial}
+                      animate={QUESTION_ENTER.animate}
+                      transition={QUESTION_ENTER.transition}
+                      className="flex flex-col gap-4 lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4"
+                    >
                     {/* Numbered Prompt */}
                     <div className="flex items-baseline gap-2.5 lg:col-start-1 lg:row-start-1">
                       <span className="shrink-0 text-[18px] font-bold text-ink-accent tabular-nums sm:text-[20px]">
@@ -856,12 +850,14 @@ export function PracticeTestPlayer({
                     </div>
                   </motion.div>
                 ) : (
-                  /* Statements & Pairs Single-Column Layout */
-                  <motion.div
-                    key={question.id}
-                    {...QUESTION_ENTER}
-                    className="flex flex-col"
-                  >
+                    /* Statements & Pairs Single-Column Layout */
+                    <motion.div
+                      key={question.id}
+                      initial={reducedMotion ? false : QUESTION_ENTER.initial}
+                      animate={QUESTION_ENTER.animate}
+                      transition={QUESTION_ENTER.transition}
+                      className="flex flex-col"
+                    >
                     {/* Numbered Prompt */}
                     <div className="flex items-baseline gap-2.5">
                       <span className="shrink-0 text-[18px] font-bold text-ink-accent tabular-nums sm:text-[20px]">
@@ -982,21 +978,13 @@ export function PracticeTestPlayer({
                         {submitError}
                       </p>
                     )}
-                  </motion.div>
-                )}
-              </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
               {/* Hairline-Separated Bottom Dock: Sticky on Mobile, Card Footer on Desktop */}
-              <motion.div
-                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.28,
-                  delay: 0.16,
-                  ease: [0.23, 1, 0.32, 1],
-                }}
-                className="sticky bottom-0 z-20 mt-auto border-t border-border/80 bg-card/95 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mt-0 md:bg-background/50 md:px-6 md:pt-4 md:pb-5 md:backdrop-blur-none"
-              >
+              <div className="sticky bottom-0 z-20 mt-auto border-t border-border/80 bg-card/95 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mt-0 md:bg-background/50 md:px-6 md:pt-4 md:pb-5 md:backdrop-blur-none">
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-muted-foreground">
                     Answered
@@ -1071,7 +1059,7 @@ export function PracticeTestPlayer({
                     </button>
                   )}
                 </div>
-              </motion.div>
+              </div>
             </section>
           )}
         </main>
