@@ -38,6 +38,10 @@ import {
 import { InteractiveQuizMap } from "./interactive-quiz-map";
 import { QuizCoverBanner } from "./quiz-cover-banner";
 import { QuizResults } from "./quiz-results";
+import {
+  HighlighterOptionRow,
+  type OptionVisualState,
+} from "./highlighter-option-row";
 
 const THEME_KEY = "oddbit:theme";
 
@@ -523,12 +527,12 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                       </p>
                     )}
 
-                    {/* ---- MCQ Options (Tactile Warm-Paper Rows with White Keycaps) ---- */}
+                    {/* ---- MCQ Options (Paper Highlighter Rows) ---- */}
                     {question.type === "mcq" && (
                       <div
                         role="radiogroup"
                         aria-label="Answer choices"
-                        className="mt-4 grid gap-2.5"
+                        className="mt-4 divide-y divide-border/75 border-y border-border/75"
                       >
                         {question.options.map((opt, idx) => {
                           const isPicked = selectedId === opt.id;
@@ -539,90 +543,38 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             isPicked &&
                             opt.id !== question.correctId;
 
+                          const state: OptionVisualState = isRight
+                            ? "correct"
+                            : isWrong
+                              ? "wrong"
+                              : isPicked
+                                ? "selected"
+                                : "idle";
+
                           return (
-                            <motion.button
+                            <HighlighterOptionRow
                               key={opt.id}
-                              type="button"
+                              index={idx}
+                              label={opt.label}
+                              state={state}
                               disabled={revealed}
-                              animate={
-                                isWrong
-                                  ? { x: [0, -5, 5, -3, 3, 0] }
-                                  : { x: 0 }
-                              }
-                              transition={{ duration: 0.24 }}
-                              onClick={() => {
+                              onSelect={() => {
                                 if (revealed) return;
                                 playTickSoft();
                                 setSelectedId(opt.id);
                               }}
-                              aria-checked={isPicked}
-                              role="radio"
-                              className={`flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-[16px] border px-3.5 py-2.5 text-left transition-all duration-150 active:scale-[0.985] disabled:cursor-default ${
-                                isRight
-                                  ? "border-correct bg-correct-surface text-correct-foreground"
-                                  : isWrong
-                                    ? "border-incorrect bg-incorrect-surface text-incorrect-foreground"
-                                    : isPicked
-                                      ? "border-ink-accent bg-highlighter-soft text-foreground"
-                                      : "border-border bg-background text-foreground hover:border-foreground/25"
-                              }`}
-                            >
-                              <span
-                                className={`inline-flex size-7 shrink-0 items-center justify-center rounded-[9px] border text-[12.5px] font-bold tabular-nums transition-colors ${
-                                  isRight
-                                    ? "border-correct bg-correct text-[#141210]"
-                                    : isWrong
-                                      ? "border-incorrect bg-incorrect text-white"
-                                      : isPicked
-                                        ? "border-ink-accent bg-ink-accent text-white"
-                                        : "border-border bg-card text-muted-foreground shadow-[0_1px_2px_rgba(20,18,16,0.04)]"
-                                }`}
-                              >
-                                {idx + 1}
-                              </span>
-
-                              <span className="flex-1 text-[15px] leading-snug font-semibold">
-                                {opt.label}
-                              </span>
-
-                              {isRight && (
-                                <motion.span
-                                  initial={{ scale: 0.5, y: 4 }}
-                                  animate={{ scale: 1, y: [4, -4, 0] }}
-                                  transition={{
-                                    type: "spring",
-                                    stiffness: 460,
-                                    damping: 20,
-                                  }}
-                                  className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-correct text-[#141210]"
-                                >
-                                  <Check
-                                    className="size-3.5"
-                                    strokeWidth={2.8}
-                                  />
-                                </motion.span>
-                              )}
-
-                              {isWrong && (
-                                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-incorrect text-white">
-                                  <X
-                                    className="size-3.5"
-                                    strokeWidth={2.8}
-                                  />
-                                </span>
-                              )}
-                            </motion.button>
+                            />
                           );
                         })}
                       </div>
                     )}
 
-                    {/* ---- Numbered Options for map-point ---- */}
+                    {/* ---- Numbered Paper Highlighter Options for map-point ---- */}
                     {question.type === "map-point" && (
                       <div
                         role="radiogroup"
                         aria-label="Map location choices"
-                        className="mt-3.5 grid gap-2"
+                        className="mt-3.5 divide-y divide-border/75 border-y border-border/75"
                       >
                         {question.points.map((pt, idx) => {
                           const isPicked = selectedId === pt.id;
@@ -633,58 +585,28 @@ export function QuizPlayer({ quizId }: { quizId: string }) {
                             isPicked &&
                             pt.id !== question.correctId;
 
+                          const state: OptionVisualState = isRight
+                            ? "correct"
+                            : isWrong
+                              ? "wrong"
+                              : isPicked
+                                ? "selected"
+                                : "idle";
+
                           return (
-                            <button
+                            <HighlighterOptionRow
                               key={pt.id}
-                              type="button"
+                              index={idx}
+                              label={pt.label}
+                              state={state}
                               disabled={revealed}
-                              aria-checked={isPicked}
-                              role="radio"
-                              onClick={() => {
+                              compact
+                              onSelect={() => {
                                 if (revealed) return;
                                 playTickSoft();
                                 setSelectedId(pt.id);
                               }}
-                              className={`flex min-h-[46px] w-full cursor-pointer items-center gap-3 rounded-[14px] border px-3 py-2 text-left transition-all active:scale-[0.985] disabled:cursor-default ${
-                                isRight
-                                  ? "border-correct bg-correct-surface text-correct-foreground"
-                                  : isWrong
-                                    ? "border-incorrect bg-incorrect-surface text-incorrect-foreground"
-                                    : isPicked
-                                      ? "border-ink-accent bg-highlighter-soft text-foreground"
-                                      : "border-border bg-background text-foreground hover:border-foreground/25"
-                              }`}
-                            >
-                              <span
-                                className={`inline-flex size-7 shrink-0 items-center justify-center rounded-[8px] border text-[12px] font-bold tabular-nums transition-colors ${
-                                  isRight
-                                    ? "border-correct bg-correct text-[#141210]"
-                                    : isWrong
-                                      ? "border-incorrect bg-incorrect text-white"
-                                      : isPicked
-                                        ? "border-ink-accent bg-ink-accent text-white"
-                                        : "border-border bg-card text-muted-foreground"
-                                }`}
-                              >
-                                {idx + 1}
-                              </span>
-                              <span className="flex-1 text-[14.5px] font-semibold">
-                                {pt.label}
-                              </span>
-                              {isRight && (
-                                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-correct text-[#141210]">
-                                  <Check
-                                    className="size-3"
-                                    strokeWidth={2.8}
-                                  />
-                                </span>
-                              )}
-                              {isWrong && (
-                                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-incorrect text-white">
-                                  <X className="size-3" strokeWidth={2.8} />
-                                </span>
-                              )}
-                            </button>
+                            />
                           );
                         })}
                       </div>
