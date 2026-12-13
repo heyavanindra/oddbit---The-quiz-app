@@ -18,10 +18,10 @@ interface SlotOption {
   sticker: StickerKind;
 }
 
-const QUIZ_FORMATS: SlotOption[] = [
-  { label: "quiz", sticker: "deck" },
-  { label: "map quiz", sticker: "map" },
-  { label: "trivia quiz", sticker: "bolt" },
+const TEST_FORMATS: SlotOption[] = [
+  { label: "map", sticker: "map" },
+  { label: "statement", sticker: "deck" },
+  { label: "pair", sticker: "bolt" },
 ];
 
 // Named, readable motion presets
@@ -152,7 +152,7 @@ export function HeroSection() {
   const cycleFormat = () => {
     interactedRef.current = true;
     playTapPop();
-    setFormatIndex((index) => (index + 1) % QUIZ_FORMATS.length);
+    setFormatIndex((index) => (index + 1) % TEST_FORMATS.length);
     setSwapKey((key) => key + 1);
   };
 
@@ -163,67 +163,55 @@ export function HeroSection() {
         onPointerLeave={handlePointerLeave}
         className="relative mx-auto flex min-h-[min(calc(100dvh-4rem),760px)] w-full max-w-[1160px] flex-col items-center justify-center px-4 pt-36 pb-20 text-center sm:px-8 sm:py-24"
       >
-        {/* Hanging quiz charms dropping on textured cotton threads with real pendulum springs */}
+        {/* Hanging charms on bold ink ropes with Verlet physics */}
         <FloatingHeroIcons pointerX={smoothPointerX} />
 
-      {/* Centered editorial stage */}
-      <div className="relative z-10 flex max-w-[660px] flex-col items-center">
-        {/* Interactive quiz headline */}
-        <motion.h1
-          {...HERO_FADE}
-          aria-live="polite"
-          className="text-[30px] leading-[1.2] font-bold tracking-[-0.032em] sm:text-[48px] sm:leading-[1.15] md:text-[56px]"
-        >
-          <span className="flex flex-wrap items-baseline justify-center gap-x-[0.22em] text-foreground">
-            <motion.span layout transition={LAYOUT_SPRING}>
-              Play a
-            </motion.span>
-            <span className="inline-flex items-baseline whitespace-nowrap">
-              <HighlighterPill
-                option={QUIZ_FORMATS[formatIndex]}
-                swapKey={swapKey}
-                onSwap={cycleFormat}
-              />
-              <motion.span layout transition={LAYOUT_SPRING}>
-                .
-              </motion.span>
-            </span>
-          </span>
-
-          <span className="mt-1 block text-display-muted sm:mt-1.5">
-            Share your score.
-          </span>
-        </motion.h1>
-
-        {/* Editorial Subcopy */}
-        <motion.p
-          {...HERO_FADE}
-          transition={{ ...HERO_FADE.transition, delay: 0.08 }}
-          className="mt-5 max-w-[460px] text-[15px] leading-[1.6] text-muted-foreground sm:mt-6 sm:text-[16.5px]"
-        >
-          Find landmarks on a map or test what you know with a round of trivia.
-        </motion.p>
-
-        {/* Primary CTA Button to Quiz List */}
-        <motion.div
-          {...HERO_FADE}
-          transition={{ ...HERO_FADE.transition, delay: 0.14 }}
-          className="mt-7 sm:mt-8"
-        >
-          <Link
-            href="/quiz"
-            onClick={() => playTapPop()}
-            className="group inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[15.5px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+        {/* Centered editorial stage */}
+        <div className="relative z-10 flex max-w-[660px] flex-col items-center">
+          {/* Interactive headline */}
+          <motion.h1
+            {...HERO_FADE}
+            aria-live="polite"
+            className="text-[30px] leading-[1.2] font-bold tracking-[-0.032em] sm:text-[48px] sm:leading-[1.15] md:text-[56px]"
           >
-            <span>Browse quizzes</span>
-            <ArrowRight
-              className="size-[18px] transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={2.4}
-            />
-          </Link>
-        </motion.div>
-      </div>
-    </section>
+            <span className="flex flex-wrap items-baseline justify-center gap-x-[0.22em] text-foreground">
+              <motion.span layout transition={LAYOUT_SPRING}>
+                Practice
+              </motion.span>
+              <span className="inline-flex items-baseline whitespace-nowrap">
+                <HighlighterPill
+                  option={TEST_FORMATS[formatIndex]}
+                  swapKey={swapKey}
+                  onSwap={cycleFormat}
+                />
+              </span>
+            </span>
+
+            <span className="mt-1 block text-display-muted sm:mt-1.5">
+              questions.
+            </span>
+          </motion.h1>
+
+          {/* Primary CTA */}
+          <motion.div
+            {...HERO_FADE}
+            transition={{ ...HERO_FADE.transition, delay: 0.12 }}
+            className="mt-8 sm:mt-9"
+          >
+            <Link
+              href="/test"
+              onClick={() => playTapPop()}
+              className="group inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[15.5px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+            >
+              <span>Start test</span>
+              <ArrowRight
+                className="size-[18px] transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2.4}
+              />
+            </Link>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }

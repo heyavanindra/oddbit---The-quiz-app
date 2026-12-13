@@ -1,0 +1,149 @@
+{
+  "id": "sample-practice-test",
+  "title": "Sample Practice Test",
+  "time_limit_minutes": 7,
+  "questions": [
+    {
+      "id": "sample-map-1",
+      "type": "map",
+      "topic": "Sample Geography",
+      "static_or_news": "static",
+      "news_month": null,
+      "question": "[Sample] Identify the place marked on the map.",
+      "statements_or_pairs": null,
+      "latitude": 23.25,
+      "longitude": 77.41,
+      "options": [
+        { "id": "A", "label": "Sample Plateau Point" },
+        { "id": "B", "label": "Sample Coastal Point" },
+        { "id": "C", "label": "Sample Valley Point" },
+        { "id": "D", "label": "Sample Island Point" }
+      ],
+      "correct_option": "A",
+      "explanation": "[Sample] Placeholder explanation for Sample Map Question 1. Replace with verified study notes.",
+      "source_url": "https://example.com/sample-source-1",
+      "free_or_paid": "free"
+    },
+    {
+      "id": "sample-map-2",
+      "type": "map",
+      "topic": "Sample Geography",
+      "static_or_news": "news",
+      "news_month": "2026-01",
+      "question": "[Sample] Which marked location corresponds to the dot on the map?",
+      "statements_or_pairs": null,
+      "latitude": 26.62,
+      "longitude": 92.8,
+      "options": [
+        { "id": "A", "label": "Sample Western Reserve" },
+        { "id": "B", "label": "Sample Southern Reserve" },
+        { "id": "C", "label": "Sample Eastern Reserve" },
+        { "id": "D", "label": "Sample Central Reserve" }
+      ],
+      "correct_option": "C",
+      "explanation": "[Sample] Placeholder explanation for Sample Map Question 2. Replace with verified study notes.",
+      "source_url": "https://example.com/sample-source-2",
+      "free_or_paid": "free"
+    },
+    {
+      "id": "sample-stmt-1",
+      "type": "statements",
+      "topic": "Sample Topic A",
+      "static_or_news": "static",
+      "news_month": null,
+      "question": "[Sample] Consider the following statements. Which of the statements given above are correct?",
+      "statements_or_pairs": [
+        "Sample statement 1: Placeholder statement about Subject Alpha.",
+        "Sample statement 2: Placeholder statement about Subject Beta.",
+        "Sample statement 3: Placeholder statement about Subject Gamma."
+      ],
+      "latitude": null,
+      "longitude": null,
+      "options": [
+        { "id": "A", "label": "1 and 2 only" },
+        { "id": "B", "label": "2 and 3 only" },
+        { "id": "C", "label": "1 and 3 only" },
+        { "id": "D", "label": "1, 2 and 3" }
+      ],
+      "correct_option": "A",
+      "explanation": "[Sample] Placeholder explanation for Sample Statements Question 1. Statements 1 and 2 are marked correct in this sample.",
+      "source_url": "https://example.com/sample-source-3",
+      "free_or_paid": "free"
+    },
+    {
+      "id": "sample-stmt-2",
+      "type": "statements",
+      "topic": "Sample Topic B",
+      "static_or_news": "news",
+      "news_month": "2026-02",
+      "question": "[Sample] How many of the above statements are correct?",
+      "statements_or_pairs": [
+        "Sample statement 1: Placeholder observation about Event One.",
+        "Sample statement 2: Placeholder observation about Event Two.",
+        "Sample statement 3: Placeholder observation about Event Three."
+      ],
+      "latitude": null,
+      "longitude": null,
+      "options": [
+        { "id": "A", "label": "Only one" },
+        { "id": "B", "label": "Only two" },
+        { "id": "C", "label": "All three" },
+        { "id": "D", "label": "None" }
+      ],
+      "correct_option": "B",
+      "explanation": "[Sample] Placeholder explanation for Sample Statements Question 2. Exactly two statements are marked correct in this sample.",
+      "source_url": "https://example.com/sample-source-4",
+      "free_or_paid": "free"
+    },
+    {
+      "id": "sample-pairs-1",
+      "type": "pairs",
+      "topic": "Sample Topic C",
+      "static_or_news": "static",
+      "news_month": null,
+      "question": "[Sample] How many of the pairs given above are correctly matched?",
+      "statements_or_pairs": [
+        { "left": "Sample Site One", "right": "Sample Region North" },
+        { "left": "Sample Site Two", "right": "Sample Region West" },
+        { "left": "Sample Site Three", "right": "Sample Region South" }
+      ],
+      "latitude": null,
+      "longitude": null,
+      "options": [
+        { "id": "A", "label": "Only one pair" },
+        { "id": "B", "label": "Only two pairs" },
+        { "id": "C", "label": "All three pairs" },
+        { "id": "D", "label": "None of the pairs" }
+      ],
+      "correct_option": "B",
+      "explanation": "[Sample] Placeholder explanation for Sample Pairs Question 1. Two pairs are marked as correctly matched in this sample.",
+      "source_url": "https://example.com/sample-source-5",
+      "free_or_paid": "free"
+    },
+    {
+      "id": "sample-pairs-2",
+      "type": "pairs",
+      "topic": "Sample Topic D",
+      "static_or_news": "news",
+      "news_month": "2026-03",
+      "question": "[Sample] Which of the pairs given above are correctly matched?",
+      "statements_or_pairs": [
+        { "left": "Sample Pass Alpha", "right": "Sample Range One" },
+        { "left": "Sample Pass Beta", "right": "Sample Range Two" },
+        { "left": "Sample Pass Gamma", "right": "Sample Range Three" }
+      ],
+      "latitude": null,
+      "longitude": null,
+      "options": [
+        { "id": "A", "label": "1 only" },
+        { "id": "B", "label": "1 and 3 only" },
+        { "id": "C", "label": "2 and 3 only" },
+        { "id": "D", "label": "1, 2 and 3" }
+      ],
+      "correct_option": "B",
+      "explanation": "[Sample] Placeholder explanation for Sample Pairs Question 2. Pairs 1 and 3 are marked correct in this sample.",
+      "source_url": "https://example.com/sample-source-6",
+      "free_or_paid": "free"
+    }
+  ]
+}

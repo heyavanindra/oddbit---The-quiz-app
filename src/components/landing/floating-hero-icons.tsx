@@ -15,7 +15,14 @@ import {
   useReducedMotion,
   type MotionValue,
 } from "motion/react";
-import { Compass, Flame, Globe2, MapPin, type LucideIcon } from "lucide-react";
+import {
+  Compass,
+  Clock,
+  Globe2,
+  ListChecks,
+  MapPin,
+  type LucideIcon,
+} from "lucide-react";
 import { playTapPop, playTickSoft } from "@/lib/sound";
 import {
   HatchedQuizSquircle,
@@ -83,20 +90,16 @@ interface HangingSquircle extends HangingBase {
   kind: "squircle";
 }
 
-interface HangingScoreTile extends HangingBase {
-  kind: "score";
-}
-
-type HangingCharmItem = HangingIconTile | HangingSquircle | HangingScoreTile;
+type HangingCharmItem = HangingIconTile | HangingSquircle;
 
 const HANGING_CHARMS: HangingCharmItem[] = [
   // Left Lane 1 (outermost) — Medium length (md+)
   {
     kind: "tile",
-    id: "world-trivia",
-    label: "World Trivia",
-    href: "/quiz/quick-odd-bits",
-    ariaLabel: "Play World Trivia quiz",
+    id: "statements",
+    label: "Statements",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "md",
     Icon: Globe2,
     surfaceClass:
@@ -116,10 +119,10 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   // Left Lane 3 (inner) — Upper-left short charm (mobile & desktop)
   {
     kind: "tile",
-    id: "pin-drop",
-    label: "Pin Drop",
-    href: "/quiz/india-landmarks",
-    ariaLabel: "Play India Pin-Drop map quiz",
+    id: "map-places",
+    label: "Map",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "base",
     Icon: MapPin,
     surfaceClass: "bg-[#EA363F] text-white",
@@ -135,10 +138,10 @@ const HANGING_CHARMS: HangingCharmItem[] = [
     initialSwingDir: -1,
     entryDelay: 0.08,
     pointer: {
-      text: "drop a pin on the map",
+      text: "map places",
       direction: "left-down",
       offsetClass: "hidden md:block -top-3 left-[44px] lg:left-[46px]",
-      textClass: "w-[108px] text-left rotate-[3deg]",
+      textClass: "w-[96px] text-left rotate-[3deg]",
       arrowClass: "h-[22px] w-[30px] translate-y-2.5",
       arrowFirst: true,
       delay: 0.85,
@@ -147,10 +150,10 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   // Left Lane 2 (middle) — Deep lower-left long charm (lg+)
   {
     kind: "tile",
-    id: "india-atlas",
-    label: "India Atlas",
-    href: "/quiz/india-atlas",
-    ariaLabel: "Play India Atlas Mix quiz",
+    id: "atlas",
+    label: "Atlas",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "lg",
     Icon: Compass,
     surfaceClass: "bg-[#141210] text-[#C5BDFF] dark:bg-[#111217]",
@@ -169,12 +172,12 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   // Right Lane 2 (middle) — Deep lower-right long charm (lg+)
   {
     kind: "tile",
-    id: "quick-trivia",
-    label: "Quick Trivia",
-    href: "/quiz/quick-odd-bits",
-    ariaLabel: "Play Quick Odd Bits trivia",
+    id: "timed",
+    label: "Timer",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "lg",
-    Icon: Flame,
+    Icon: Clock,
     surfaceClass: "bg-[#FE9514] text-white",
     laneClass: "right-[11.5%] xl:right-[12.5%]",
     threadLength: 475,
@@ -188,10 +191,10 @@ const HANGING_CHARMS: HangingCharmItem[] = [
     initialSwingDir: -1,
     entryDelay: 0.34,
     pointer: {
-      text: "fast 1-min trivia",
+      text: "timed test",
       direction: "up-right",
-      offsetClass: "top-[32px] -left-[164px]",
-      textClass: "w-[104px] text-right -rotate-[3deg]",
+      offsetClass: "top-[32px] -left-[144px]",
+      textClass: "w-[84px] text-right -rotate-[3deg]",
       arrowClass: "h-[20px] w-[24px] -translate-y-1.5",
       delay: 1.08,
     },
@@ -199,10 +202,10 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   // Right Lane 3 (inner) — Upper-right centerpiece (mobile & desktop)
   {
     kind: "squircle",
-    id: "all-quizzes",
-    label: "All Quizzes",
-    href: "/quiz",
-    ariaLabel: "Browse all quizzes",
+    id: "start-test",
+    label: "Start test",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "base",
     laneClass: "right-[15%] sm:right-[15%] lg:right-[18.5%] xl:right-[19.5%]",
     threadLength: 82,
@@ -216,22 +219,24 @@ const HANGING_CHARMS: HangingCharmItem[] = [
     initialSwingDir: 1,
     entryDelay: 0.14,
     pointer: {
-      text: "click here to play a quiz",
+      text: "start test",
       direction: "right-down",
-      offsetClass: "-top-2 -left-[162px] sm:-left-[182px]",
-      textClass: "w-[98px] sm:w-[112px] text-right -rotate-[4deg]",
+      offsetClass: "-top-2 -left-[126px] sm:-left-[138px]",
+      textClass: "w-[76px] sm:w-[84px] text-right -rotate-[4deg]",
       arrowClass: "h-[22px] w-[30px] translate-y-2.5",
       delay: 0.94,
     },
   },
   // Right Lane 1 (outermost) — Medium length (md+)
   {
-    kind: "score",
-    id: "share-score",
-    label: "Atlas Mix",
-    href: "/quiz/india-atlas",
-    ariaLabel: "Play India Atlas Mix quiz",
+    kind: "tile",
+    id: "pairs",
+    label: "Pairs",
+    href: "/test",
+    ariaLabel: "Start test",
     minTier: "md",
+    Icon: ListChecks,
+    surfaceClass: "bg-[#C5BDFF] text-[#141210]",
     laneClass: "right-[6%] xl:right-[5.5%]",
     threadLength: 280,
     sizeClass: "size-[54px] xl:size-[58px]",
@@ -614,30 +619,6 @@ function HangingCharm({
             >
               <HatchedQuizSquircle className="size-full" />
             </Link>
-          ) : item.kind === "score" ? (
-            <div
-              style={{ boxShadow: "var(--shadow-tile)" }}
-              className="size-full rounded-[15px] border border-black/[0.06] bg-white p-[3.5px] sm:rounded-[17px] sm:p-[4px] dark:border-white/[0.12] dark:bg-[#23252E]"
-            >
-              <Link
-                href={item.href}
-                draggable={false}
-                aria-label={item.ariaLabel}
-                onClick={handleLinkClick}
-                className="relative flex size-full flex-col items-center justify-center rounded-[11px] bg-[#C5BDFF] text-[#141210] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:rounded-[13px]"
-              >
-                <span className="text-[15px] leading-none font-bold tracking-[-0.03em] tabular-nums">
-                  4/5
-                </span>
-                <span className="mt-1 flex items-center gap-[3px]">
-                  <span className="size-[4.5px] rounded-full bg-[#141210]" />
-                  <span className="size-[4.5px] rounded-full bg-[#141210]" />
-                  <span className="size-[4.5px] rounded-full bg-[#141210]" />
-                  <span className="size-[4.5px] rounded-full bg-[#141210]" />
-                  <span className="size-[4.5px] rounded-full bg-[#141210]/25" />
-                </span>
-              </Link>
-            </div>
           ) : (
             <div
               style={{ boxShadow: "var(--shadow-tile)" }}
