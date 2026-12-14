@@ -17,7 +17,9 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
+  Check,
+  Clock,
+  Flag,
   LayoutGrid,
   Moon,
   Sun,
@@ -28,6 +30,7 @@ import {
 import { LogoMark } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { HighlighterOptionRow } from "@/components/quiz/highlighter-option-row";
+import { resolveCoverIllustration } from "@/lib/illustrations";
 import {
   getSoundEnabled,
   playTapPop,
@@ -157,9 +160,11 @@ export function PracticeTestPlayer({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [bannerCollapsed, setBannerCollapsed] = useState(false);
 
   const sessionReadyRef = useRef(false);
   const submittingRef = useRef(false);
+  const bannerSentinelRef = useRef<HTMLDivElement>(null);
 
   // Hydrate theme + sound preferences
   useEffect(() => {
@@ -446,6 +451,11 @@ export function PracticeTestPlayer({
     (optionId: string) => {
       if (!question || result || submitting) return;
       playTickSoft();
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        // ignore haptic errors on unsupported browsers
+      }
       setAnswers((prev) => ({ ...prev, [question.id]: optionId }));
     },
     [question, result, submitting]
@@ -553,17 +563,41 @@ export function PracticeTestPlayer({
 
   const isLowTime = remainingSeconds > 0 && remainingSeconds <= 60;
   const isActiveTest = Boolean(!loading && test && question && !result);
+
+  useEffect(() => {
+    const el = bannerSentinelRef.current;
+    if (!isActiveTest || !el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setBannerCollapsed(!entry.isIntersecting);
+        }
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isActiveTest]);
   const isMapQuestion = question?.type === "map";
   const routeProgress =
     totalQuestions > 1 ? currentIndex / (totalQuestions - 1) : 0.5;
   const answeredPercent =
     totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
+  const coverIllustration = resolveCoverIllustration(
+    test?.cover_image,
+    test?.id ?? testSlug
+  );
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className={`relative flex min-h-dvh flex-col text-foreground ${
-          isActiveTest ? "bg-card md:bg-background" : "bg-background"
+          isActiveTest
+            ? "bg-card md:bg-background lg:h-dvh lg:overflow-hidden"
+            : "bg-background"
         }`}
       >
         {/* Subtle ambient periwinkle wash behind the centered desktop card */}
@@ -628,11 +662,150 @@ export function PracticeTestPlayer({
           </header>
         )}
 
+        {/* Mobile Sticky Collapsed Toolbar (appears when illustrated header scrolls away) */}
+        {isActiveTest && test && question && (
+          <div
+            aria-hidden={!bannerCollapsed}
+            className={`fixed inset-x-0 top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-md transition-all duration-200 lg:hidden ${
+              bannerCollapsed
+                ? "pointer-events-auto translate-y-0 opacity-100"
+                : "pointer-events-none -translate-y-2 opacity-0"
+            }`}
+          >
+            <div className="flex h-13 items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)]">
+              <div className="flex min-w-0 items-center gap-2">
+                <TestTransitionLink
+                  href="/test"
+                  waitForReady="test-list"
+                  transitionDirection="close"
+                  prefetch={true}
+                  aria-label="Tests"
+                  tabIndex={bannerCollapsed ? 0 : -1}
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-secondary"
+                >
+                  <ArrowLeft className="size-4" strokeWidth={2.2} />
+                </TestTransitionLink>
+                <span className="truncate text-[14.5px] font-semibold text-foreground">
+                  {test.title}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold tabular-nums ${
+                    isLowTime
+                      ? "bg-incorrect text-white"
+                      : "text-muted-foreground"
+                  }`}
+                >
+                  <Clock
+                    className={`size-3.5 ${
+                      isLowTime ? "text-white" : "text-muted-foreground"
+                    }`}
+                    strokeWidth={2.1}
+                  />
+                  {formatTimer(remainingSeconds)}
+                </span>
+
+                <button
+                  type="button"
+                  tabIndex={bannerCollapsed ? 0 : -1}
+                  onClick={() => {
+                    playTickSoft();
+                    setPaletteOpen(true);
+                  }}
+                  aria-label="Questions"
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <LayoutGrid className="size-4" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Desktop Active Test Top Navbar (hidden on mobile/tablet) */}
+        {isActiveTest && test && question && (
+          <header className="z-30 hidden h-[60px] shrink-0 border-b border-border/75 bg-background/90 backdrop-blur-md lg:block">
+            <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
+              <TestTransitionLink
+                href="/test"
+                waitForReady="test-list"
+                transitionDirection="close"
+                prefetch={true}
+                aria-label="Tests"
+                className="inline-flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95"
+              >
+                <ArrowLeft className="size-4" strokeWidth={2} />
+                <span className="truncate">Tests / {test.title}</span>
+              </TestTransitionLink>
+
+              <div className="flex items-center gap-2">
+                <div
+                  role="timer"
+                  aria-live="off"
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold tabular-nums ${
+                    isLowTime
+                      ? "bg-incorrect text-white"
+                      : "text-foreground"
+                  }`}
+                >
+                  <Clock
+                    className={`size-3.5 shrink-0 ${
+                      isLowTime ? "text-white" : "text-muted-foreground"
+                    }`}
+                    strokeWidth={2.1}
+                  />
+                  {formatTimer(remainingSeconds)}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="size-[15px]" strokeWidth={2} />
+                  ) : (
+                    <Moon className="size-[15px]" strokeWidth={2} />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  aria-label={soundOn ? "Mute" : "Unmute"}
+                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95"
+                >
+                  {soundOn ? (
+                    <Volume2 className="size-[15px]" strokeWidth={2} />
+                  ) : (
+                    <VolumeX className="size-[15px]" strokeWidth={2} />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => {
+                    playTapPop();
+                    setConfirmOpen(true);
+                  }}
+                  className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-border bg-secondary px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-secondary/80 active:scale-95 disabled:opacity-50"
+                >
+                  Submit
+                </button>
+              </div>
+            </div>
+          </header>
+        )}
+
         {/* Main Content */}
         <main
           className={`relative z-10 flex flex-1 flex-col ${
             isActiveTest
-              ? "md:items-center md:justify-center md:px-6 md:py-8"
+              ? "md:items-center md:justify-center md:px-6 md:py-8 lg:min-h-0 lg:flex-1 lg:items-stretch lg:justify-start lg:overflow-hidden lg:p-[var(--quiz-outer-pad)]"
               : ""
           }`}
         >
@@ -682,7 +855,7 @@ export function PracticeTestPlayer({
             </div>
           )}
 
-          {/* Active Practice Test — Full-Bleed Screen on Mobile, Centered Tactile Card on Desktop */}
+          {/* Active Practice Test — Full-Bleed Screen on Mobile, Centered Card on Tablet, Viewport-Contained 2-Column App on Desktop */}
           {isActiveTest && test && question && (
             <section
               aria-label={test.title}
@@ -692,109 +865,193 @@ export function PracticeTestPlayer({
                   viewTransitionName: "vt-test-card",
                 } as CSSProperties
               }
-              className={`flex w-full flex-1 flex-col bg-card md:flex-none md:overflow-hidden md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] ${
-                isMapQuestion
-                  ? "md:max-w-[560px] lg:max-w-[940px]"
-                  : "md:max-w-[560px]"
-              }`}
+              className="flex w-full flex-1 flex-col bg-card md:flex-none md:max-w-[560px] md:overflow-hidden md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] lg:mx-auto lg:grid lg:h-full lg:min-h-0 lg:w-full lg:max-w-[1200px] lg:grid-cols-[30%_1fr] lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-border/80 lg:bg-card lg:shadow-[0_20px_50px_-16px_rgba(10,10,20,0.28)] dark:lg:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.62)]"
             >
-              {/* Full-Bleed Top Cover Banner matching original UI */}
-              <PracticeCoverBanner
-                kicker={`Question ${currentIndex + 1} of ${totalQuestions} · ${question.topic}`}
-                title={test.title}
-                transitionSlug={test.id}
-                progress={routeProgress}
-                formattedTime={formatTimer(remainingSeconds)}
-                isLowTime={isLowTime}
-                onSubmitClick={() => {
-                  playTapPop();
-                  setConfirmOpen(true);
-                }}
-                submitting={submitting}
-                theme={theme}
-                soundOn={soundOn}
-                compact={isMapQuestion}
-                onToggleTheme={toggleTheme}
-                onToggleSound={toggleSound}
-              />
-
-              {/* Compact Clickable Question Numbers Strip + Overview Trigger */}
-              <div className="flex items-center gap-2 border-b border-border/75 bg-background/35 px-4 py-2 md:px-6">
+              {/* Desktop Left Column: Full-Height Editorial Illustration Panel */}
+              <aside
+                aria-label="Test overview"
+                style={{ backgroundColor: coverIllustration.skyColor }}
+                className="hidden lg:relative lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:justify-between lg:overflow-hidden lg:border-r lg:border-border/70"
+              >
+                {/* Full-height cover illustration (prefers portraitSrc when available) */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={coverIllustration.portraitSrc ?? coverIllustration.src}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  className="pointer-events-none absolute inset-0 size-full select-none object-cover object-center"
+                />
                 <div
-                  aria-label="Question numbers"
-                  className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-1.5"
-                >
-                  {test.questions.map((q, idx) => {
-                    const isCurrent = idx === currentIndex;
-                    const isAnswered = Boolean(answers[q.id]);
-                    const isMarked = markedSet.has(q.id);
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(12,10,26,0.72)_0%,rgba(12,10,26,0.14)_38%,rgba(12,10,26,0.16)_68%,rgba(10,12,20,0.86)_100%)]"
+                />
 
-                    return (
-                      <button
-                        key={q.id}
-                        type="button"
-                        onClick={() => goToIndex(idx)}
-                        aria-label={`Question ${idx + 1}`}
-                        aria-current={isCurrent ? "step" : undefined}
-                        className={`relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border text-[12.5px] font-bold tabular-nums transition-colors ${
-                          isCurrent
-                            ? "border-2 border-foreground bg-card text-foreground"
-                            : isAnswered
-                              ? "border-ink-accent/30 bg-highlighter text-highlighter-foreground"
-                              : "border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground"
-                        }`}
-                      >
-                        {idx + 1}
-                        {isMarked && (
-                          <span
-                            aria-label="Marked"
-                            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border border-card bg-spark"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
+                {/* Top-left topic kicker & test title */}
+                <div className="relative z-10 p-[var(--quiz-panel-pad)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75">
+                    {question.topic}
+                  </p>
+                  <h1 className="mt-2 text-[28px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] xl:text-[30px]">
+                    {test.title}
+                  </h1>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    playTickSoft();
-                    setPaletteOpen(true);
+                {/* Bottom-left factual progress & sleek bar */}
+                <div className="relative z-10 p-[var(--quiz-panel-pad)]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-[13px] font-semibold text-white/95">
+                      Progress
+                    </p>
+                    <p className="text-[12px] text-white/75 tabular-nums">
+                      {String(answeredCount).padStart(2, "0")} of{" "}
+                      {String(totalQuestions).padStart(2, "0")} answered
+                    </p>
+                  </div>
+                  <div className="relative mt-2 h-1 w-full overflow-hidden rounded-full bg-white/20">
+                    <motion.div
+                      className="absolute inset-y-0 left-0 rounded-full bg-[#FFD08A]"
+                      initial={false}
+                      animate={{ width: `${answeredPercent}%` }}
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    />
+                  </div>
+                </div>
+              </aside>
+
+              {/* Main Quiz Column: Fixed Progress Header + Scrollable Question Body + Fixed Footer on Desktop */}
+              <div className="flex flex-1 flex-col lg:min-h-0 lg:min-w-0 lg:overflow-hidden">
+              {/* Mobile/Tablet Cover Banner (hidden on lg+ desktop) */}
+              <div ref={bannerSentinelRef} className="lg:hidden">
+                <PracticeCoverBanner
+                  kicker={question.topic}
+                  title={test.title}
+                  coverImage={test.cover_image}
+                  transitionSlug={test.id}
+                  progress={routeProgress}
+                  formattedTime={formatTimer(remainingSeconds)}
+                  isLowTime={isLowTime}
+                  onSubmitClick={() => {
+                    playTapPop();
+                    setConfirmOpen(true);
                   }}
-                  aria-label="Questions"
-                  className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-secondary active:scale-95"
-                >
-                  <LayoutGrid className="size-3.5" strokeWidth={2.1} />
-                </button>
+                  submitting={submitting}
+                  theme={theme}
+                  soundOn={soundOn}
+                  compact={false}
+                  onToggleTheme={toggleTheme}
+                  onToggleSound={toggleSound}
+                />
               </div>
 
-              {/* Question Body */}
-              <div className="flex-1 px-5 pt-5 pb-5 md:flex-none md:px-6 md:pt-5 md:pb-5">
+              {/* Unified Question Progress Header & Segmented Bar (Fixed at top on Desktop) */}
+              <div className="shrink-0 px-5 pt-5 lg:px-[var(--quiz-panel-pad)] lg:pt-[var(--quiz-panel-pad)] lg:pb-4">
+                <div className="flex items-center justify-between gap-4">
+                  <p className="text-[13px] font-medium text-muted-foreground tabular-nums lg:text-[12px] lg:font-semibold lg:uppercase lg:tracking-[0.1em]">
+                    <span className="lg:hidden">
+                      Question {String(currentIndex + 1).padStart(2, "0")} of{" "}
+                      {String(totalQuestions).padStart(2, "0")}
+                    </span>
+                    <span className="hidden lg:inline">
+                      Question {String(currentIndex + 1).padStart(2, "0")} /{" "}
+                      {String(totalQuestions).padStart(2, "0")}
+                    </span>
+                  </p>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={toggleMark}
+                      aria-label={markedSet.has(question.id) ? "Marked" : "Mark"}
+                      aria-pressed={markedSet.has(question.id)}
+                      className={`hidden size-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-secondary lg:inline-flex ${
+                        markedSet.has(question.id)
+                          ? "text-spark"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <Flag
+                        className={`size-4 ${
+                          markedSet.has(question.id) ? "fill-spark" : ""
+                        }`}
+                        strokeWidth={2}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTickSoft();
+                        setPaletteOpen(true);
+                      }}
+                      aria-label="Questions"
+                      className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    >
+                      <LayoutGrid className="size-4" strokeWidth={2} />
+                    </button>
+                  </div>
+                </div>
+
+                {totalQuestions <= 20 ? (
+                  <div
+                    aria-label="Question progress"
+                    className="mt-3 flex items-center gap-1.5"
+                  >
+                    {test.questions.map((q, idx) => {
+                      const isCurrent = idx === currentIndex;
+                      const isAnswered = Boolean(answers[q.id]);
+                      return (
+                        <button
+                          key={q.id}
+                          type="button"
+                          onClick={() => goToIndex(idx)}
+                          aria-label={`Question ${idx + 1}`}
+                          aria-current={isCurrent ? "step" : undefined}
+                          className={`h-1 flex-1 cursor-pointer rounded-full transition-all hover:h-1.5 ${
+                            isCurrent
+                              ? "bg-spark"
+                              : isAnswered
+                                ? "bg-emerald-500/80 dark:bg-[#7CA882]"
+                                : "bg-border"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-border">
+                    <motion.div
+                      className="absolute inset-y-0 left-0 rounded-full bg-spark"
+                      initial={false}
+                      animate={{ width: `${answeredPercent}%` }}
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Question Body (Internally scrollable on desktop so nav footer stays pinned) */}
+              <div className="flex-1 px-5 pt-5 pb-6 md:flex-none md:px-6 md:pt-5 md:pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-[var(--quiz-panel-pad)] lg:pt-2 lg:pb-5">
+                <div className="lg:max-w-[800px]">
                 <AnimatePresence initial={false}>
                   {isMapQuestion &&
                   typeof question.latitude === "number" &&
                   typeof question.longitude === "number" ? (
-                    /* Map Layout: single CSS Grid keeps ONE PracticeMap instance across mobile (between prompt & options) and desktop (right split column) */
+                    /* Map Layout: single PracticeMap instance stacked cleanly across mobile and desktop right workspace */
                     <motion.div
                       key={question.id}
                       initial={reducedMotion ? false : QUESTION_ENTER.initial}
                       animate={QUESTION_ENTER.animate}
                       transition={QUESTION_ENTER.transition}
-                      className="flex flex-col gap-4 lg:grid lg:grid-cols-[380px_1fr] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4"
+                      className="flex flex-col gap-4"
                     >
-                    {/* Numbered Prompt */}
-                    <div className="flex items-baseline gap-2.5 lg:col-start-1 lg:row-start-1">
-                      <span className="shrink-0 text-[18px] font-bold text-ink-accent tabular-nums sm:text-[20px]">
-                        {currentIndex + 1}.
-                      </span>
-                      <h2 className="text-[18.5px] leading-[1.3] font-bold tracking-[-0.02em] text-foreground sm:text-[20.5px]">
-                        {question.question}
-                      </h2>
-                    </div>
+                    {/* Prompt */}
+                    <h2 className="text-[19px] leading-[1.34] font-semibold tracking-[-0.02em] text-foreground sm:text-[21px] lg:text-[22px] lg:leading-[1.35]">
+                      {question.question}
+                    </h2>
 
                     {/* Single Label-Free India Map */}
-                    <div className="w-full lg:col-start-2 lg:row-start-1 lg:row-span-3">
+                    <div className="w-full">
                       <PracticeMap
                         questionId={question.id}
                         latitude={question.latitude}
@@ -803,69 +1060,82 @@ export function PracticeTestPlayer({
                       />
                     </div>
 
-                    {/* Options + Compact Utility Actions */}
-                    <div className="lg:col-start-1 lg:row-start-2">
+                    {/* Options + Mobile Utility Row */}
+                    <div>
+                      <p className="mb-2.5 text-[13px] text-muted-foreground">
+                        Select one answer
+                      </p>
                       <div
                         role="radiogroup"
                         aria-label="Options"
-                        className="divide-y divide-border/75 border-y border-border/75"
+                        className="space-y-2"
                       >
                         {question.options.map((opt, idx) => {
                           const isPicked = answers[question.id] === opt.id;
                           return (
-                            <HighlighterOptionRow
+                            <div
                               key={opt.id}
-                              index={idx}
-                              label={opt.label}
-                              state={isPicked ? "selected" : "idle"}
-                              compact
-                              onSelect={() => selectOption(opt.id)}
-                            />
+                              className={`flex min-h-[48px] items-center rounded-[14px] border px-4 transition-colors lg:min-h-[var(--quiz-option-min-h)] ${
+                                isPicked
+                                  ? "border-ink-accent/45"
+                                  : "border-border hover:border-foreground/25"
+                              }`}
+                            >
+                              <HighlighterOptionRow
+                                index={idx}
+                                label={opt.label}
+                                state={isPicked ? "selected" : "idle"}
+                                compact
+                                onSelect={() => selectOption(opt.id)}
+                              />
+                            </div>
                           );
                         })}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={toggleMark}
-                            aria-pressed={markedSet.has(question.id)}
-                            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
+                      <div className="mt-4 flex items-center justify-between gap-2 lg:hidden">
+                        <button
+                          type="button"
+                          onClick={toggleMark}
+                          aria-pressed={markedSet.has(question.id)}
+                          className={`inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] font-medium transition-colors ${
+                            markedSet.has(question.id)
+                              ? "text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <Flag
+                            className={`size-3.5 ${
                               markedSet.has(question.id)
-                                ? "border-spark/50 bg-spark/15 text-foreground"
-                                : "border-border bg-background text-muted-foreground hover:text-foreground"
+                                ? "fill-spark text-spark"
+                                : ""
                             }`}
-                          >
-                            <Bookmark
-                              className={`size-3.5 ${
-                                markedSet.has(question.id)
-                                  ? "fill-spark text-spark"
-                                  : ""
-                              }`}
-                              strokeWidth={2.1}
-                            />
+                            strokeWidth={2}
+                          />
+                          <span>
                             {markedSet.has(question.id) ? "Marked" : "Mark"}
-                          </button>
+                          </span>
+                        </button>
 
+                        <div className="flex items-center gap-3">
                           {Boolean(answers[question.id]) && (
                             <button
                               type="button"
                               onClick={clearCurrent}
-                              className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                              className="inline-flex h-8 cursor-pointer items-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                             >
                               Clear
                             </button>
                           )}
-                        </div>
 
-                        <button
-                          type="button"
-                          onClick={handleSkip}
-                          className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          Skip
-                        </button>
+                          <button
+                            type="button"
+                            onClick={handleSkip}
+                            className="inline-flex h-8 cursor-pointer items-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                          >
+                            Skip
+                          </button>
+                        </div>
                       </div>
 
                       {submitError && (
@@ -884,27 +1154,22 @@ export function PracticeTestPlayer({
                       transition={QUESTION_ENTER.transition}
                       className="flex flex-col"
                     >
-                    {/* Numbered Prompt */}
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="shrink-0 text-[18px] font-bold text-ink-accent tabular-nums sm:text-[20px]">
-                        {currentIndex + 1}.
-                      </span>
-                      <h2 className="text-[18.5px] leading-[1.3] font-bold tracking-[-0.02em] text-foreground sm:text-[20.5px]">
-                        {question.question}
-                      </h2>
-                    </div>
+                    {/* Prompt */}
+                    <h2 className="text-[19px] leading-[1.34] font-semibold tracking-[-0.02em] text-foreground sm:text-[21px] lg:text-[22px] lg:leading-[1.35]">
+                      {question.question}
+                    </h2>
 
-                    {/* Type 2: Numbered Statements */}
+                    {/* Type 2: Clean Numbered Statements */}
                     {question.type === "statements" &&
                       isStatementList(question.statements_or_pairs) && (
-                        <ol className="mt-4 space-y-2.5 rounded-[16px] border border-border bg-background p-4 text-[14.5px] leading-[1.55] text-foreground sm:text-[15px]">
+                        <ol className="mt-4 space-y-2.5 text-[15px] leading-[1.55] text-foreground lg:mt-5 lg:space-y-3">
                           {question.statements_or_pairs.map((stmt, sIdx) => (
                             <li
                               key={sIdx}
-                              className="flex items-baseline gap-2.5"
+                              className="flex items-baseline gap-3"
                             >
-                              <span className="shrink-0 text-[13.5px] font-bold text-ink-accent tabular-nums">
-                                {sIdx + 1}.
+                              <span className="shrink-0 text-[13px] font-medium text-muted-foreground tabular-nums">
+                                {String(sIdx + 1).padStart(2, "0")}
                               </span>
                               <span>{stmt}</span>
                             </li>
@@ -915,14 +1180,14 @@ export function PracticeTestPlayer({
                     {/* Type 3: Pairs Table */}
                     {question.type === "pairs" &&
                       isPairList(question.statements_or_pairs) && (
-                        <div className="mt-4 overflow-hidden rounded-[16px] border border-border bg-background">
+                        <div className="mt-4 overflow-hidden rounded-[14px] border border-border bg-background/55 lg:mt-5">
                           {question.statements_or_pairs.map((pair, pIdx) => (
                             <div
                               key={pIdx}
                               className="grid grid-cols-[28px_1fr_1fr] items-baseline gap-3 border-b border-border/70 px-4 py-3 text-[14px] last:border-b-0 sm:text-[15px]"
                             >
-                              <span className="font-bold text-ink-accent tabular-nums">
-                                {pIdx + 1}.
+                              <span className="font-semibold text-muted-foreground tabular-nums">
+                                {String(pIdx + 1).padStart(2, "0")}
                               </span>
                               <span className="font-semibold text-foreground">
                                 {pair.left}
@@ -935,68 +1200,82 @@ export function PracticeTestPlayer({
                         </div>
                       )}
 
-                    {/* 4 Paper-Highlighter Options */}
+                    {/* Tappable Bordered Options */}
+                    <p className="mt-5 mb-2 text-[13px] text-muted-foreground lg:mt-5">
+                      Select one answer
+                    </p>
                     <div
                       role="radiogroup"
                       aria-label="Options"
-                      className="mt-4 divide-y divide-border/75 border-y border-border/75"
+                      className="space-y-2"
                     >
                       {question.options.map((opt, idx) => {
                         const isPicked = answers[question.id] === opt.id;
                         return (
-                          <HighlighterOptionRow
+                          <div
                             key={opt.id}
-                            index={idx}
-                            label={opt.label}
-                            state={isPicked ? "selected" : "idle"}
-                            onSelect={() => selectOption(opt.id)}
-                          />
+                            className={`flex min-h-[48px] items-center rounded-[14px] border px-4 transition-colors lg:min-h-[var(--quiz-option-min-h)] ${
+                              isPicked
+                                ? "border-ink-accent/45"
+                                : "border-border hover:border-foreground/25"
+                            }`}
+                          >
+                            <HighlighterOptionRow
+                              index={idx}
+                              label={opt.label}
+                              state={isPicked ? "selected" : "idle"}
+                              compact
+                              onSelect={() => selectOption(opt.id)}
+                            />
+                          </div>
                         );
                       })}
                     </div>
 
-                    {/* Utility Actions: Mark, Clear, Skip */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={toggleMark}
-                          aria-pressed={markedSet.has(question.id)}
-                          className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${
+                    {/* Mobile Utility Row: Mark, Clear, Skip */}
+                    <div className="mt-4 flex items-center justify-between gap-2 lg:hidden">
+                      <button
+                        type="button"
+                        onClick={toggleMark}
+                        aria-pressed={markedSet.has(question.id)}
+                        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 text-[13px] font-medium transition-colors ${
+                          markedSet.has(question.id)
+                            ? "text-foreground"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <Flag
+                          className={`size-3.5 ${
                             markedSet.has(question.id)
-                              ? "border-spark/50 bg-spark/15 text-foreground"
-                              : "border-border bg-background text-muted-foreground hover:text-foreground"
+                              ? "fill-spark text-spark"
+                              : ""
                           }`}
-                        >
-                          <Bookmark
-                            className={`size-3.5 ${
-                              markedSet.has(question.id)
-                                ? "fill-spark text-spark"
-                                : ""
-                            }`}
-                            strokeWidth={2.1}
-                          />
+                          strokeWidth={2}
+                        />
+                        <span>
                           {markedSet.has(question.id) ? "Marked" : "Mark"}
-                        </button>
+                        </span>
+                      </button>
 
+                      <div className="flex items-center gap-3">
                         {Boolean(answers[question.id]) && (
                           <button
                             type="button"
                             onClick={clearCurrent}
-                            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                            className="inline-flex h-8 cursor-pointer items-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                           >
                             Clear
                           </button>
                         )}
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={handleSkip}
-                        className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        Skip
-                      </button>
+                        <button
+                          type="button"
+                          onClick={handleSkip}
+                          className="inline-flex h-8 cursor-pointer items-center text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                          Skip
+                        </button>
+                      </div>
                     </div>
 
                     {submitError && (
@@ -1007,73 +1286,48 @@ export function PracticeTestPlayer({
                     </motion.div>
                   )}
                 </AnimatePresence>
+                </div>
               </div>
 
-              {/* Hairline-Separated Bottom Dock: Sticky on Mobile, Card Footer on Desktop */}
-              <div className="sticky bottom-0 z-20 mt-auto border-t border-border/80 bg-card/95 px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mt-0 md:bg-background/50 md:px-6 md:pt-4 md:pb-5 md:backdrop-blur-none">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-muted-foreground">
-                    Answered
-                    {markedIds.length > 0 && (
-                      <span className="font-medium text-muted-foreground/80">
-                        {" "}
-                        · {markedIds.length} marked
-                      </span>
-                    )}
-                  </span>
+              {/* Desktop Bottom Footer (Pinned 64px height, always visible) */}
+              <div className="hidden lg:flex lg:h-16 lg:shrink-0 lg:items-center lg:justify-between lg:border-t lg:border-border/75 lg:px-[var(--quiz-panel-pad)]">
+                <button
+                  type="button"
+                  disabled={currentIndex === 0}
+                  onClick={() => goToIndex(currentIndex - 1)}
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ArrowLeft className="size-4" strokeWidth={2} />
+                  Previous
+                </button>
 
-                  <div className="relative h-5 overflow-hidden text-[14px] font-bold text-foreground tabular-nums">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={answeredCount}
-                        initial={{ y: 12, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -12, opacity: 0 }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 28,
-                        }}
-                        className="inline-block"
-                      >
-                        {answeredCount}/{totalQuestions}
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
-                </div>
+                <div className="flex items-center gap-3">
+                  {Boolean(answers[question.id]) && (
+                    <button
+                      type="button"
+                      onClick={clearCurrent}
+                      className="inline-flex h-10 cursor-pointer items-center rounded-lg px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Clear
+                    </button>
+                  )}
 
-                <div className="relative mt-1.5 h-[7px] w-full overflow-hidden rounded-full bg-secondary">
-                  <motion.div
-                    className="absolute inset-y-0 left-0 rounded-full bg-ink-accent"
-                    initial={false}
-                    animate={{ width: `${answeredPercent}%` }}
-                    transition={{ type: "spring", stiffness: 340, damping: 30 }}
-                  />
-                </div>
-
-                <div className="mt-3.5 flex items-center gap-2.5">
                   <button
                     type="button"
-                    disabled={currentIndex === 0}
-                    onClick={() => goToIndex(currentIndex - 1)}
-                    className="inline-flex h-[54px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card px-5 text-[15px] font-bold text-foreground transition-colors hover:border-foreground/35 disabled:cursor-not-allowed disabled:opacity-40"
+                    onClick={handleSkip}
+                    className="inline-flex h-10 cursor-pointer items-center rounded-lg px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <ArrowLeft className="size-4" strokeWidth={2.2} />
-                    Previous
+                    Skip
                   </button>
 
                   {currentIndex < totalQuestions - 1 ? (
                     <button
                       type="button"
                       onClick={() => goToIndex(currentIndex + 1)}
-                      className={buttonVariants({
-                        variant: "primary",
-                        className:
-                          "h-[54px] flex-1 cursor-pointer gap-1.5 px-6 text-[16px] tracking-[-0.01em] shadow-[0_6px_18px_rgba(20,18,16,0.16)]",
-                      })}
+                      className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-foreground px-5 text-[14px] font-semibold text-background shadow-sm transition-all hover:opacity-90 active:scale-[0.98]"
                     >
                       <span>Next</span>
-                      <ArrowRight className="size-[18px]" strokeWidth={2.4} />
+                      <ArrowRight className="size-4" strokeWidth={2.2} />
                     </button>
                   ) : (
                     <button
@@ -1083,98 +1337,167 @@ export function PracticeTestPlayer({
                         playTapPop();
                         setConfirmOpen(true);
                       }}
-                      className="inline-flex h-[54px] flex-1 cursor-pointer items-center justify-center rounded-full bg-highlighter px-6 text-[16px] font-bold tracking-[-0.01em] text-highlighter-foreground shadow-[0_6px_18px_rgba(83,71,230,0.18)] transition-all hover:opacity-95 active:scale-[0.98] disabled:opacity-50"
+                      className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-foreground px-5 text-[14px] font-semibold text-background shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
                     >
                       Submit
                     </button>
                   )}
                 </div>
               </div>
+
+              {/* Thumb-Friendly Sticky Mobile Bottom Dock (Hidden on Desktop) */}
+              <div className="sticky bottom-0 z-20 mt-auto border-t border-border/75 bg-card/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md md:static md:mt-0 md:bg-background/50 md:px-6 md:py-4 md:backdrop-blur-none lg:hidden">
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={currentIndex === 0}
+                    onClick={() => goToIndex(currentIndex - 1)}
+                    aria-label="Previous"
+                    className="inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-foreground transition-colors hover:border-foreground/35 disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ArrowLeft className="size-4" strokeWidth={2.2} />
+                  </button>
+
+                  {currentIndex < totalQuestions - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => goToIndex(currentIndex + 1)}
+                      className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-foreground px-5 text-[14.5px] font-semibold text-background shadow-sm transition-all active:scale-[0.98]"
+                    >
+                      <span>Next</span>
+                      <ArrowRight className="size-4" strokeWidth={2.2} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => {
+                        playTapPop();
+                        setConfirmOpen(true);
+                      }}
+                      className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center rounded-xl bg-foreground px-5 text-[14.5px] font-semibold text-background shadow-sm transition-all active:scale-[0.98] disabled:opacity-50"
+                    >
+                      Submit
+                    </button>
+                  )}
+                </div>
+              </div>
+              </div>
             </section>
           )}
         </main>
 
-        {/* Questions Overview Modal (Desktop & Mobile) */}
-        {paletteOpen && test && !result && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Questions"
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center sm:p-4"
-            onClick={() => setPaletteOpen(false)}
-          >
+        {/* Questions Navigator Bottom Sheet (Mobile) / Modal (Desktop) */}
+        <AnimatePresence>
+          {paletteOpen && test && !result && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[440px] rounded-[24px] border border-border bg-card p-5 shadow-[var(--shadow-popover)]"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Questions"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+              onClick={() => setPaletteOpen(false)}
             >
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-bold text-foreground">
-                  Questions
-                </h2>
+              <motion.div
+                initial={reducedMotion ? false : { opacity: 0, y: 40 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? undefined : { opacity: 0, y: 40 }}
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[82dvh] w-full max-w-[440px] overflow-y-auto rounded-t-[26px] border border-border bg-card px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-popover)] sm:rounded-[24px] sm:p-5"
+              >
+                <div
+                  aria-hidden
+                  className="mx-auto mb-4 h-1 w-10 rounded-full bg-border sm:hidden"
+                />
+
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-[17px] font-bold text-foreground">
+                      Questions
+                    </h2>
+                    <p className="mt-0.5 text-[12.5px] text-muted-foreground tabular-nums">
+                      {answeredCount} of {totalQuestions} answered
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPaletteOpen(false)}
+                    aria-label="Close"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-secondary/80"
+                  >
+                    <X className="size-4" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-4 gap-2.5">
+                  {test.questions.map((q, idx) => {
+                    const isCurrent = idx === currentIndex;
+                    const isAnswered = Boolean(answers[q.id]);
+                    const isMarked = markedSet.has(q.id);
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => goToIndex(idx)}
+                        className={`relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] border text-[14px] font-semibold tabular-nums transition-colors ${
+                          isCurrent
+                            ? "border-foreground bg-foreground text-background"
+                            : isAnswered
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:border-[#2E4A38] dark:bg-[#24382B] dark:text-[#7CD992]"
+                              : "border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground"
+                        }`}
+                      >
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
+                        {isMarked ? (
+                          <Flag
+                            className="size-3 fill-spark text-spark"
+                            strokeWidth={2}
+                          />
+                        ) : isAnswered ? (
+                          <Check className="size-3" strokeWidth={2.5} />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 flex items-center gap-4 text-[12.5px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-emerald-500 dark:bg-[#6EC884]" />
+                    Answered
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-foreground" />
+                    Current
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-2 rounded-full bg-spark" />
+                    Marked
+                  </span>
+                </div>
+
+                <hr className="my-4 border-border" />
+
                 <button
                   type="button"
-                  onClick={() => setPaletteOpen(false)}
-                  aria-label="Close"
-                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground"
+                  disabled={submitting}
+                  onClick={() => {
+                    playTapPop();
+                    setPaletteOpen(false);
+                    setConfirmOpen(true);
+                  }}
+                  className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-secondary text-[14.5px] font-semibold text-foreground transition-colors hover:bg-secondary/80 disabled:opacity-50"
                 >
-                  <X className="size-4" />
+                  Submit
                 </button>
-              </div>
-
-              <div className="mt-4 grid grid-cols-6 gap-2">
-                {test.questions.map((q, idx) => {
-                  const isCurrent = idx === currentIndex;
-                  const isAnswered = Boolean(answers[q.id]);
-                  const isMarked = markedSet.has(q.id);
-                  return (
-                    <button
-                      key={q.id}
-                      type="button"
-                      onClick={() => goToIndex(idx)}
-                      className={`relative flex aspect-square cursor-pointer items-center justify-center rounded-full border text-[13.5px] font-bold tabular-nums transition-colors ${
-                        isCurrent
-                          ? "border-2 border-foreground bg-card text-foreground"
-                          : isAnswered
-                            ? "border-ink-accent/30 bg-highlighter text-highlighter-foreground"
-                            : "border-border bg-background text-muted-foreground hover:border-foreground/35 hover:text-foreground"
-                      }`}
-                    >
-                      {idx + 1}
-                      {isMarked && (
-                        <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border border-card bg-spark" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-border/75 pt-3 text-[12.5px] text-muted-foreground tabular-nums">
-                <span>Answered: {answeredCount}</span>
-                <span>Marked: {markedIds.length}</span>
-                <span>Skipped: {skippedCount}</span>
-              </div>
-
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => {
-                  playTapPop();
-                  setPaletteOpen(false);
-                  setConfirmOpen(true);
-                }}
-                className={buttonVariants({
-                  variant: "primary",
-                  className: "mt-4 h-12 w-full cursor-pointer text-[14.5px]",
-                })}
-              >
-                Submit
-              </button>
+              </motion.div>
             </motion.div>
-          </div>
-        )}
+          )}
+        </AnimatePresence>
 
         {/* Submit Confirmation Dialog */}
         {confirmOpen && test && !result && (

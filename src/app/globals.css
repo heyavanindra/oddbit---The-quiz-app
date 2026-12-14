@@ -584,6 +584,29 @@
   }
 }
 
+/* Height-adaptive spacing tokens for the viewport-contained desktop quiz player */
+:root {
+  --quiz-outer-pad: 20px;
+  --quiz-panel-pad: 28px;
+  --quiz-option-min-h: 52px;
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  :root {
+    --quiz-outer-pad: 16px;
+    --quiz-panel-pad: 20px;
+    --quiz-option-min-h: 48px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 980px) {
+  :root {
+    --quiz-outer-pad: 24px;
+    --quiz-panel-pad: 32px;
+    --quiz-option-min-h: 56px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-wipe {
     transition: none;

@@ -3,6 +3,7 @@
     {
       "slug": "biosphere-reserve",
       "name": "Biosphere Reserve",
+      "cover_image": "/illustrations/wetlands.webp",
       "access": "free",
       "time_limit_minutes": 14
     }

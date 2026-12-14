@@ -115,6 +115,7 @@ export function listPublicPracticeSets(
     summaries.push({
       slug: entry.slug,
       name: entry.name || data.name,
+      cover_image: entry.cover_image ?? null,
       questionCount: data.questions.length,
       time_limit_minutes: entry.time_limit_minutes as number,
     });
@@ -137,6 +138,7 @@ export function getPublicPracticeTest(
   return {
     id: entry.slug,
     title: entry.name || data.name,
+    cover_image: entry.cover_image ?? null,
     time_limit_minutes: entry.time_limit_minutes as number,
     questions: data.questions.map(toPublicQuestion),
   };

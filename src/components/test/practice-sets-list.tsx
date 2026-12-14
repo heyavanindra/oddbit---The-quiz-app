@@ -155,45 +155,49 @@ export function PracticeSetsList({
                       ? ({ viewTransitionName: "vt-test-card" } as CSSProperties)
                       : undefined
                   }
-                  className="group relative flex min-h-[388px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white select-none shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-inset ring-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:min-h-[404px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10 motion-reduce:transition-none motion-reduce:transform-none"
+                  className="group relative flex min-h-[404px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white select-none shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-inset ring-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:min-h-[420px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10 motion-reduce:transition-none motion-reduce:transform-none"
                 >
                   {/* Full-bleed cover artwork */}
                   <div className="absolute inset-0 overflow-hidden rounded-[30px]">
-                    <QuizCardCover slug={set.slug} />
+                    <QuizCardCover
+                      slug={set.slug}
+                      coverImage={set.cover_image}
+                    />
                   </div>
 
-                  {/* Top metadata pills */}
-                  <div className="relative z-10 flex items-center justify-between gap-2">
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
-                      <Clock
-                        className="size-3.5 shrink-0 text-[#FFD08A]"
-                        strokeWidth={2.3}
-                      />
-                      {set.time_limit_minutes} min
-                    </span>
-
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
-                      <FileText
-                        className="size-3.5 shrink-0 text-white/85"
-                        strokeWidth={2.1}
-                      />
-                      {set.questionCount}{" "}
-                      {set.questionCount === 1 ? "question" : "questions"}
-                    </span>
-                  </div>
-
-                  {/* Centered title & factual scoring details */}
-                  <div className="relative z-10 my-auto flex flex-col items-center px-2 py-8 text-center">
-                    <h2 className="max-w-full text-balance text-[27px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(12,10,36,0.22)] sm:text-[29px]">
-                      {set.name}
-                    </h2>
-                    <p className="mt-2.5 flex items-center justify-center gap-2 text-[13px] font-medium text-white/78 tabular-nums">
-                      <span>{set.questionCount * 2} marks</span>
-                      <span aria-hidden className="text-white/45">
-                        ·
+                  {/* Upper sky zone: metadata pills + title & factual scoring */}
+                  <div className="relative z-10 flex flex-col">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
+                        <Clock
+                          className="size-3.5 shrink-0 text-[#FFD08A]"
+                          strokeWidth={2.3}
+                        />
+                        {set.time_limit_minutes} min
                       </span>
-                      <span>+2 / −0.67</span>
-                    </p>
+
+                      <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
+                        <FileText
+                          className="size-3.5 shrink-0 text-white/85"
+                          strokeWidth={2.1}
+                        />
+                        {set.questionCount}{" "}
+                        {set.questionCount === 1 ? "question" : "questions"}
+                      </span>
+                    </div>
+
+                    <div className="mt-6 text-left">
+                      <h2 className="max-w-full text-balance text-[27px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(12,10,36,0.22)] sm:text-[29px]">
+                        {set.name}
+                      </h2>
+                      <p className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/78 tabular-nums">
+                        <span>{set.questionCount * 2} marks</span>
+                        <span aria-hidden className="text-white/45">
+                          ·
+                        </span>
+                        <span>+2 / −0.67</span>
+                      </p>
+                    </div>
                   </div>
 
                   {/* Bottom full-width Start pill CTA */}

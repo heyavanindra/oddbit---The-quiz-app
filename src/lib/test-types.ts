@@ -49,6 +49,7 @@ export interface PracticeSetDataFile {
 export interface PracticeSetSettingsEntry {
   slug: string;
   name: string;
+  cover_image?: string | null;
   access: SetAccess;
   time_limit_minutes: number | null;
 }
@@ -63,6 +64,7 @@ export interface PracticeSetsSettingsFile {
 export interface PublicPracticeSetSummary {
   slug: string;
   name: string;
+  cover_image?: string | null;
   questionCount: number;
   time_limit_minutes: number;
 }
@@ -79,6 +81,7 @@ export type PublicPracticeQuestion = Omit<
 export interface PublicPracticeTest {
   id: string;
   title: string;
+  cover_image?: string | null;
   time_limit_minutes: number;
   questions: PublicPracticeQuestion[];
 }

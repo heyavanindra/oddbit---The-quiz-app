@@ -1,16 +1,26 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  Moon,
+  MoreHorizontal,
+  Sun,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { TestTransitionLink } from "./test-transition-link";
-import { buttonVariants } from "@/components/ui/button";
+import { resolveCoverIllustration } from "@/lib/illustrations";
 
 interface PracticeCoverBannerProps {
-  /** Small kicker above the title (e.g. "Question 1 of 12 · Biosphere Reserves") */
+  /** Small uppercase kicker above the title (e.g. topic name) */
   kicker: string;
   /** Test set title (e.g. "Biosphere Reserve") — never an answer hint */
   title: string;
+  /** Optional cover illustration path or ID */
+  coverImage?: string | null;
   /** Slug linking /test card <-> /test/[slug] banner & title via View Transitions */
   transitionSlug?: string;
   /** 0..1 progress along the route so the tangerine stop marker advances */
@@ -24,7 +34,7 @@ interface PracticeCoverBannerProps {
   submitting: boolean;
   theme: "light" | "dark";
   soundOn: boolean;
-  /** Tighter height for wide desktop split map layout */
+  /** Tighter height when needed */
   compact?: boolean;
   onToggleTheme: () => void;
   onToggleSound: () => void;
@@ -33,8 +43,8 @@ interface PracticeCoverBannerProps {
 /**
  * Evaluate a point on Oddbit's signature sketchbook route cubic Bezier
  * `M -12 108 C 72 86, 134 114, 210 74 C 280 38, 342 54, 412 68`
- * placed cleanly in the upper-middle band so it never collides with
- * the bottom-left kicker or title at any mobile or desktop ratio.
+ * placed cleanly in the middle band so it never collides with
+ * the top controls or bottom-left kicker/title.
  */
 function routePointAt(t: number): { x: number; y: number } {
   const clamped = Math.max(0.18, Math.min(0.84, t));
@@ -68,15 +78,7 @@ function routePointAt(t: number): { x: number; y: number } {
   return { x, y };
 }
 
-/**
- * Shared Oddbit Periwinkle / Deep-Indigo sketchbook route SVG + stop dot.
- * Uses Tailwind dark: tokens so Frame 0 matches Day/Night with zero hydration flash.
- */
-export function PracticeBannerRoute({
-  progress,
-}: {
-  progress: number;
-}) {
+export function PracticeBannerRoute({ progress }: { progress: number }) {
   const routeT = 0.34 + Math.max(0, Math.min(1, progress)) * 0.44;
   const stopDot = routePointAt(routeT);
   const dotXFraction = (stopDot.x / 400) * 100;
@@ -95,11 +97,11 @@ export function PracticeBannerRoute({
         <path
           d="M -12 108 C 72 86, 134 114, 210 74 C 280 38, 342 54, 412 68"
           fill="none"
-          strokeWidth="2.8"
+          strokeWidth="2.4"
           strokeDasharray="6 7"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          className="stroke-[#5347E6] opacity-[0.42] dark:stroke-[#8C8EFF] dark:opacity-[0.38]"
+          className="stroke-white/40"
         />
       </svg>
 
@@ -119,15 +121,15 @@ export function PracticeBannerRoute({
           <path
             d="M -12 108 C 72 86, 134 114, 210 74 C 280 38, 342 54, 412 68"
             fill="none"
-            strokeWidth="3"
+            strokeWidth="2.8"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
-            className="stroke-[#5347E6] dark:stroke-[#BEB5FF]"
+            className="stroke-[#F5DFB0]"
           />
         </svg>
       </motion.div>
 
-      {/* Crisp circular Warm Tangerine stop marker */}
+      {/* Glowing Warm Tangerine stop marker */}
       <motion.span
         aria-hidden
         initial={false}
@@ -135,8 +137,8 @@ export function PracticeBannerRoute({
         transition={{ type: "spring", stiffness: 280, damping: 26 }}
         className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-[#5347E6]/16 dark:bg-[#BEB5FF]/22">
-          <span className="size-3.5 rounded-full border-[2.2px] border-[#141210] bg-spark dark:border-[#F7F6F2]" />
+        <span className="flex size-7 items-center justify-center rounded-full bg-[#F5DFB0]/28">
+          <span className="size-3 rounded-full border-2 border-white bg-[#FFD08A] shadow-[0_0_10px_rgba(255,208,138,0.6)]" />
         </span>
       </motion.span>
     </>
@@ -146,6 +148,7 @@ export function PracticeBannerRoute({
 export function PracticeCoverBanner({
   kicker,
   title,
+  coverImage,
   transitionSlug,
   progress,
   formattedTime,
@@ -159,102 +162,160 @@ export function PracticeCoverBanner({
   onToggleSound,
 }: PracticeCoverBannerProps) {
   const isDark = theme === "dark";
+  const illustration = resolveCoverIllustration(coverImage, transitionSlug);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const iconButtonClass =
-    "bg-[#141210]/10 text-[#141210] hover:bg-[#141210]/16 dark:bg-white/12 dark:text-[#F7F6F2] dark:hover:bg-white/20 backdrop-blur-md";
-
-  const pillBadgeClass =
-    "bg-white/65 text-[#141210] dark:bg-white/12 dark:text-[#F7F6F2] backdrop-blur-md";
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("touchstart", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("touchstart", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   return (
     <div
-      className={`practice-banner-surface relative w-full overflow-hidden rounded-t-none rounded-b-[28px] select-none md:rounded-t-[29px] md:rounded-b-[24px] ${
-        compact
-          ? "h-[176px] sm:h-[188px] lg:h-[156px]"
-          : "h-[176px] sm:h-[188px]"
+      className={`relative w-full select-none ${
+        compact ? "h-[176px] sm:h-[188px]" : "h-[208px] sm:h-[220px]"
       }`}
     >
-      <PracticeBannerRoute progress={progress} />
+      {/* Clipped illustrated background & route */}
+      <div
+        style={{ backgroundColor: illustration.skyColor }}
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-none rounded-b-[28px] md:rounded-t-[29px] md:rounded-b-[24px]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={illustration.src}
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 size-full select-none object-cover object-[center_72%] opacity-85"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,10,28,0.58)_0%,rgba(12,10,28,0.18)_44%,rgba(12,10,28,0.80)_100%)]"
+        />
+        <PracticeBannerRoute progress={progress} />
+      </div>
 
-      {/* Top Floating Controls Row */}
-      <div className="relative z-10 flex items-center justify-between gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:px-5 md:pt-4">
-        {/* Left floating pills: countdown timer + quick Submit */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <div
-            role="timer"
-            aria-live="off"
-            className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[12.5px] font-bold tabular-nums transition-colors ${
-              isLowTime
-                ? "bg-incorrect text-white"
-                : pillBadgeClass
+      {/* Top 3-Element Bar: Back Arrow | Centered Timer | Overflow Menu */}
+      <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-[max(0.85rem,env(safe-area-inset-top))] md:px-5 md:pt-4">
+        <TestTransitionLink
+          href="/test"
+          waitForReady="test-list"
+          transitionDirection="close"
+          prefetch={true}
+          aria-label="Tests"
+          className="inline-flex size-9 items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
+        >
+          <ArrowLeft className="size-4" strokeWidth={2.2} />
+        </TestTransitionLink>
+
+        <div
+          role="timer"
+          aria-live="off"
+          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold tabular-nums transition-colors ${
+            isLowTime
+              ? "bg-incorrect text-white"
+              : "bg-black/25 text-[#F7F6F2] backdrop-blur-md"
+          }`}
+        >
+          <Clock
+            className={`size-3.5 shrink-0 ${
+              isLowTime ? "text-white" : "text-[#FFD08A]"
             }`}
-          >
-            <Clock
-              className={`size-3.5 shrink-0 ${
-                isLowTime ? "text-white" : "text-ink-accent"
-              }`}
-              strokeWidth={2.3}
-            />
-            {formattedTime}
-          </div>
-
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={onSubmitClick}
-            className={buttonVariants({
-              variant: "primary",
-              className:
-                "h-8 shrink-0 cursor-pointer bg-[#141210] px-3 text-[12px] text-[#F7F6F2] active:scale-95 dark:bg-[#F7F6F2] dark:text-[#141210]",
-            })}
-          >
-            Submit
-          </button>
+            strokeWidth={2.2}
+          />
+          {formattedTime}
         </div>
 
-        {/* Right circular utility + Close (×) controls */}
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div ref={menuRef} className="relative">
           <button
             type="button"
-            onClick={onToggleTheme}
-            aria-label={isDark ? "Light mode" : "Dark mode"}
-            className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-full transition-all active:scale-90 sm:size-9 ${iconButtonClass}`}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
           >
-            {isDark ? (
-              <Sun className="size-[15px]" strokeWidth={2.1} />
-            ) : (
-              <Moon className="size-[15px]" strokeWidth={2.1} />
-            )}
+            <MoreHorizontal className="size-4" strokeWidth={2.2} />
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-label={soundOn ? "Mute" : "Unmute"}
-            className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-full transition-all active:scale-90 sm:size-9 ${iconButtonClass}`}
-          >
-            {soundOn ? (
-              <Volume2 className="size-[15px]" strokeWidth={2.1} />
-            ) : (
-              <VolumeX className="size-[15px] opacity-65" strokeWidth={2.1} />
-            )}
-          </button>
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute top-11 right-0 z-30 min-w-[164px] rounded-[16px] border border-border bg-card p-1.5 text-foreground shadow-[var(--shadow-popover)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleTheme();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
+                >
+                  {isDark ? (
+                    <Sun className="size-4 text-muted-foreground" strokeWidth={2} />
+                  ) : (
+                    <Moon className="size-4 text-muted-foreground" strokeWidth={2} />
+                  )}
+                  <span>{isDark ? "Light mode" : "Dark mode"}</span>
+                </button>
 
-          <TestTransitionLink
-            href="/test"
-            waitForReady="test-list"
-            transitionDirection="close"
-            prefetch={true}
-            aria-label="Tests"
-            className={`inline-flex size-8 items-center justify-center rounded-full transition-all active:scale-90 sm:size-9 ${iconButtonClass}`}
-          >
-            <X className="size-[16px]" strokeWidth={2.4} />
-          </TestTransitionLink>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onToggleSound();
+                    setMenuOpen(false);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
+                >
+                  {soundOn ? (
+                    <Volume2 className="size-4 text-muted-foreground" strokeWidth={2} />
+                  ) : (
+                    <VolumeX className="size-4 text-muted-foreground" strokeWidth={2} />
+                  )}
+                  <span>{soundOn ? "Mute" : "Unmute"}</span>
+                </button>
+
+                <hr className="my-1 border-border" />
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSubmitClick();
+                  }}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13.5px] font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+                >
+                  <span>Submit</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Bottom-Left Kicker & Title (<h1> renders directly at opacity: 1 so View Transition snapshots crisp text on frame 0) */}
-      <div className="absolute right-5 bottom-4 left-5 z-10 md:right-6 md:bottom-4 md:left-6">
+      {/* Bottom-Left Topic Kicker & Title */}
+      <div className="pointer-events-none absolute right-5 bottom-4 left-5 z-10 md:right-6 md:bottom-4 md:left-6">
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={kicker}
@@ -262,12 +323,12 @@ export function PracticeCoverBanner({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[13px] font-semibold tracking-[-0.01em] text-[#3E33BF] dark:text-[#BEB5FF]"
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70"
           >
             {kicker}
           </motion.p>
         </AnimatePresence>
-        <h1 className="mt-0.5 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#141210] sm:text-[29px] dark:text-[#F7F6F2]">
+        <h1 className="mt-1 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#F7F6F2] drop-shadow-[0_2px_10px_rgba(12,10,28,0.45)] sm:text-[29px]">
           {title}
         </h1>
       </div>
