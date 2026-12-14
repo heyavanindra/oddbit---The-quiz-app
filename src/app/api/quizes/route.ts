@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import {
   listAllQuizzesForAdmin,
+  listPublicPracticeSets,
   listPublicQuizzes,
 } from "@/lib/quiz-repository";
 
@@ -34,6 +35,10 @@ export async function GET(request: Request) {
     return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
   }
 
-  const sets = await listPublicQuizzes({ hasPaidAccess: false });
+  const dbSets = await listPublicQuizzes({ hasPaidAccess: false });
+  const sets =
+    dbSets.length > 0
+      ? dbSets
+      : listPublicPracticeSets({ hasPaidAccess: false });
   return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
 }
