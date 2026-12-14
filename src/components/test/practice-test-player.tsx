@@ -54,10 +54,37 @@ import {
 const THEME_KEY = "oddbit:theme";
 const SESSION_PREFIX = "oddbit:practice-test:";
 
-const QUESTION_ENTER = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const },
+const QUESTION_EASE = [0.23, 1, 0.32, 1] as const;
+
+interface QuestionTransitionCustom {
+  dir: 1 | -1;
+  reduced: boolean;
+}
+
+const QUESTION_STEP_VARIANTS = {
+  initial: ({ dir, reduced }: QuestionTransitionCustom) => ({
+    opacity: 0,
+    x: reduced ? 0 : dir * 10,
+    filter: reduced ? "blur(0px)" : "blur(2px)",
+  }),
+  animate: {
+    opacity: 1,
+    x: 0,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.2,
+      ease: QUESTION_EASE,
+    },
+  },
+  exit: ({ dir, reduced }: QuestionTransitionCustom) => ({
+    opacity: 0,
+    x: reduced ? 0 : dir * -10,
+    filter: reduced ? "blur(0px)" : "blur(2px)",
+    transition: {
+      duration: 0.14,
+      ease: QUESTION_EASE,
+    },
+  }),
 };
 
 interface StoredTestSession {
@@ -161,10 +188,12 @@ export function PracticeTestPlayer({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [bannerCollapsed, setBannerCollapsed] = useState(false);
+  const [navDirection, setNavDirection] = useState<1 | -1>(1);
 
   const sessionReadyRef = useRef(false);
   const submittingRef = useRef(false);
   const bannerSentinelRef = useRef<HTMLDivElement>(null);
+  const questionScrollRef = useRef<HTMLDivElement>(null);
 
   // Hydrate theme + sound preferences
   useEffect(() => {
@@ -485,11 +514,17 @@ export function PracticeTestPlayer({
     (idx: number) => {
       if (!test) return;
       const clamped = Math.max(0, Math.min(test.questions.length - 1, idx));
+      if (clamped === currentIndex) {
+        setPaletteOpen(false);
+        return;
+      }
+      setNavDirection(clamped > currentIndex ? 1 : -1);
       playTickSoft();
       setCurrentIndex(clamped);
       setPaletteOpen(false);
+      questionScrollRef.current?.scrollTo({ top: 0 });
     },
-    [test]
+    [test, currentIndex]
   );
 
   const handleSkip = useCallback(() => {
@@ -501,7 +536,9 @@ export function PracticeTestPlayer({
       return next;
     });
     if (currentIndex < test.questions.length - 1) {
+      setNavDirection(1);
       setCurrentIndex((i) => i + 1);
+      questionScrollRef.current?.scrollTo({ top: 0 });
     }
   }, [test, question, result, submitting, currentIndex]);
 
@@ -1031,19 +1068,28 @@ export function PracticeTestPlayer({
               </div>
 
               {/* Question Body (Internally scrollable on desktop so nav footer stays pinned) */}
-              <div className="flex-1 px-5 pt-5 pb-6 md:flex-none md:px-6 md:pt-5 md:pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-[var(--quiz-panel-pad)] lg:pt-2 lg:pb-5">
+              <div
+                ref={questionScrollRef}
+                className="flex-1 px-5 pt-5 pb-6 md:flex-none md:px-6 md:pt-5 md:pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-[var(--quiz-panel-pad)] lg:pt-2 lg:pb-5"
+              >
                 <div className="lg:max-w-[800px]">
-                <AnimatePresence initial={false}>
+                <AnimatePresence
+                  mode="wait"
+                  initial={false}
+                  custom={{ dir: navDirection, reduced: reducedMotion }}
+                >
                   {isMapQuestion &&
                   typeof question.latitude === "number" &&
                   typeof question.longitude === "number" ? (
                     /* Map Layout: single PracticeMap instance stacked cleanly across mobile and desktop right workspace */
                     <motion.div
                       key={question.id}
-                      initial={reducedMotion ? false : QUESTION_ENTER.initial}
-                      animate={QUESTION_ENTER.animate}
-                      transition={QUESTION_ENTER.transition}
-                      className="flex flex-col gap-4"
+                      custom={{ dir: navDirection, reduced: reducedMotion }}
+                      variants={QUESTION_STEP_VARIANTS}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="flex flex-col gap-4 will-change-[transform,opacity,filter]"
                     >
                     {/* Prompt */}
                     <h2 className="text-[19px] leading-[1.34] font-semibold tracking-[-0.02em] text-foreground sm:text-[21px] lg:text-[22px] lg:leading-[1.35]">
@@ -1149,10 +1195,12 @@ export function PracticeTestPlayer({
                     /* Statements & Pairs Single-Column Layout */
                     <motion.div
                       key={question.id}
-                      initial={reducedMotion ? false : QUESTION_ENTER.initial}
-                      animate={QUESTION_ENTER.animate}
-                      transition={QUESTION_ENTER.transition}
-                      className="flex flex-col"
+                      custom={{ dir: navDirection, reduced: reducedMotion }}
+                      variants={QUESTION_STEP_VARIANTS}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      className="flex flex-col will-change-[transform,opacity,filter]"
                     >
                     {/* Prompt */}
                     <h2 className="text-[19px] leading-[1.34] font-semibold tracking-[-0.02em] text-foreground sm:text-[21px] lg:text-[22px] lg:leading-[1.35]">
@@ -1295,7 +1343,7 @@ export function PracticeTestPlayer({
                   type="button"
                   disabled={currentIndex === 0}
                   onClick={() => goToIndex(currentIndex - 1)}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2 text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 text-[14px] font-medium text-muted-foreground transition-[color,transform] duration-150 hover:text-foreground active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   <ArrowLeft className="size-4" strokeWidth={2} />
                   Previous
