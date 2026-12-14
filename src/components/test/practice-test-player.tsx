@@ -187,12 +187,10 @@ export function PracticeTestPlayer({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [bannerCollapsed, setBannerCollapsed] = useState(false);
   const [navDirection, setNavDirection] = useState<1 | -1>(1);
 
   const sessionReadyRef = useRef(false);
   const submittingRef = useRef(false);
-  const bannerSentinelRef = useRef<HTMLDivElement>(null);
   const questionScrollRef = useRef<HTMLDivElement>(null);
 
   // Hydrate theme + sound preferences
@@ -600,24 +598,6 @@ export function PracticeTestPlayer({
 
   const isLowTime = remainingSeconds > 0 && remainingSeconds <= 60;
   const isActiveTest = Boolean(!loading && test && question && !result);
-
-  useEffect(() => {
-    const el = bannerSentinelRef.current;
-    if (!isActiveTest || !el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setBannerCollapsed(!entry.isIntersecting);
-        }
-      },
-      { threshold: 0 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [isActiveTest]);
   const isMapQuestion = question?.type === "map";
   const routeProgress =
     totalQuestions > 1 ? currentIndex / (totalQuestions - 1) : 0.5;
@@ -697,68 +677,6 @@ export function PracticeTestPlayer({
               </div>
             </div>
           </header>
-        )}
-
-        {/* Mobile Sticky Collapsed Toolbar (appears when illustrated header scrolls away) */}
-        {isActiveTest && test && question && (
-          <div
-            aria-hidden={!bannerCollapsed}
-            className={`fixed inset-x-0 top-0 z-30 border-b border-border/80 bg-card/95 backdrop-blur-md transition-all duration-200 lg:hidden ${
-              bannerCollapsed
-                ? "pointer-events-auto translate-y-0 opacity-100"
-                : "pointer-events-none -translate-y-2 opacity-0"
-            }`}
-          >
-            <div className="flex h-13 items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)]">
-              <div className="flex min-w-0 items-center gap-2">
-                <TestTransitionLink
-                  href="/test"
-                  waitForReady="test-list"
-                  transitionDirection="close"
-                  prefetch={true}
-                  aria-label="Tests"
-                  tabIndex={bannerCollapsed ? 0 : -1}
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-secondary"
-                >
-                  <ArrowLeft className="size-4" strokeWidth={2.2} />
-                </TestTransitionLink>
-                <span className="truncate text-[14.5px] font-semibold text-foreground">
-                  {test.title}
-                </span>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12.5px] font-semibold tabular-nums ${
-                    isLowTime
-                      ? "bg-incorrect text-white"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <Clock
-                    className={`size-3.5 ${
-                      isLowTime ? "text-white" : "text-muted-foreground"
-                    }`}
-                    strokeWidth={2.1}
-                  />
-                  {formatTimer(remainingSeconds)}
-                </span>
-
-                <button
-                  type="button"
-                  tabIndex={bannerCollapsed ? 0 : -1}
-                  onClick={() => {
-                    playTickSoft();
-                    setPaletteOpen(true);
-                  }}
-                  aria-label="Questions"
-                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  <LayoutGrid className="size-4" strokeWidth={2} />
-                </button>
-              </div>
-            </div>
-          </div>
         )}
 
         {/* Desktop Active Test Top Navbar (hidden on mobile/tablet) */}
@@ -902,7 +820,7 @@ export function PracticeTestPlayer({
                   viewTransitionName: "vt-test-card",
                 } as CSSProperties
               }
-              className="flex w-full flex-1 flex-col bg-card md:flex-none md:max-w-[560px] md:overflow-hidden md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] lg:mx-auto lg:grid lg:h-full lg:min-h-0 lg:w-full lg:max-w-[1200px] lg:grid-cols-[30%_1fr] lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-border/80 lg:bg-card lg:shadow-[0_20px_50px_-16px_rgba(10,10,20,0.28)] dark:lg:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.62)]"
+              className="flex w-full flex-1 flex-col bg-card md:flex-none md:max-w-[560px] md:overflow-x-clip md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] lg:mx-auto lg:grid lg:h-full lg:min-h-0 lg:w-full lg:max-w-[1200px] lg:grid-cols-[30%_1fr] lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-border/80 lg:bg-card lg:shadow-[0_20px_50px_-16px_rgba(10,10,20,0.28)] dark:lg:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.62)]"
             >
               {/* Desktop Left Column: Full-Height Editorial Illustration Panel */}
               <aside
@@ -958,8 +876,8 @@ export function PracticeTestPlayer({
 
               {/* Main Quiz Column: Fixed Progress Header + Scrollable Question Body + Fixed Footer on Desktop */}
               <div className="flex flex-1 flex-col lg:min-h-0 lg:min-w-0 lg:overflow-hidden">
-              {/* Mobile/Tablet Cover Banner (hidden on lg+ desktop) */}
-              <div ref={bannerSentinelRef} className="lg:hidden">
+              {/* Mobile/Tablet Collapsible Sticky Cover Banner (collapses 208px -> 64px on scroll) */}
+              <div className="sticky -top-[144px] z-30 lg:hidden">
                 <PracticeCoverBanner
                   kicker={question.topic}
                   title={test.title}

@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import {
   ArrowLeft,
   Clock,
@@ -145,6 +151,12 @@ export function PracticeBannerRoute({ progress }: { progress: number }) {
   );
 }
 
+/**
+ * Collapsible mobile illustrated header.
+ * Uses native `position: sticky` with negative top offset (`-144px` on `208px` height)
+ * so scrolling collapses the artwork smoothly from 208px -> 64px while the top bar
+ * (`←`, compact title, timer, overflow menu) remains pinned at the top with zero layout shift.
+ */
 export function PracticeCoverBanner({
   kicker,
   title,
@@ -157,14 +169,29 @@ export function PracticeCoverBanner({
   submitting,
   theme,
   soundOn,
-  compact = false,
   onToggleTheme,
   onToggleSound,
 }: PracticeCoverBannerProps) {
   const isDark = theme === "dark";
+  const reducedMotion = Boolean(useReducedMotion());
   const illustration = resolveCoverIllustration(coverImage, transitionSlug);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const { scrollY } = useScroll();
+  const expandedContentOpacity = useTransform(scrollY, [0, 96], [1, 0]);
+  const expandedContentY = useTransform(
+    scrollY,
+    [0, 96],
+    [0, reducedMotion ? 0 : -8]
+  );
+  const illustrationOpacity = useTransform(scrollY, [0, 144], [0.85, 0.3]);
+  const compactTitleOpacity = useTransform(scrollY, [72, 136], [0, 1]);
+  const compactTitleY = useTransform(
+    scrollY,
+    [72, 136],
+    [reducedMotion ? 0 : 6, 0]
+  );
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -187,135 +214,162 @@ export function PracticeCoverBanner({
   }, [menuOpen]);
 
   return (
-    <div
-      className={`relative w-full select-none ${
-        compact ? "h-[176px] sm:h-[188px]" : "h-[208px] sm:h-[220px]"
-      }`}
-    >
+    <div className="relative h-[208px] w-full select-none">
       {/* Clipped illustrated background & route */}
       <div
         style={{ backgroundColor: illustration.skyColor }}
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-none rounded-b-[28px] md:rounded-t-[29px] md:rounded-b-[24px]"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-none rounded-b-[24px] shadow-[0_6px_20px_-8px_rgba(10,10,20,0.35)] md:rounded-t-[29px] md:rounded-b-[22px]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <motion.img
           src={illustration.src}
           alt=""
           loading="eager"
           decoding="async"
-          className="absolute inset-0 size-full select-none object-cover object-[center_72%] opacity-85"
+          style={{ opacity: illustrationOpacity }}
+          className="absolute inset-0 size-full select-none object-cover object-[center_72%]"
         />
         <div
           aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,10,28,0.58)_0%,rgba(12,10,28,0.18)_44%,rgba(12,10,28,0.80)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,10,28,0.58)_0%,rgba(12,10,28,0.18)_44%,rgba(12,10,28,0.82)_100%)]"
         />
-        <PracticeBannerRoute progress={progress} />
+        <motion.div
+          style={{ opacity: expandedContentOpacity }}
+          className="absolute inset-0"
+        >
+          <PracticeBannerRoute progress={progress} />
+        </motion.div>
       </div>
 
-      {/* Top 3-Element Bar: Back Arrow | Centered Timer | Overflow Menu */}
-      <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-[max(0.85rem,env(safe-area-inset-top))] md:px-5 md:pt-4">
-        <TestTransitionLink
-          href="/test"
-          waitForReady="test-list"
-          transitionDirection="close"
-          prefetch={true}
-          aria-label="Tests"
-          className="inline-flex size-9 items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
-        >
-          <ArrowLeft className="size-4" strokeWidth={2.2} />
-        </TestTransitionLink>
-
-        <div
-          role="timer"
-          aria-live="off"
-          className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold tabular-nums transition-colors ${
-            isLowTime
-              ? "bg-incorrect text-white"
-              : "bg-black/25 text-[#F7F6F2] backdrop-blur-md"
-          }`}
-        >
-          <Clock
-            className={`size-3.5 shrink-0 ${
-              isLowTime ? "text-white" : "text-[#FFD08A]"
-            }`}
-            strokeWidth={2.2}
-          />
-          {formattedTime}
-        </div>
-
-        <div ref={menuRef} className="relative">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
+      {/* Pinned Top Bar: stays at y=0 while the 208px banner collapses down to 64px */}
+      <div className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 px-4 pt-[env(safe-area-inset-top)] md:px-5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <TestTransitionLink
+            href="/test"
+            waitForReady="test-list"
+            transitionDirection="close"
+            prefetch={true}
+            aria-label="Tests"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
           >
-            <MoreHorizontal className="size-4" strokeWidth={2.2} />
-          </button>
+            <ArrowLeft className="size-4" strokeWidth={2.2} />
+          </TestTransitionLink>
 
-          <AnimatePresence>
-            {menuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -4, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.96 }}
-                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute top-11 right-0 z-30 min-w-[164px] rounded-[16px] border border-border bg-card p-1.5 text-foreground shadow-[var(--shadow-popover)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleTheme();
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
+          <motion.span
+            style={{ opacity: compactTitleOpacity, y: compactTitleY }}
+            className="truncate text-[15.5px] font-bold tracking-[-0.02em] text-[#F7F6F2]"
+          >
+            {title}
+          </motion.span>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div
+            role="timer"
+            aria-live="off"
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold tabular-nums transition-colors ${
+              isLowTime
+                ? "bg-incorrect text-white"
+                : "bg-black/28 text-[#F7F6F2] backdrop-blur-md"
+            }`}
+          >
+            <Clock
+              className={`size-3.5 shrink-0 ${
+                isLowTime ? "text-white" : "text-[#FFD08A]"
+              }`}
+              strokeWidth={2.2}
+            />
+            {formattedTime}
+          </div>
+
+          <div ref={menuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
+            >
+              <MoreHorizontal className="size-4" strokeWidth={2.2} />
+            </button>
+
+            <AnimatePresence>
+              {menuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute top-11 right-0 z-30 min-w-[164px] rounded-[16px] border border-border bg-card p-1.5 text-foreground shadow-[var(--shadow-popover)]"
                 >
-                  {isDark ? (
-                    <Sun className="size-4 text-muted-foreground" strokeWidth={2} />
-                  ) : (
-                    <Moon className="size-4 text-muted-foreground" strokeWidth={2} />
-                  )}
-                  <span>{isDark ? "Light mode" : "Dark mode"}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleTheme();
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
+                  >
+                    {isDark ? (
+                      <Sun
+                        className="size-4 text-muted-foreground"
+                        strokeWidth={2}
+                      />
+                    ) : (
+                      <Moon
+                        className="size-4 text-muted-foreground"
+                        strokeWidth={2}
+                      />
+                    )}
+                    <span>{isDark ? "Light mode" : "Dark mode"}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleSound();
-                    setMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
-                >
-                  {soundOn ? (
-                    <Volume2 className="size-4 text-muted-foreground" strokeWidth={2} />
-                  ) : (
-                    <VolumeX className="size-4 text-muted-foreground" strokeWidth={2} />
-                  )}
-                  <span>{soundOn ? "Mute" : "Unmute"}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleSound();
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-left text-[13.5px] font-medium transition-colors hover:bg-secondary"
+                  >
+                    {soundOn ? (
+                      <Volume2
+                        className="size-4 text-muted-foreground"
+                        strokeWidth={2}
+                      />
+                    ) : (
+                      <VolumeX
+                        className="size-4 text-muted-foreground"
+                        strokeWidth={2}
+                      />
+                    )}
+                    <span>{soundOn ? "Mute" : "Unmute"}</span>
+                  </button>
 
-                <hr className="my-1 border-border" />
+                  <hr className="my-1 border-border" />
 
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onSubmitClick();
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13.5px] font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
-                >
-                  <span>Submit</span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onSubmitClick();
+                    }}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-[10px] px-3 py-2 text-left text-[13.5px] font-semibold text-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+                  >
+                    <span>Submit</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 
-      {/* Bottom-Left Topic Kicker & Title */}
-      <div className="pointer-events-none absolute right-5 bottom-4 left-5 z-10 md:right-6 md:bottom-4 md:left-6">
+      {/* Expanded Bottom-Left Topic Kicker & Title (fades out as header collapses) */}
+      <motion.div
+        style={{ opacity: expandedContentOpacity, y: expandedContentY }}
+        className="pointer-events-none absolute right-5 bottom-4 left-5 z-10 md:right-6 md:bottom-4 md:left-6"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.p
             key={kicker}
@@ -323,7 +377,7 @@ export function PracticeCoverBanner({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70"
+            className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/75"
           >
             {kicker}
           </motion.p>
@@ -331,7 +385,7 @@ export function PracticeCoverBanner({
         <h1 className="mt-1 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#F7F6F2] drop-shadow-[0_2px_10px_rgba(12,10,28,0.45)] sm:text-[29px]">
           {title}
         </h1>
-      </div>
+      </motion.div>
     </div>
   );
 }
