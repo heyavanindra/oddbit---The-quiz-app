@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { listPublicPracticeSets } from "@/lib/practice-repository";
 import {
   listAllQuizzesForAdmin,
-  listPublicPracticeSets,
   listPublicQuizzes,
 } from "@/lib/quiz-repository";
 
@@ -35,10 +35,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
   }
 
-  const dbSets = await listPublicQuizzes({ hasPaidAccess: false });
-  const sets =
-    dbSets.length > 0
-      ? dbSets
-      : listPublicPracticeSets({ hasPaidAccess: false });
+  try {
+    const dbSets = await listPublicQuizzes({ hasPaidAccess: false });
+    if (dbSets.length > 0) {
+      return NextResponse.json({ sets: dbSets }, { headers: NO_STORE_HEADERS });
+    }
+  } catch {
+    // Fallback to static JSON sets when SQLite is unavailable (e.g. serverless)
+  }
+
+  const sets = listPublicPracticeSets({ hasPaidAccess: false });
   return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
 }

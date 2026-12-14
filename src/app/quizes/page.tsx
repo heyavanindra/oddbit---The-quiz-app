@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { listPublicPracticeSets } from "@/lib/quiz-repository";
+import { listPublicPracticeSets } from "@/lib/practice-repository";
 import { PracticeSetsList } from "@/components/quiz/practice-sets-list";
 
 export const metadata: Metadata = {

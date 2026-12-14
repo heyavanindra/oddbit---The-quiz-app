@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPublicPracticeQuiz } from "@/lib/quiz-repository";
+import { getPublicPracticeQuiz } from "@/lib/practice-repository";
 
 export async function GET(
   _request: Request,

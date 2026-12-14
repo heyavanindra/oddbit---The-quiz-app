@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { gradePracticeQuiz } from "@/lib/quiz-repository";
+import { gradePracticeQuiz } from "@/lib/practice-repository";
 import type { SubmitQuizRequest } from "@/lib/quiz-types";
 
 export async function POST(request: Request) {

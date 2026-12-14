@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getPublicPracticeQuiz } from "@/lib/quiz-repository";
+import { getPublicPracticeQuiz } from "@/lib/practice-repository";
 import { PracticeQuizPlayer } from "@/components/quiz/practice-quiz-player";
 
 export const metadata: Metadata = {
