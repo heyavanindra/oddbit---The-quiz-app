@@ -64,10 +64,10 @@ export function TopNav({
         <div className="flex items-center gap-3 sm:gap-6">
           <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-6">
             <Link
-              href="/test"
+              href="/quizes"
               className="text-[14px] font-semibold text-foreground transition-colors duration-150 hover:text-ink-accent"
             >
-              Start test
+              Start quiz
             </Link>
           </nav>
 

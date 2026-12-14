@@ -7,7 +7,7 @@ import type {
   PracticeSetsSettingsFile,
   QuestionPair,
   StaticOrNews,
-} from "../src/lib/test-types";
+} from "../src/lib/quiz-types";
 
 const REQUIRED_COLUMNS = [
   "id",

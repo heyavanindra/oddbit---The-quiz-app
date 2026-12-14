@@ -107,7 +107,7 @@ const DEMO_QUESTIONS: DemoQuestion[] = [
 
 const PANEL_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export function PracticeTestStage() {
+export function PracticeQuizStage() {
   const reducedMotion = Boolean(useReducedMotion());
   const [activeTab, setActiveTab] = useState<DemoTabId>("map");
   const [selections, setSelections] = useState<Record<DemoTabId, string | null>>({
@@ -168,7 +168,7 @@ export function PracticeTestStage() {
 
   return (
     <section
-      aria-label="Interactive test preview"
+      aria-label="Interactive quiz preview"
       className="mx-auto w-full max-w-[1040px] px-4 py-12 sm:px-8 sm:py-16"
     >
       {/* Section Heading — plain, specific, zero fluff */}
@@ -229,7 +229,7 @@ export function PracticeTestStage() {
           style={{ boxShadow: "var(--shadow-capsule)" }}
           className="relative overflow-hidden rounded-[24px] border border-border bg-card"
         >
-          {/* Quiet browser / app top bar matching the real /test/[slug] header */}
+          {/* Quiet browser / app top bar matching the real /quizes/[slug] header */}
           <div className="flex h-12 items-center justify-between gap-2 border-b border-border bg-background/60 px-4 sm:px-5">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5" aria-hidden>
@@ -238,7 +238,7 @@ export function PracticeTestStage() {
                 <span className="size-2.5 rounded-full bg-border" />
               </div>
               <span className="hidden rounded-full border border-border bg-card px-3 py-0.5 text-[11.5px] font-medium text-muted-foreground sm:inline-block">
-                oddbit / test
+                oddbit / quiz
               </span>
               <span className="text-[12.5px] font-bold text-foreground tabular-nums">
                 {current.qNumber} / 12

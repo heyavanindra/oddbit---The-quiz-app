@@ -54,7 +54,7 @@ export function PracticeFeaturesBento() {
 
   return (
     <section
-      aria-label="How tests work"
+      aria-label="How quizes work"
       className="mx-auto w-full max-w-[1040px] px-4 py-8 sm:px-8 sm:py-12"
     >
       <div className="grid gap-4 md:grid-cols-3">
@@ -170,7 +170,7 @@ export function PracticeFeaturesBento() {
               </button>
 
               <span className="truncate text-[11px] font-medium text-muted-foreground">
-                /test/biosphere-reserve
+                /quiz/biosphere-reserve
               </span>
 
               <span className="inline-flex items-center gap-1 rounded-full bg-highlighter px-2 py-0.5 text-[11px] font-bold text-highlighter-foreground tabular-nums">

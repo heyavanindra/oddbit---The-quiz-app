@@ -70,7 +70,7 @@ export interface PublicPracticeSetSummary {
 }
 
 /**
- * Client-safe question payload served while taking a test.
+ * Client-safe question payload served while taking a quiz.
  * Excludes correct_option, explanation, and source_url.
  */
 export type PublicPracticeQuestion = Omit<
@@ -78,7 +78,7 @@ export type PublicPracticeQuestion = Omit<
   "correct_option" | "explanation" | "source_url"
 >;
 
-export interface PublicPracticeTest {
+export interface PublicPracticeQuiz {
   id: string;
   title: string;
   cover_image?: string | null;
@@ -86,8 +86,8 @@ export interface PublicPracticeTest {
   questions: PublicPracticeQuestion[];
 }
 
-export interface SubmitTestRequest {
-  testId: string;
+export interface SubmitQuizRequest {
+  quizId: string;
   answers: Record<string, string | null>;
   elapsedSeconds: number;
 }
@@ -112,8 +112,8 @@ export interface GradedQuestionResult {
   source_url: string | null;
 }
 
-export interface GradedTestResult {
-  testId: string;
+export interface GradedQuizResult {
+  quizId: string;
   title: string;
   totalQuestions: number;
   maxMarks: number;

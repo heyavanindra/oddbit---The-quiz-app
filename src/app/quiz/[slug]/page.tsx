@@ -2,37 +2,37 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getPublicPracticeTest } from "@/lib/test-repository";
-import { PracticeTestPlayer } from "@/components/test/practice-test-player";
+import { getPublicPracticeQuiz } from "@/lib/quiz-repository";
+import { PracticeQuizPlayer } from "@/components/quiz/practice-quiz-player";
 
 export const metadata: Metadata = {
-  title: "Practice Test | Oddbit",
+  title: "Practice Quiz | Oddbit",
 };
 
-async function PracticeTestRouteContent({
+async function PracticeQuizRouteContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   await connection();
   const { slug } = await params;
-  const test = getPublicPracticeTest(slug, { hasPaidAccess: false });
+  const quiz = getPublicPracticeQuiz(slug, { hasPaidAccess: false });
 
-  if (!test) {
+  if (!quiz) {
     notFound();
   }
 
-  return <PracticeTestPlayer testSlug={slug} initialTest={test} />;
+  return <PracticeQuizPlayer quizSlug={slug} initialQuiz={quiz} />;
 }
 
-export default function PracticeTestDetailPage({
+export default function PracticeQuizDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   return (
     <Suspense fallback={<div className="min-h-dvh bg-background" />}>
-      <PracticeTestRouteContent params={params} />
+      <PracticeQuizRouteContent params={params} />
     </Suspense>
   );
 }

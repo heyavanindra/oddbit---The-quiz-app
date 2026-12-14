@@ -6,10 +6,10 @@ import { Check, ExternalLink, Minus, RotateCcw, X } from "lucide-react";
 import {
   isPairList,
   isStatementList,
-  type GradedTestResult,
-} from "@/lib/test-types";
+  type GradedQuizResult,
+} from "@/lib/quiz-types";
 import { playTapPop } from "@/lib/sound";
-import { TestTransitionLink } from "./test-transition-link";
+import { QuizTransitionLink } from "./quiz-transition-link";
 import { buttonVariants } from "@/components/ui/button";
 
 function formatDuration(seconds: number): string {
@@ -22,11 +22,11 @@ function formatMarks(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
-export function PracticeTestResults({
+export function PracticeQuizResults({
   result,
   onRetake,
 }: {
-  result: GradedTestResult;
+  result: GradedQuizResult;
   onRetake: () => void;
 }) {
   return (
@@ -111,16 +111,16 @@ export function PracticeTestResults({
             Retake
           </button>
 
-          <TestTransitionLink
-            href="/test"
-            waitForReady="test-list"
+          <QuizTransitionLink
+            href="/quizes"
+            waitForReady="quiz-list"
             transitionDirection="close"
             prefetch={true}
             onClick={() => playTapPop()}
             className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-background px-6 text-[14.5px] font-semibold text-foreground transition-colors duration-150 hover:border-foreground/40"
           >
-            Tests
-          </TestTransitionLink>
+            Quizes
+          </QuizTransitionLink>
 
           <Link
             href="/"

@@ -10,12 +10,12 @@ import { Link } from "next-view-transitions";
 
 type TransitionDirection = "open" | "close";
 
-export interface TestTransitionLinkProps extends ComponentProps<typeof Link> {
+export interface QuizTransitionLinkProps extends ComponentProps<typeof Link> {
   /** Target [data-vt-ready="<value>"] attribute that signals full destination mount */
   waitForReady: string;
   /** Direction tag exposed on <html> as data-vt-dir during the View Transition */
   transitionDirection: TransitionDirection;
-  /** Optional slug to pair this link with vt-test-card across /test <-> /test/[slug] */
+  /** Optional slug to pair this link with vt-quiz-card across /quizes <-> /quiz/[slug] */
   transitionSlug?: string;
 }
 
@@ -139,11 +139,11 @@ function waitForTargetMount(readyKey: string, timeoutMs = 2200): Promise<void> {
 }
 
 /**
- * Suspense-safe View Transition link for /test <-> /test/[slug].
+ * Suspense-safe View Transition link for /quizes <-> /quiz/[slug].
  * Holds document.startViewTransition open until [data-vt-ready="<waitForReady>"]
  * mounts in the DOM so Next.js streaming Suspense fallbacks never break layout morphs.
  */
-export function TestTransitionLink({
+export function QuizTransitionLink({
   href,
   as,
   replace,
@@ -154,7 +154,7 @@ export function TestTransitionLink({
   transitionDirection,
   transitionSlug,
   ...rest
-}: TestTransitionLinkProps) {
+}: QuizTransitionLinkProps) {
   const router = useRouter();
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -183,7 +183,7 @@ export function TestTransitionLink({
 
     if (transitionDirection === "open" && transitionSlug) {
       activeTransitionSlug = transitionSlug;
-      e.currentTarget.style.viewTransitionName = "vt-test-card";
+      e.currentTarget.style.viewTransitionName = "vt-quiz-card";
     }
 
     activeTransitionId += 1;

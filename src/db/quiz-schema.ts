@@ -9,7 +9,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import type { QuestionPair } from "@/lib/test-types";
+import type { QuestionPair } from "@/lib/quiz-types";
 import { user } from "./auth-schema";
 
 export const quizSet = sqliteTable(

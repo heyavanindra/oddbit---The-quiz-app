@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
-import { getPublicPracticeTest } from "@/lib/test-repository";
+import { getPublicPracticeQuiz } from "@/lib/quiz-repository";
 
 export async function GET(
   _request: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  // Future: resolve Supabase session & paid entitlements here before loading questions
-  const test = getPublicPracticeTest(slug, { hasPaidAccess: false });
+  const quiz = getPublicPracticeQuiz(slug, { hasPaidAccess: false });
 
-  if (!test) {
+  if (!quiz) {
     return NextResponse.json(
-      { error: "Test not found." },
+      { error: "Quiz not found." },
       { status: 404, headers: { "Cache-Control": "no-store" } }
     );
   }
 
-  return NextResponse.json(test, {
+  return NextResponse.json(quiz, {
     headers: { "Cache-Control": "no-store" },
   });
 }

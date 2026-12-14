@@ -10,7 +10,7 @@ import { OddbitPhoneDemo } from "@/components/stageshow/oddbit-phone-demo";
 import { playTapPop } from "@/lib/sound";
 import { TopNav } from "./top-nav";
 import { HeroSection } from "./hero-section";
-import { PracticeTestStage } from "./practice-test-stage";
+import { PracticeQuizStage } from "./practice-quiz-stage";
 import { PracticeFeaturesBento } from "./practice-features-bento";
 
 const THEME_KEY = "oddbit:theme";
@@ -63,11 +63,11 @@ export function LandingPage() {
                   questions, and review full explanations after you submit.
                 </p>
                 <Link
-                  href="/test"
+                  href="/quizes"
                   onClick={() => playTapPop()}
                   className="mt-5 inline-flex min-h-11 items-center rounded-full border border-border bg-card px-5 text-[14px] font-semibold text-foreground transition-colors hover:border-foreground"
                 >
-                  Browse free tests
+                  Browse free quizes
                 </Link>
               </div>
 
@@ -78,7 +78,7 @@ export function LandingPage() {
           </section>
 
           <div className="border-t border-border/60">
-            <PracticeTestStage />
+            <PracticeQuizStage />
             <PracticeFeaturesBento />
 
             {/* Clean closing CTA */}
@@ -97,14 +97,14 @@ export function LandingPage() {
                 </div>
 
                 <Link
-                  href="/test"
+                  href="/quizes"
                   onClick={() => playTapPop()}
                   className={buttonVariants({
                     variant: "primary",
                     className: "group h-12 shrink-0 gap-2 px-7 text-[14.5px]",
                   })}
                 >
-                  <span>Start a free test</span>
+                  <span>Start a free quiz</span>
                   <ArrowRight
                     className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
                     strokeWidth={2.4}
@@ -121,10 +121,10 @@ export function LandingPage() {
 
             <div className="flex items-center gap-5 text-[13px] text-muted-foreground">
               <Link
-                href="/test"
+                href="/quizes"
                 className="transition-colors hover:text-foreground"
               >
-                Tests
+                Quizes
               </Link>
               <Link
                 href="/#phone-demo"

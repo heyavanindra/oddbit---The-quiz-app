@@ -40,19 +40,19 @@ import {
 import {
   isPairList,
   isStatementList,
-  type GradedTestResult,
-  type PublicPracticeTest,
-} from "@/lib/test-types";
+  type GradedQuizResult,
+  type PublicPracticeQuiz,
+} from "@/lib/quiz-types";
 import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeMap } from "./practice-map";
-import { PracticeTestResults } from "./practice-test-results";
+import { PracticeQuizResults } from "./practice-quiz-results";
 import {
   setActiveTransitionSlug,
-  TestTransitionLink,
-} from "./test-transition-link";
+  QuizTransitionLink,
+} from "./quiz-transition-link";
 
 const THEME_KEY = "oddbit:theme";
-const SESSION_PREFIX = "oddbit:practice-test:";
+const SESSION_PREFIX = "oddbit:practice-quiz:";
 
 const QUESTION_EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -87,30 +87,30 @@ const QUESTION_STEP_VARIANTS = {
   }),
 };
 
-interface StoredTestSession {
-  testId: string;
+interface StoredQuizSession {
+  quizId: string;
   startedAtMs: number;
   deadlineMs: number;
   currentIndex: number;
   answers: Record<string, string | null>;
   markedIds: string[];
-  result: GradedTestResult | null;
+  result: GradedQuizResult | null;
 }
 
-function readStoredSession(testId: string): StoredTestSession | null {
+function readStoredSession(quizId: string): StoredQuizSession | null {
   try {
-    const raw = window.localStorage.getItem(`${SESSION_PREFIX}${testId}`);
+    const raw = window.localStorage.getItem(`${SESSION_PREFIX}${quizId}`);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredTestSession>;
+    const parsed = JSON.parse(raw) as Partial<StoredQuizSession>;
     if (
-      parsed.testId !== testId ||
+      parsed.quizId !== quizId ||
       typeof parsed.startedAtMs !== "number" ||
       typeof parsed.deadlineMs !== "number"
     ) {
       return null;
     }
     return {
-      testId,
+      quizId,
       startedAtMs: parsed.startedAtMs,
       deadlineMs: parsed.deadlineMs,
       currentIndex:
@@ -129,10 +129,10 @@ function readStoredSession(testId: string): StoredTestSession | null {
   }
 }
 
-function writeStoredSession(session: StoredTestSession): void {
+function writeStoredSession(session: StoredQuizSession): void {
   try {
     window.localStorage.setItem(
-      `${SESSION_PREFIX}${session.testId}`,
+      `${SESSION_PREFIX}${session.quizId}`,
       JSON.stringify(session)
     );
   } catch {
@@ -140,9 +140,9 @@ function writeStoredSession(session: StoredTestSession): void {
   }
 }
 
-function clearStoredSession(testId: string): void {
+function clearStoredSession(quizId: string): void {
   try {
-    window.localStorage.removeItem(`${SESSION_PREFIX}${testId}`);
+    window.localStorage.removeItem(`${SESSION_PREFIX}${quizId}`);
   } catch {
     // ignore storage errors
   }
@@ -155,33 +155,33 @@ function formatTimer(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function PracticeTestPlayer({
-  testSlug,
-  initialTest,
+export function PracticeQuizPlayer({
+  quizSlug,
+  initialQuiz,
 }: {
-  testSlug: string;
-  initialTest?: PublicPracticeTest;
+  quizSlug: string;
+  initialQuiz?: PublicPracticeQuiz;
 }) {
   const reducedMotion = Boolean(useReducedMotion());
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [soundOn, setSoundOn] = useState(true);
 
-  const [test, setTest] = useState<PublicPracticeTest | null>(
-    initialTest ?? null
+  const [quiz, setQuiz] = useState<PublicPracticeQuiz | null>(
+    initialQuiz ?? null
   );
-  const [loading, setLoading] = useState<boolean>(!initialTest);
+  const [loading, setLoading] = useState<boolean>(!initialQuiz);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   // Persisted test session state
   const [startedAtMs, setStartedAtMs] = useState<number>(0);
   const [deadlineMs, setDeadlineMs] = useState<number>(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(
-    initialTest ? Math.ceil(initialTest.time_limit_minutes * 60) : 0
+    initialQuiz ? Math.ceil(initialQuiz.time_limit_minutes * 60) : 0
   );
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string | null>>({});
   const [markedIds, setMarkedIds] = useState<string[]>([]);
-  const [result, setResult] = useState<GradedTestResult | null>(null);
+  const [result, setResult] = useState<GradedQuizResult | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -232,9 +232,9 @@ export function PracticeTestPlayer({
   };
 
   // Submit test answers to the server for grading
-  const submitTest = useCallback(
+  const submitQuiz = useCallback(
     async (
-      currentTest: PublicPracticeTest,
+      currentQuiz: PublicPracticeQuiz,
       currentAnswers: Record<string, string | null>,
       startMs: number,
       endMs: number,
@@ -248,31 +248,31 @@ export function PracticeTestPlayer({
       setConfirmOpen(false);
       setPaletteOpen(false);
 
-      const totalLimitSec = Math.round(currentTest.time_limit_minutes * 60);
+      const totalLimitSec = Math.round(currentQuiz.time_limit_minutes * 60);
       const elapsedSeconds = Math.max(
         0,
         Math.min(totalLimitSec, Math.round((Date.now() - startMs) / 1000))
       );
 
       try {
-        const res = await fetch("/api/test/submit", {
+        const res = await fetch("/api/quiz/submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            testId: currentTest.id,
+            quizId: currentQuiz.id,
             answers: currentAnswers,
             elapsedSeconds,
           }),
         });
 
         if (!res.ok) {
-          throw new Error("Could not submit test.");
+          throw new Error("Could not submit quiz.");
         }
 
-        const graded = (await res.json()) as GradedTestResult;
+        const graded = (await res.json()) as GradedQuizResult;
         setResult(graded);
         writeStoredSession({
-          testId: currentTest.id,
+          quizId: currentQuiz.id,
           startedAtMs: startMs,
           deadlineMs: endMs,
           currentIndex: currentIdx,
@@ -291,8 +291,8 @@ export function PracticeTestPlayer({
   );
 
   useEffect(() => {
-    if (!test?.id) return;
-    setActiveTransitionSlug(test.id);
+    if (!quiz?.id) return;
+    setActiveTransitionSlug(quiz.id);
 
     let clearTimerId: number | null = null;
     const onPopState = () => {
@@ -310,14 +310,14 @@ export function PracticeTestPlayer({
       window.removeEventListener("popstate", onPopState);
       if (clearTimerId !== null) window.clearTimeout(clearTimerId);
     };
-  }, [test?.id]);
+  }, [quiz?.id]);
 
-  // Load test (from initialTest prop or server API) & restore refresh-safe localStorage session
+  // Load test (from initialQuiz prop or server API) & restore refresh-safe localStorage session
   useEffect(() => {
     let active = true;
 
-    const applyLoadedTest = (loaded: PublicPracticeTest) => {
-      setTest(loaded);
+    const applyLoadedQuiz = (loaded: PublicPracticeQuiz) => {
+      setQuiz(loaded);
 
       const existing = readStoredSession(loaded.id);
       const now = Date.now();
@@ -344,7 +344,7 @@ export function PracticeTestPlayer({
 
         // Auto-submit if deadline expired while closed/refreshed
         if (!existing.result && secsLeft <= 0) {
-          void submitTest(
+          void submitQuiz(
             loaded,
             existing.answers,
             existing.startedAtMs,
@@ -354,8 +354,8 @@ export function PracticeTestPlayer({
           );
         }
       } else {
-        const fresh: StoredTestSession = {
-          testId: loaded.id,
+        const fresh: StoredQuizSession = {
+          quizId: loaded.id,
           startedAtMs: now,
           deadlineMs: now + limitMs,
           currentIndex: 0,
@@ -375,8 +375,8 @@ export function PracticeTestPlayer({
       }
     };
 
-    if (initialTest && initialTest.id === testSlug) {
-      applyLoadedTest(initialTest);
+    if (initialQuiz && initialQuiz.id === quizSlug) {
+      applyLoadedQuiz(initialQuiz);
       setLoading(false);
       return () => {
         active = false;
@@ -388,21 +388,21 @@ export function PracticeTestPlayer({
       setLoadError(null);
 
       try {
-        const res = await fetch(`/api/test/${encodeURIComponent(testSlug)}`, {
+        const res = await fetch(`/api/quiz/${encodeURIComponent(quizSlug)}`, {
           cache: "no-store",
         });
-        if (res.status === 404) throw new Error("Test not found.");
-        if (!res.ok) throw new Error("Failed to load test.");
-        const loaded = (await res.json()) as PublicPracticeTest;
+        if (res.status === 404) throw new Error("Quiz not found.");
+        if (!res.ok) throw new Error("Failed to load quiz.");
+        const loaded = (await res.json()) as PublicPracticeQuiz;
         if (!active) return;
 
-        applyLoadedTest(loaded);
+        applyLoadedQuiz(loaded);
       } catch (err) {
         if (!active) return;
         setLoadError(
-          err instanceof Error && err.message === "Test not found."
-            ? "Test not found."
-            : "Could not load test."
+          err instanceof Error && err.message === "Quiz not found."
+            ? "Quiz not found."
+            : "Could not load quiz."
         );
       } finally {
         if (active) setLoading(false);
@@ -413,13 +413,13 @@ export function PracticeTestPlayer({
     return () => {
       active = false;
     };
-  }, [testSlug, initialTest, submitTest]);
+  }, [quizSlug, initialQuiz, submitQuiz]);
 
   // Persist every session change immediately so refresh never loses state
   useEffect(() => {
-    if (!test || !sessionReadyRef.current || startedAtMs === 0) return;
+    if (!quiz || !sessionReadyRef.current || startedAtMs === 0) return;
     writeStoredSession({
-      testId: test.id,
+      quizId: quiz.id,
       startedAtMs,
       deadlineMs,
       currentIndex,
@@ -427,18 +427,18 @@ export function PracticeTestPlayer({
       markedIds,
       result,
     });
-  }, [test, startedAtMs, deadlineMs, currentIndex, answers, markedIds, result]);
+  }, [quiz, startedAtMs, deadlineMs, currentIndex, answers, markedIds, result]);
 
   // Wall-clock countdown timer — resilient to refreshes and background tabs
   useEffect(() => {
-    if (!test || result || deadlineMs === 0) return;
+    if (!quiz || result || deadlineMs === 0) return;
 
     const tick = () => {
       const secs = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
       setRemainingSeconds(secs);
       if (secs <= 0 && !submittingRef.current) {
-        void submitTest(
-          test,
+        void submitQuiz(
+          quiz,
           answers,
           startedAtMs,
           deadlineMs,
@@ -452,25 +452,25 @@ export function PracticeTestPlayer({
     const id = window.setInterval(tick, 500);
     return () => window.clearInterval(id);
   }, [
-    test,
+    quiz,
     result,
     deadlineMs,
     answers,
     startedAtMs,
     currentIndex,
     markedIds,
-    submitTest,
+    submitQuiz,
   ]);
 
-  const question = test?.questions[currentIndex] ?? null;
-  const totalQuestions = test?.questions.length ?? 0;
+  const question = quiz?.questions[currentIndex] ?? null;
+  const totalQuestions = quiz?.questions.length ?? 0;
 
   const markedSet = useMemo(() => new Set(markedIds), [markedIds]);
 
   const answeredCount = useMemo(() => {
-    if (!test) return 0;
-    return test.questions.filter((q) => Boolean(answers[q.id])).length;
-  }, [test, answers]);
+    if (!quiz) return 0;
+    return quiz.questions.filter((q) => Boolean(answers[q.id])).length;
+  }, [quiz, answers]);
 
   const skippedCount = Math.max(0, totalQuestions - answeredCount);
 
@@ -510,8 +510,8 @@ export function PracticeTestPlayer({
 
   const goToIndex = useCallback(
     (idx: number) => {
-      if (!test) return;
-      const clamped = Math.max(0, Math.min(test.questions.length - 1, idx));
+      if (!quiz) return;
+      const clamped = Math.max(0, Math.min(quiz.questions.length - 1, idx));
       if (clamped === currentIndex) {
         setPaletteOpen(false);
         return;
@@ -522,31 +522,31 @@ export function PracticeTestPlayer({
       setPaletteOpen(false);
       questionScrollRef.current?.scrollTo({ top: 0 });
     },
-    [test, currentIndex]
+    [quiz, currentIndex]
   );
 
   const handleSkip = useCallback(() => {
-    if (!test || !question || result || submitting) return;
+    if (!quiz || !question || result || submitting) return;
     playTickSoft();
     setAnswers((prev) => {
       const next = { ...prev };
       delete next[question.id];
       return next;
     });
-    if (currentIndex < test.questions.length - 1) {
+    if (currentIndex < quiz.questions.length - 1) {
       setNavDirection(1);
       setCurrentIndex((i) => i + 1);
       questionScrollRef.current?.scrollTo({ top: 0 });
     }
-  }, [test, question, result, submitting, currentIndex]);
+  }, [quiz, question, result, submitting, currentIndex]);
 
   const handleRetake = useCallback(() => {
-    if (!test) return;
-    clearStoredSession(test.id);
+    if (!quiz) return;
+    clearStoredSession(quiz.id);
     const now = Date.now();
-    const limitMs = Math.round(test.time_limit_minutes * 60 * 1000);
-    const fresh: StoredTestSession = {
-      testId: test.id,
+    const limitMs = Math.round(quiz.time_limit_minutes * 60 * 1000);
+    const fresh: StoredQuizSession = {
+      quizId: quiz.id,
       startedAtMs: now,
       deadlineMs: now + limitMs,
       currentIndex: 0,
@@ -563,7 +563,7 @@ export function PracticeTestPlayer({
     setMarkedIds([]);
     setResult(null);
     setSubmitError(null);
-  }, [test]);
+  }, [quiz]);
 
   // Keyboard shortcuts: 1-4 / A-D pick option
   useEffect(() => {
@@ -597,28 +597,28 @@ export function PracticeTestPlayer({
   }, [question, result, confirmOpen, submitting, selectOption]);
 
   const isLowTime = remainingSeconds > 0 && remainingSeconds <= 60;
-  const isActiveTest = Boolean(!loading && test && question && !result);
+  const isActiveQuiz = Boolean(!loading && quiz && question && !result);
   const isMapQuestion = question?.type === "map";
   const routeProgress =
     totalQuestions > 1 ? currentIndex / (totalQuestions - 1) : 0.5;
   const answeredPercent =
     totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
   const coverIllustration = resolveCoverIllustration(
-    test?.cover_image,
-    test?.id ?? testSlug
+    quiz?.cover_image,
+    quiz?.id ?? quizSlug
   );
 
   return (
     <MotionConfig reducedMotion="user">
       <div
         className={`relative flex min-h-dvh flex-col text-foreground ${
-          isActiveTest
+          isActiveQuiz
             ? "bg-card md:bg-background lg:h-dvh lg:overflow-hidden"
             : "bg-background"
         }`}
       >
         {/* Subtle ambient periwinkle wash behind the centered desktop card */}
-        {isActiveTest && (
+        {isActiveQuiz && (
           <div
             aria-hidden
             className="pointer-events-none fixed inset-0 hidden bg-[radial-gradient(65%_42%_at_50%_0%,rgba(197,189,255,0.22),transparent_70%)] md:block dark:bg-[radial-gradient(65%_42%_at_50%_0%,rgba(140,142,255,0.10),transparent_70%)]"
@@ -626,15 +626,15 @@ export function PracticeTestPlayer({
         )}
 
         {/* Minimal top bar ONLY for non-active views (loading / error / results) */}
-        {!isActiveTest && (
+        {!isActiveQuiz && (
           <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur-md">
             <div className="mx-auto flex h-14 w-full max-w-[1020px] items-center justify-between gap-3 px-4 sm:px-8">
-              <TestTransitionLink
-                href="/test"
-                waitForReady="test-list"
+              <QuizTransitionLink
+                href="/quizes"
+                waitForReady="quiz-list"
                 transitionDirection="close"
                 prefetch={true}
-                aria-label="Tests"
+                aria-label="Quizes"
                 className="inline-flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 text-[14px] font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
               >
                 <ArrowLeft
@@ -642,8 +642,8 @@ export function PracticeTestPlayer({
                   strokeWidth={2.2}
                 />
                 <LogoMark className="size-[18px] text-foreground" />
-                <span>Tests</span>
-              </TestTransitionLink>
+                <span>Quizes</span>
+              </QuizTransitionLink>
 
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
@@ -680,20 +680,20 @@ export function PracticeTestPlayer({
         )}
 
         {/* Desktop Active Test Top Navbar (hidden on mobile/tablet) */}
-        {isActiveTest && test && question && (
+        {isActiveQuiz && quiz && question && (
           <header className="z-30 hidden h-[60px] shrink-0 border-b border-border/75 bg-background/90 backdrop-blur-md lg:block">
             <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-4 px-6">
-              <TestTransitionLink
-                href="/test"
-                waitForReady="test-list"
+              <QuizTransitionLink
+                href="/quizes"
+                waitForReady="quiz-list"
                 transitionDirection="close"
                 prefetch={true}
-                aria-label="Tests"
+                aria-label="Quizes"
                 className="inline-flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 text-[13.5px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground active:scale-95"
               >
                 <ArrowLeft className="size-4" strokeWidth={2} />
-                <span className="truncate">Tests / {test.title}</span>
-              </TestTransitionLink>
+                <span className="truncate">Quizes / {quiz.title}</span>
+              </QuizTransitionLink>
 
               <div className="flex items-center gap-2">
                 <div
@@ -759,7 +759,7 @@ export function PracticeTestPlayer({
         {/* Main Content */}
         <main
           className={`relative z-10 flex flex-1 flex-col ${
-            isActiveTest
+            isActiveQuiz
               ? "md:items-center md:justify-center md:px-6 md:py-8 lg:min-h-0 lg:flex-1 lg:items-stretch lg:justify-start lg:overflow-hidden lg:p-[var(--quiz-outer-pad)]"
               : ""
           }`}
@@ -787,7 +787,7 @@ export function PracticeTestPlayer({
           {/* Error Fallback */}
           {!loading && loadError && (
             <div
-              data-vt-ready={`test-player:${testSlug}`}
+              data-vt-ready={`quiz-player:${quizSlug}`}
               className="mx-auto max-w-[480px] px-4 py-16 text-center"
             >
               <p className="text-[16px] font-semibold text-foreground">
@@ -805,26 +805,26 @@ export function PracticeTestPlayer({
 
           {/* Result Page (Shown Only After Submission) */}
           {!loading && result && (
-            <div data-vt-ready={`test-player:${testSlug}`}>
-              <PracticeTestResults result={result} onRetake={handleRetake} />
+            <div data-vt-ready={`quiz-player:${quizSlug}`}>
+              <PracticeQuizResults result={result} onRetake={handleRetake} />
             </div>
           )}
 
           {/* Active Practice Test — Full-Bleed Screen on Mobile, Centered Card on Tablet, Viewport-Contained 2-Column App on Desktop */}
-          {isActiveTest && test && question && (
+          {isActiveQuiz && quiz && question && (
             <section
-              aria-label={test.title}
-              data-vt-ready={`test-player:${test.id}`}
+              aria-label={quiz.title}
+              data-vt-ready={`quiz-player:${quiz.id}`}
               style={
                 {
-                  viewTransitionName: "vt-test-card",
+                  viewTransitionName: "vt-quiz-card",
                 } as CSSProperties
               }
               className="flex w-full flex-1 flex-col bg-card md:flex-none md:max-w-[560px] md:overflow-x-clip md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] lg:mx-auto lg:grid lg:h-full lg:min-h-0 lg:w-full lg:max-w-[1200px] lg:grid-cols-[30%_1fr] lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-border/80 lg:bg-card lg:shadow-[0_20px_50px_-16px_rgba(10,10,20,0.28)] dark:lg:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.62)]"
             >
               {/* Desktop Left Column: Full-Height Editorial Illustration Panel */}
               <aside
-                aria-label="Test overview"
+                aria-label="Quiz overview"
                 style={{ backgroundColor: coverIllustration.skyColor }}
                 className="hidden lg:relative lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:justify-between lg:overflow-hidden lg:border-r lg:border-border/70"
               >
@@ -848,7 +848,7 @@ export function PracticeTestPlayer({
                     {question.topic}
                   </p>
                   <h1 className="mt-2 text-[28px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)] xl:text-[30px]">
-                    {test.title}
+                    {quiz.title}
                   </h1>
                 </div>
 
@@ -880,9 +880,9 @@ export function PracticeTestPlayer({
               <div className="sticky -top-[144px] z-30 lg:hidden">
                 <PracticeCoverBanner
                   kicker={question.topic}
-                  title={test.title}
-                  coverImage={test.cover_image}
-                  transitionSlug={test.id}
+                  title={quiz.title}
+                  coverImage={quiz.cover_image}
+                  transitionSlug={quiz.id}
                   progress={routeProgress}
                   formattedTime={formatTimer(remainingSeconds)}
                   isLowTime={isLowTime}
@@ -952,7 +952,7 @@ export function PracticeTestPlayer({
                     aria-label="Question progress"
                     className="mt-3 flex items-center gap-1.5"
                   >
-                    {test.questions.map((q, idx) => {
+                    {quiz.questions.map((q, idx) => {
                       const isCurrent = idx === currentIndex;
                       const isAnswered = Boolean(answers[q.id]);
                       return (
@@ -1355,7 +1355,7 @@ export function PracticeTestPlayer({
 
         {/* Questions Navigator Bottom Sheet (Mobile) / Modal (Desktop) */}
         <AnimatePresence>
-          {paletteOpen && test && !result && (
+          {paletteOpen && quiz && !result && (
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -1400,7 +1400,7 @@ export function PracticeTestPlayer({
                 </div>
 
                 <div className="mt-4 grid grid-cols-4 gap-2.5">
-                  {test.questions.map((q, idx) => {
+                  {quiz.questions.map((q, idx) => {
                     const isCurrent = idx === currentIndex;
                     const isAnswered = Boolean(answers[q.id]);
                     const isMarked = markedSet.has(q.id);
@@ -1466,11 +1466,11 @@ export function PracticeTestPlayer({
         </AnimatePresence>
 
         {/* Submit Confirmation Dialog */}
-        {confirmOpen && test && !result && (
+        {confirmOpen && quiz && !result && (
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Submit test"
+            aria-label="Submit quiz"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
             onClick={() => setConfirmOpen(false)}
           >
@@ -1482,7 +1482,7 @@ export function PracticeTestPlayer({
               className="w-full max-w-[380px] rounded-[24px] border border-border bg-card p-6 shadow-[var(--shadow-popover)]"
             >
               <h2 className="text-[19px] font-bold text-foreground">
-                Submit test?
+                Submit quiz?
               </h2>
 
               <dl className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-background p-3 text-center">
@@ -1524,8 +1524,8 @@ export function PracticeTestPlayer({
                   type="button"
                   disabled={submitting}
                   onClick={() =>
-                    void submitTest(
-                      test,
+                    void submitQuiz(
+                      quiz,
                       answers,
                       startedAtMs,
                       deadlineMs,

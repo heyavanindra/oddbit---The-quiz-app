@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { listPublicPracticeSets } from "@/lib/test-repository";
-import { PracticeSetsList } from "@/components/test/practice-sets-list";
+import { listPublicPracticeSets } from "@/lib/quiz-repository";
+import { PracticeSetsList } from "@/components/quiz/practice-sets-list";
 
 export const metadata: Metadata = {
-  title: "Tests | Oddbit",
+  title: "Quizes | Oddbit",
 };
 
 async function FreeSetsContent() {
@@ -14,7 +14,7 @@ async function FreeSetsContent() {
   return <PracticeSetsList sets={sets} />;
 }
 
-export default function TestsPage() {
+export default function QuizesPage() {
   return (
     <Suspense fallback={<div className="min-h-dvh bg-background" />}>
       <FreeSetsContent />

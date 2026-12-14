@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { gradePracticeTest } from "@/lib/test-repository";
-import type { SubmitTestRequest } from "@/lib/test-types";
+import { gradePracticeQuiz } from "@/lib/quiz-repository";
+import type { SubmitQuizRequest } from "@/lib/quiz-types";
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as Partial<SubmitTestRequest>;
-    const testId = typeof body?.testId === "string" ? body.testId.trim() : "";
-    if (!testId) {
+    const body = (await request.json()) as Partial<SubmitQuizRequest>;
+    const quizId = typeof body?.quizId === "string" ? body.quizId.trim() : "";
+    if (!quizId) {
       return NextResponse.json(
-        { error: "Missing testId." },
+        { error: "Missing quizId." },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -20,14 +20,13 @@ export async function POST(request: Request) {
     const elapsedSeconds =
       typeof body?.elapsedSeconds === "number" ? body.elapsedSeconds : 0;
 
-    // Future: verify Supabase auth + paid entitlement + persist attempt row server-side
-    const graded = gradePracticeTest(testId, answers, elapsedSeconds, {
+    const graded = gradePracticeQuiz(quizId, answers, elapsedSeconds, {
       hasPaidAccess: false,
     });
 
     if (!graded) {
       return NextResponse.json(
-        { error: "Test not found." },
+        { error: "Quiz not found." },
         { status: 404, headers: { "Cache-Control": "no-store" } }
       );
     }

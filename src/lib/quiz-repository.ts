@@ -1,31 +1,118 @@
 import fs from "node:fs";
 import path from "node:path";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { question, quizSet } from "@/db/quiz-schema";
 import {
   calculateFinalMarks,
   type GradedQuestionResult,
-  type GradedTestResult,
+  type GradedQuizResult,
   type PracticeQuestionRecord,
   type PracticeSetDataFile,
   type PracticeSetSettingsEntry,
   type PracticeSetsSettingsFile,
   type PublicPracticeQuestion,
+  type PublicPracticeQuiz,
   type PublicPracticeSetSummary,
-  type PublicPracticeTest,
-} from "./test-types";
+  type SetAccess,
+} from "@/lib/quiz-types";
+
+export interface AccessContext {
+  userId?: string | null;
+  hasPaidAccess?: boolean;
+}
+
+export interface AdminQuizSetSummary {
+  id: string;
+  slug: string;
+  name: string;
+  cover_image: string | null;
+  access: SetAccess;
+  time_limit_minutes: number | null;
+  questionCount: number;
+  createdBy: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
 
 /**
- * Server-side test repository boundary.
- *
- * Reads per-set settings from src/data/sets.json and server-only question JSON
- * files from src/data/sets/<slug>.json.
- * Future Supabase, Auth, RLS, and Razorpay entitlement checks replace only
- * this module so paid/hidden sets and answer keys never reach unpaid clients.
+ * Lists published quizzes from SQLite for public/player consumption.
+ * Hidden (access: null) and empty/unconfigured sets are excluded.
  */
-export interface AccessContext {
-  /** Future: authenticated user ID from Supabase Auth */
-  userId?: string | null;
-  /** Future: verified server-side pack entitlement from Razorpay + Supabase */
-  hasPaidAccess?: boolean;
+export async function listPublicQuizzes(
+  access: { hasPaidAccess?: boolean } = {}
+): Promise<PublicPracticeSetSummary[]> {
+  const allowedAccess: ("free" | "paid")[] = access.hasPaidAccess
+    ? ["free", "paid"]
+    : ["free"];
+
+  const rows = await db
+    .select({
+      slug: quizSet.slug,
+      name: quizSet.name,
+      coverImage: quizSet.coverImage,
+      timeLimitMinutes: quizSet.timeLimitMinutes,
+      questionCount: sql<number>`count(${question.id})`.mapWith(Number),
+    })
+    .from(quizSet)
+    .innerJoin(question, eq(question.setId, quizSet.id))
+    .where(
+      and(
+        inArray(quizSet.access, allowedAccess),
+        gt(quizSet.timeLimitMinutes, 0)
+      )
+    )
+    .groupBy(quizSet.id)
+    .orderBy(desc(quizSet.publishedAt), desc(quizSet.createdAt));
+
+  return rows
+    .filter((row) => row.questionCount > 0 && row.timeLimitMinutes !== null)
+    .map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      cover_image: row.coverImage ?? null,
+      questionCount: row.questionCount,
+      time_limit_minutes: row.timeLimitMinutes as number,
+    }));
+}
+
+/**
+ * Lists all quizzes (draft/hidden, free, and paid) from SQLite for admin use.
+ */
+export async function listAllQuizzesForAdmin(): Promise<AdminQuizSetSummary[]> {
+  const rows = await db
+    .select({
+      id: quizSet.id,
+      slug: quizSet.slug,
+      name: quizSet.name,
+      coverImage: quizSet.coverImage,
+      access: quizSet.access,
+      timeLimitMinutes: quizSet.timeLimitMinutes,
+      createdBy: quizSet.createdBy,
+      publishedAt: quizSet.publishedAt,
+      createdAt: quizSet.createdAt,
+      updatedAt: quizSet.updatedAt,
+      questionCount: sql<number>`count(${question.id})`.mapWith(Number),
+    })
+    .from(quizSet)
+    .leftJoin(question, eq(question.setId, quizSet.id))
+    .groupBy(quizSet.id)
+    .orderBy(desc(quizSet.createdAt));
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    cover_image: row.coverImage ?? null,
+    access: row.access,
+    time_limit_minutes: row.timeLimitMinutes,
+    questionCount: row.questionCount,
+    createdBy: row.createdBy,
+    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  }));
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -97,10 +184,6 @@ function toPublicQuestion(q: PracticeQuestionRecord): PublicPracticeQuestion {
   };
 }
 
-/**
- * Returns only sets visible to the current caller (free sets for public users).
- * Hidden (access: null) and paid sets are excluded completely.
- */
 export function listPublicPracticeSets(
   access: AccessContext = {}
 ): PublicPracticeSetSummary[] {
@@ -124,10 +207,10 @@ export function listPublicPracticeSets(
   return summaries;
 }
 
-export function getPublicPracticeTest(
+export function getPublicPracticeQuiz(
   slug: string,
   access: AccessContext = {}
-): PublicPracticeTest | null {
+): PublicPracticeQuiz | null {
   if (!SLUG_PATTERN.test(slug)) return null;
   const entry = readSettings().find((s) => s.slug === slug);
   if (!entry || !isSetAccessible(entry, access)) return null;
@@ -144,12 +227,12 @@ export function getPublicPracticeTest(
   };
 }
 
-export function gradePracticeTest(
+export function gradePracticeQuiz(
   slug: string,
   answers: Record<string, string | null>,
   elapsedSeconds: number,
   access: AccessContext = {}
-): GradedTestResult | null {
+): GradedQuizResult | null {
   if (!SLUG_PATTERN.test(slug)) return null;
   const entry = readSettings().find((s) => s.slug === slug);
   if (!entry || !isSetAccessible(entry, access)) return null;
@@ -211,7 +294,7 @@ export function gradePracticeTest(
   );
 
   return {
-    testId: entry.slug,
+    quizId: entry.slug,
     title: entry.name || data.name,
     totalQuestions: data.questions.length,
     maxMarks: data.questions.length * 2,

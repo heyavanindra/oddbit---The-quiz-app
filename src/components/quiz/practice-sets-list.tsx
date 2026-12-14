@@ -20,12 +20,12 @@ import {
   playTickSoft,
   setSoundEnabled,
 } from "@/lib/sound";
-import type { PublicPracticeSetSummary } from "@/lib/test-types";
+import type { PublicPracticeSetSummary } from "@/lib/quiz-types";
 import { QuizCardCover } from "./quiz-card-cover";
 import {
   getActiveTransitionSlug,
-  TestTransitionLink,
-} from "./test-transition-link";
+  QuizTransitionLink,
+} from "./quiz-transition-link";
 
 const THEME_KEY = "oddbit:theme";
 
@@ -76,7 +76,7 @@ export function PracticeSetsList({
 
   return (
     <div
-      data-vt-ready="test-list"
+      data-vt-ready="quiz-list"
       className="flex min-h-dvh flex-col bg-background text-foreground"
     >
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur-md">
@@ -124,12 +124,12 @@ export function PracticeSetsList({
 
       <main className="mx-auto w-full max-w-[960px] flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[34px]">
-          Tests
+          Quizes
         </h1>
 
         {sets.length === 0 ? (
           <div className="mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground">
-            No tests available.
+            No quizes available.
           </div>
         ) : (
           <ul
@@ -143,16 +143,16 @@ export function PracticeSetsList({
           >
             {sets.map((set) => (
               <li key={set.slug}>
-                <TestTransitionLink
-                  href={`/test/${set.slug}`}
-                  waitForReady={`test-player:${set.slug}`}
+                <QuizTransitionLink
+                  href={`/quiz/${set.slug}`}
+                  waitForReady={`quiz-player:${set.slug}`}
                   transitionDirection="open"
                   transitionSlug={set.slug}
                   prefetch={true}
                   onClick={() => playTapPop()}
                   style={
                     getActiveTransitionSlug() === set.slug
-                      ? ({ viewTransitionName: "vt-test-card" } as CSSProperties)
+                      ? ({ viewTransitionName: "vt-quiz-card" } as CSSProperties)
                       : undefined
                   }
                   className="group relative flex min-h-[404px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white select-none shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-inset ring-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:min-h-[420px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10 motion-reduce:transition-none motion-reduce:transform-none"
@@ -215,7 +215,7 @@ export function PracticeSetsList({
                       </ButtonWipeContent>
                     </span>
                   </div>
-                </TestTransitionLink>
+                </QuizTransitionLink>
               </li>
             ))}
           </ul>

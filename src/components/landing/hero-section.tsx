@@ -291,7 +291,7 @@ export function HeroSection() {
             className="mt-7 flex flex-col items-center gap-3 sm:mt-8"
           >
             <Link
-              href="/test"
+              href="/quizes"
               onClick={() => playTapPop()}
               className={buttonVariants({
                 variant: "cta",
@@ -300,7 +300,7 @@ export function HeroSection() {
               })}
             >
               <ButtonWipeContent>
-                <span>Start a free test</span>
+                <span>Start a free quiz</span>
                 <ArrowRight
                   className="size-[18px] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
                   strokeWidth={2.4}

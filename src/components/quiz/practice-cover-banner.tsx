@@ -17,7 +17,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { TestTransitionLink } from "./test-transition-link";
+import { QuizTransitionLink } from "./quiz-transition-link";
 import { resolveCoverIllustration } from "@/lib/illustrations";
 
 interface PracticeCoverBannerProps {
@@ -243,16 +243,16 @@ export function PracticeCoverBanner({
       {/* Pinned Top Bar: stays at y=0 while the 208px banner collapses down to 64px */}
       <div className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 px-4 pt-[env(safe-area-inset-top)] md:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <TestTransitionLink
-            href="/test"
-            waitForReady="test-list"
+          <QuizTransitionLink
+            href="/quizes"
+            waitForReady="quiz-list"
             transitionDirection="close"
             prefetch={true}
-            aria-label="Tests"
+            aria-label="Quizes"
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white/14 text-[#F7F6F2] backdrop-blur-md transition-transform hover:bg-white/22 active:scale-90"
           >
             <ArrowLeft className="size-4" strokeWidth={2.2} />
-          </TestTransitionLink>
+          </QuizTransitionLink>
 
           <motion.span
             style={{ opacity: compactTitleOpacity, y: compactTitleY }}

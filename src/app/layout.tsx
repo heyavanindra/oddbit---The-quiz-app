@@ -4,9 +4,9 @@ import { GoeistSans } from "goeist/font/sans";
 import { ViewTransitions } from "next-view-transitions";
 import "./globals.css";
 
-const title = "Oddbit | Practice Tests";
+const title = "Oddbit | Practice Quizes";
 const description =
-  "Timed India map, statement, and pair practice tests with exact negative marking and explanations after submission.";
+  "Timed India map, statement, and pair practice quizes with exact negative marking and explanations after submission.";
 const siteUrl = process.env.SITE_URL;
 
 export const metadata: Metadata = {
