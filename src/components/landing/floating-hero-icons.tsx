@@ -4,8 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type MouseEvent,
-  type PointerEvent,
   type RefObject,
 } from "react";
 import { Link } from "next-view-transitions";
@@ -13,7 +11,6 @@ import {
   motion,
   useAnimationFrame,
   useReducedMotion,
-  type MotionValue,
 } from "motion/react";
 import {
   Compass,
@@ -23,18 +20,15 @@ import {
   MapPin,
   type LucideIcon,
 } from "lucide-react";
-import { playTapPop, playTickSoft } from "@/lib/sound";
+import { playTapPop } from "@/lib/sound";
 import {
   HatchedQuizSquircle,
   InkArrow,
   type InkArrowDirection,
 } from "./stickers";
 import {
-  applyElasticPull,
   buildSmoothRopePath,
   createRopeState,
-  impulseCharm,
-  releaseDraggedCharm,
   stepRopePhysics,
   type RopeState,
 } from "./verlet-thread";
@@ -251,7 +245,6 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   },
 ];
 
-const DRAG_THRESHOLD_PX = 6;
 
 function useViewportTier(): ViewportTier {
   const [tier, setTier] = useState<ViewportTier>("base");
@@ -352,27 +345,11 @@ function HangingCharm({
   reducedMotion: boolean;
   registryRef: RefObject<Map<string, CharmRegistryEntry>>;
 }) {
-  const anchorRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const charmHostRef = useRef<HTMLDivElement>(null);
 
   const lastPathRef = useRef("");
   const isReadyRef = useRef(false);
-
-  // Pointer tracking — caches anchor origin once on pointerdown (zero layout reflow during drag)
-  const dragMetaRef = useRef({
-    active: false,
-    pointerId: -1,
-    originX: 0,
-    originY: 0,
-    startClientX: 0,
-    startClientY: 0,
-    movedBeyondThreshold: false,
-    lastLocalX: 0,
-    lastLocalY: 0,
-    lastMoveTime: 0,
-    suppressNextClick: false,
-  });
 
   const ropeRef = useRef<RopeState | null>(null);
   if (!ropeRef.current) {
@@ -442,117 +419,8 @@ function HangingCharm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, reducedMotion, registryRef]);
 
-  // Hover brush (desktop fine pointer only)
-  const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || e.pointerType !== "mouse") return;
-    const state = ropeRef.current;
-    if (!state || !state.dropped || state.dragging) return;
-
-    const hostRect = charmHostRef.current?.getBoundingClientRect();
-    if (!hostRect) return;
-    const enteredFromLeft = e.clientX < hostRect.left + hostRect.width / 2;
-    const pushDir = enteredFromLeft ? 1 : -1;
-    impulseCharm(state, pushDir * 240, -35);
-  };
-
-  // Grab to tug, lift into catenary sag, or throw
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || e.button > 0) return;
-    const state = ropeRef.current;
-    if (!state || !state.dropped) return;
-
-    const rect = anchorRef.current?.getBoundingClientRect();
-    const meta = dragMetaRef.current;
-    meta.active = true;
-    meta.pointerId = e.pointerId;
-    meta.originX = rect ? rect.left + rect.width / 2 : e.clientX;
-    meta.originY = rect ? rect.top : 0;
-    meta.startClientX = e.clientX;
-    meta.startClientY = e.clientY;
-    meta.movedBeyondThreshold = false;
-    meta.suppressNextClick = false;
-    meta.lastMoveTime = performance.now();
-
-    const tip = state.nodes[state.nodes.length - 1];
-    meta.lastLocalX = tip.x;
-    meta.lastLocalY = tip.y;
-
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const meta = dragMetaRef.current;
-    const state = ropeRef.current;
-    if (!meta.active || meta.pointerId !== e.pointerId || !state) return;
-
-    const moved = Math.hypot(
-      e.clientX - meta.startClientX,
-      e.clientY - meta.startClientY
-    );
-
-    if (!meta.movedBeyondThreshold && moved >= DRAG_THRESHOLD_PX) {
-      meta.movedBeyondThreshold = true;
-      meta.suppressNextClick = true;
-      state.dragging = true;
-      anchorRef.current?.setAttribute("data-dragging", "true");
-      charmHostRef.current?.setAttribute("data-dragging", "true");
-      playTickSoft();
-    }
-
-    if (!meta.movedBeyondThreshold) return;
-
-    // Pure math against cached origin — zero getBoundingClientRect() during drag!
-    const pulled = applyElasticPull(
-      e.clientX - meta.originX,
-      e.clientY - 26 - meta.originY,
-      item.threadLength
-    );
-
-    const now = performance.now();
-    const dt = Math.max(0.004, (now - meta.lastMoveTime) / 1000);
-    const instVx = (pulled.x - meta.lastLocalX) / dt;
-    const instVy = (pulled.y - meta.lastLocalY) / dt;
-
-    state.throwVx = state.throwVx * 0.55 + instVx * 0.45;
-    state.throwVy = state.throwVy * 0.55 + instVy * 0.45;
-    state.dragX = pulled.x;
-    state.dragY = pulled.y;
-
-    meta.lastLocalX = pulled.x;
-    meta.lastLocalY = pulled.y;
-    meta.lastMoveTime = now;
-  };
-
-  const finishDrag = (e: PointerEvent<HTMLDivElement>) => {
-    const meta = dragMetaRef.current;
-    const state = ropeRef.current;
-    if (!meta.active || meta.pointerId !== e.pointerId) return;
-
-    meta.active = false;
-    meta.pointerId = -1;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-
-    if (state && state.dragging) {
-      releaseDraggedCharm(state);
-      anchorRef.current?.removeAttribute("data-dragging");
-      charmHostRef.current?.removeAttribute("data-dragging");
-    }
-  };
-
-  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>) => {
-    if (dragMetaRef.current.suppressNextClick) {
-      e.preventDefault();
-      dragMetaRef.current.suppressNextClick = false;
-      return;
-    }
-    playTapPop();
-  };
-
   return (
     <motion.div
-      ref={anchorRef}
       initial={reducedMotion ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={
@@ -560,7 +428,7 @@ function HangingCharm({
           ? { duration: 0.25, delay: item.entryDelay }
           : undefined
       }
-      className={`pointer-events-none absolute top-0 z-20 data-[dragging=true]:z-40 ${item.laneClass}`}
+      className={`pointer-events-none absolute top-0 z-20 ${item.laneClass}`}
     >
       {/* Crisp ceiling ink anchor right under the top hairline rail */}
       <span
@@ -580,13 +448,8 @@ function HangingCharm({
       {/* Hanging charm pivoted at (0, 0) — exact center of its half-embedded eyelet ring */}
       <div
         ref={charmHostRef}
-        onPointerEnter={handlePointerEnter}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
         style={{ transformOrigin: "50% 0px" }}
-        className="pointer-events-auto group absolute top-0 left-1/2 z-10 flex cursor-grab touch-none flex-col items-center opacity-0 select-none will-change-transform data-[dragging=true]:cursor-grabbing data-[ready=true]:opacity-100"
+        className="pointer-events-auto absolute top-0 left-1/2 z-10 flex flex-col items-center opacity-0 select-none will-change-transform data-[ready=true]:opacity-100"
       >
         {/* Half-embedded eyelet ring centered right on the tile's top edge (y = 0) */}
         <span
@@ -594,18 +457,8 @@ function HangingCharm({
           className="pointer-events-none absolute top-0 left-1/2 z-20 size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.6px] border-foreground bg-background"
         />
 
-        {/* Hover tooltip only for quiet charms on desktop fine pointers */}
-        {!item.pointer && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -bottom-8 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-data-[dragging=true]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
-          >
-            {item.label}
-          </span>
-        )}
-
         <div
-          className={`transition-transform duration-150 ease-out active:scale-[0.96] group-data-[dragging=true]:scale-[1.06] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.05] ${
+          className={`transition-transform duration-150 ease-out active:scale-[0.96] ${
             item.kind === "squircle" ? "-mt-[10px]" : ""
           } ${item.sizeClass}`}
         >
@@ -614,7 +467,7 @@ function HangingCharm({
               href={item.href}
               draggable={false}
               aria-label={item.ariaLabel}
-              onClick={handleLinkClick}
+              onClick={() => playTapPop()}
               className="block size-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
             >
               <HatchedQuizSquircle className="size-full" />
@@ -628,7 +481,7 @@ function HangingCharm({
                 href={item.href}
                 draggable={false}
                 aria-label={item.ariaLabel}
-                onClick={handleLinkClick}
+                onClick={() => playTapPop()}
                 className={`flex size-full items-center justify-center rounded-[11px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:rounded-[13px] ${item.surfaceClass}`}
               >
                 <item.Icon className="size-[44%]" strokeWidth={2} />
@@ -660,11 +513,7 @@ function HangingCharm({
   );
 }
 
-export function FloatingHeroIcons({
-  pointerX,
-}: {
-  pointerX: MotionValue<number>;
-}) {
+export function FloatingHeroIcons() {
   const reducedMotion = Boolean(useReducedMotion());
   const tier = useViewportTier();
 
@@ -692,11 +541,10 @@ export function FloatingHeroIcons({
     if (reducedMotion || !inViewRef.current) return;
     const dtSec = deltaMs / 1000;
     const timeSec = timeMs / 1000;
-    const breeze = pointerX.get();
 
     registryRef.current.forEach(({ item, state, syncDom }) => {
       if (!state.dropped) return;
-      stepRopePhysics(state, item, dtSec, timeSec, breeze);
+      stepRopePhysics(state, item, dtSec, timeSec, 0);
       syncDom();
     });
   });

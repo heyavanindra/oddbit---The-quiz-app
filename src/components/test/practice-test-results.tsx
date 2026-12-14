@@ -10,6 +10,7 @@ import {
 } from "@/lib/test-types";
 import { playTapPop } from "@/lib/sound";
 import { TestTransitionLink } from "./test-transition-link";
+import { buttonVariants } from "@/components/ui/button";
 
 function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60);
@@ -101,7 +102,10 @@ export function PracticeTestResults({
               playTapPop();
               onRetake();
             }}
-            className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-[14.5px] font-bold text-primary-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+            className={buttonVariants({
+              variant: "primary",
+              className: "h-12 cursor-pointer gap-2 px-6 text-[14.5px]",
+            })}
           >
             <RotateCcw className="size-4" strokeWidth={2.2} />
             Retake

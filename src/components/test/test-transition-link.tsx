@@ -15,6 +15,8 @@ export interface TestTransitionLinkProps extends ComponentProps<typeof Link> {
   waitForReady: string;
   /** Direction tag exposed on <html> as data-vt-dir during the View Transition */
   transitionDirection: TransitionDirection;
+  /** Optional slug to pair this link with vt-test-card across /test <-> /test/[slug] */
+  transitionSlug?: string;
 }
 
 type ViewTransitionLike = {
@@ -27,6 +29,15 @@ type DocumentWithViewTransition = Document & {
 };
 
 let activeTransitionId = 0;
+let activeTransitionSlug: string | null = null;
+
+export function getActiveTransitionSlug(): string | null {
+  return activeTransitionSlug;
+}
+
+export function setActiveTransitionSlug(slug: string | null): void {
+  activeTransitionSlug = slug;
+}
 
 function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   const target = event.currentTarget.getAttribute("target");
@@ -40,13 +51,23 @@ function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   );
 }
 
+function isElementVisible(el: Element): boolean {
+  return el.getClientRects().length > 0;
+}
+
 function findReadyElement(readyKey: string): Element | null {
   if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
-    return document.querySelector(`[data-vt-ready="${CSS.escape(readyKey)}"]`);
+    const matches = document.querySelectorAll(
+      `[data-vt-ready="${CSS.escape(readyKey)}"]`
+    );
+    for (const node of matches) {
+      if (isElementVisible(node)) return node;
+    }
+    return null;
   }
   const nodes = document.querySelectorAll("[data-vt-ready]");
   for (const node of nodes) {
-    if (node.getAttribute("data-vt-ready") === readyKey) {
+    if (node.getAttribute("data-vt-ready") === readyKey && isElementVisible(node)) {
       return node;
     }
   }
@@ -56,7 +77,7 @@ function findReadyElement(readyKey: string): Element | null {
 function waitForTargetMount(readyKey: string, timeoutMs = 2200): Promise<void> {
   return new Promise((resolve) => {
     let settled = false;
-    let rafId = 0;
+    let settleTimerId: ReturnType<typeof setTimeout> | null = null;
     let observer: MutationObserver | null = null;
     let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
@@ -69,50 +90,51 @@ function waitForTargetMount(readyKey: string, timeoutMs = 2200): Promise<void> {
         clearTimeout(timeoutId);
         timeoutId = null;
       }
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
+      if (settleTimerId !== null) {
+        clearTimeout(settleTimerId);
+        settleTimerId = null;
       }
     };
 
-    const settleAfterPaint = () => {
+    const finish = () => {
       if (settled) return;
       settled = true;
+      cleanup();
+      resolve();
+    };
+
+    const scheduleSettle = () => {
+      if (settled || settleTimerId !== null) return;
       if (observer) {
         observer.disconnect();
         observer = null;
       }
-      if (timeoutId !== null) {
-        clearTimeout(timeoutId);
-        timeoutId = null;
-      }
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        resolve();
-      });
+      // Next macrotask lets React flush layout effects/styles without relying on
+      // requestAnimationFrame, which Chromium suppresses inside startViewTransition.
+      settleTimerId = setTimeout(finish, 0);
     };
 
     const check = () => {
       if (findReadyElement(readyKey)) {
-        settleAfterPaint();
+        scheduleSettle();
         return true;
       }
       return false;
     };
 
-    timeoutId = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve();
-    }, timeoutMs);
+    timeoutId = setTimeout(finish, timeoutMs);
 
     if (check()) return;
 
     observer = new MutationObserver(() => {
       check();
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "hidden", "class"],
+    });
   });
 }
 
@@ -130,6 +152,7 @@ export function TestTransitionLink({
   onClick,
   waitForReady,
   transitionDirection,
+  transitionSlug,
   ...rest
 }: TestTransitionLinkProps) {
   const router = useRouter();
@@ -157,6 +180,11 @@ export function TestTransitionLink({
     }
 
     e.preventDefault();
+
+    if (transitionDirection === "open" && transitionSlug) {
+      activeTransitionSlug = transitionSlug;
+      e.currentTarget.style.viewTransitionName = "vt-test-card";
+    }
 
     activeTransitionId += 1;
     const transitionId = activeTransitionId;

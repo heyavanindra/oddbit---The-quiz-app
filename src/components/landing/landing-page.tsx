@@ -5,6 +5,7 @@ import { Link } from "next-view-transitions";
 import { MotionConfig } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 import { OddbitPhoneDemo } from "@/components/stageshow/oddbit-phone-demo";
 import { playTapPop } from "@/lib/sound";
 import { TopNav } from "./top-nav";
@@ -98,7 +99,10 @@ export function LandingPage() {
                 <Link
                   href="/test"
                   onClick={() => playTapPop()}
-                  className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-7 text-[14.5px] font-bold text-primary-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+                  className={buttonVariants({
+                    variant: "primary",
+                    className: "group h-12 shrink-0 gap-2 px-7 text-[14.5px]",
+                  })}
                 >
                   <span>Start a free test</span>
                   <ArrowRight

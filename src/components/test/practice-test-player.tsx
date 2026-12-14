@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
 import { HighlighterOptionRow } from "@/components/quiz/highlighter-option-row";
 import {
   getSoundEnabled,
@@ -42,7 +43,10 @@ import {
 import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeMap } from "./practice-map";
 import { PracticeTestResults } from "./practice-test-results";
-import { TestTransitionLink } from "./test-transition-link";
+import {
+  setActiveTransitionSlug,
+  TestTransitionLink,
+} from "./test-transition-link";
 
 const THEME_KEY = "oddbit:theme";
 const SESSION_PREFIX = "oddbit:practice-test:";
@@ -253,6 +257,28 @@ export function PracticeTestPlayer({
     },
     []
   );
+
+  useEffect(() => {
+    if (!test?.id) return;
+    setActiveTransitionSlug(test.id);
+
+    let clearTimerId: number | null = null;
+    const onPopState = () => {
+      document.documentElement.dataset.vtDir = "close";
+      if (clearTimerId !== null) window.clearTimeout(clearTimerId);
+      clearTimerId = window.setTimeout(() => {
+        if (document.documentElement.dataset.vtDir === "close") {
+          delete document.documentElement.dataset.vtDir;
+        }
+      }, 420);
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      if (clearTimerId !== null) window.clearTimeout(clearTimerId);
+    };
+  }, [test?.id]);
 
   // Load test (from initialTest prop or server API) & restore refresh-safe localStorage session
   useEffect(() => {
@@ -663,10 +689,10 @@ export function PracticeTestPlayer({
               data-vt-ready={`test-player:${test.id}`}
               style={
                 {
-                  viewTransitionName: `test-card-${test.id}`,
+                  viewTransitionName: "vt-test-card",
                 } as CSSProperties
               }
-              className={`vt-test-card flex w-full flex-1 flex-col bg-card md:flex-none md:overflow-hidden md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] ${
+              className={`flex w-full flex-1 flex-col bg-card md:flex-none md:overflow-hidden md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] ${
                 isMapQuestion
                   ? "md:max-w-[560px] lg:max-w-[940px]"
                   : "md:max-w-[560px]"
@@ -1040,7 +1066,11 @@ export function PracticeTestPlayer({
                     <button
                       type="button"
                       onClick={() => goToIndex(currentIndex + 1)}
-                      className="inline-flex h-[54px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-6 text-[16px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-all hover:opacity-92 active:scale-[0.98]"
+                      className={buttonVariants({
+                        variant: "primary",
+                        className:
+                          "h-[54px] flex-1 cursor-pointer gap-1.5 px-6 text-[16px] tracking-[-0.01em] shadow-[0_6px_18px_rgba(20,18,16,0.16)]",
+                      })}
                     >
                       <span>Next</span>
                       <ArrowRight className="size-[18px]" strokeWidth={2.4} />
@@ -1135,7 +1165,10 @@ export function PracticeTestPlayer({
                   setPaletteOpen(false);
                   setConfirmOpen(true);
                 }}
-                className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-primary text-[14.5px] font-bold text-primary-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+                className={buttonVariants({
+                  variant: "primary",
+                  className: "mt-4 h-12 w-full cursor-pointer text-[14.5px]",
+                })}
               >
                 Submit
               </button>
@@ -1211,7 +1244,10 @@ export function PracticeTestPlayer({
                       markedIds
                     )
                   }
-                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full bg-primary text-[14px] font-bold text-primary-foreground transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+                  className={buttonVariants({
+                    variant: "primary",
+                    className: "h-11 flex-1 cursor-pointer text-[14px]",
+                  })}
                 >
                   {submitting ? "Submitting..." : "Submit"}
                 </button>

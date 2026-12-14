@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "next-view-transitions";
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
-  useSpring,
 } from "motion/react";
 import { ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
 import { playTapPop } from "@/lib/sound";
 import {
   DieCutSticker,
@@ -120,12 +120,6 @@ function HighlighterPill({
   );
 }
 
-const PARALLAX_SPRING = {
-  stiffness: 90,
-  damping: 24,
-  mass: 0.9,
-};
-
 export function HeroSection() {
   const [formatIndex, setFormatIndex] = useState(0);
   const [examIndex, setExamIndex] = useState(0);
@@ -136,20 +130,6 @@ export function HeroSection() {
   const [payoffSwapKey, setPayoffSwapKey] = useState(0);
 
   const interactedRef = useRef(false);
-
-  const rawPointerX = useMotionValue(0);
-  const smoothPointerX = useSpring(rawPointerX, PARALLAX_SPRING);
-
-  const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== "mouse") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    rawPointerX.set(nx);
-  };
-
-  const handlePointerLeave = () => {
-    rawPointerX.set(0);
-  };
 
   // Silent auto-demo swaps the first pill shortly after entrance to teach interactivity
   useEffect(() => {
@@ -197,13 +177,9 @@ export function HeroSection() {
 
   return (
     <div className="w-full overflow-clip border-t border-border/55">
-      <section
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className="relative mx-auto flex min-h-[min(calc(100dvh-4rem),760px)] w-full max-w-[1160px] flex-col items-center justify-center px-4 pt-40 pb-16 text-center sm:px-8 sm:pt-48 sm:pb-20"
-      >
+      <section className="relative mx-auto flex min-h-[min(calc(100dvh-4rem),760px)] w-full max-w-[1160px] flex-col items-center justify-center px-4 pt-40 pb-16 text-center sm:px-8 sm:pt-48 sm:pb-20">
         {/* Hanging charms on bold ink ropes with Verlet physics */}
-        <FloatingHeroIcons pointerX={smoothPointerX} />
+        <FloatingHeroIcons />
 
         {/* Centered editorial stage */}
         <div className="relative z-10 flex max-w-[780px] flex-col items-center">
@@ -317,13 +293,19 @@ export function HeroSection() {
             <Link
               href="/test"
               onClick={() => playTapPop()}
-              className="group inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-[15.5px] font-bold tracking-[-0.01em] text-primary-foreground shadow-[0_6px_18px_rgba(20,18,16,0.16)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98]"
+              className={buttonVariants({
+                variant: "cta",
+                className:
+                  "group h-[54px] gap-2 px-8 text-[15.5px] tracking-[-0.01em] shadow-[0_6px_18px_rgba(20,18,16,0.16)]",
+              })}
             >
-              <span>Start a free test</span>
-              <ArrowRight
-                className="size-[18px] transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={2.4}
-              />
+              <ButtonWipeContent>
+                <span>Start a free test</span>
+                <ArrowRight
+                  className="size-[18px] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+                  strokeWidth={2.4}
+                />
+              </ButtonWipeContent>
             </Link>
 
             <p className="text-[12.5px] font-medium text-muted-foreground/85">

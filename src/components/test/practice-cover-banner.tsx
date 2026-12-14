@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { TestTransitionLink } from "./test-transition-link";
+import { buttonVariants } from "@/components/ui/button";
 
 interface PracticeCoverBannerProps {
   /** Small kicker above the title (e.g. "Question 1 of 12 · Biosphere Reserves") */
@@ -167,12 +168,7 @@ export function PracticeCoverBanner({
 
   return (
     <div
-      style={
-        transitionSlug
-          ? ({ viewTransitionName: `test-banner-${transitionSlug}` } as CSSProperties)
-          : undefined
-      }
-      className={`practice-banner-surface vt-test-banner relative w-full overflow-hidden rounded-t-none rounded-b-[28px] select-none md:rounded-t-[29px] md:rounded-b-[24px] ${
+      className={`practice-banner-surface relative w-full overflow-hidden rounded-t-none rounded-b-[28px] select-none md:rounded-t-[29px] md:rounded-b-[24px] ${
         compact
           ? "h-[176px] sm:h-[188px] lg:h-[156px]"
           : "h-[176px] sm:h-[188px]"
@@ -206,7 +202,11 @@ export function PracticeCoverBanner({
             type="button"
             disabled={submitting}
             onClick={onSubmitClick}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-[#141210] px-3 text-[12px] font-bold text-[#F7F6F2] transition-all hover:opacity-90 active:scale-95 disabled:opacity-50 dark:bg-[#F7F6F2] dark:text-[#141210]"
+            className={buttonVariants({
+              variant: "primary",
+              className:
+                "h-8 shrink-0 cursor-pointer bg-[#141210] px-3 text-[12px] text-[#F7F6F2] active:scale-95 dark:bg-[#F7F6F2] dark:text-[#141210]",
+            })}
           >
             Submit
           </button>
@@ -267,16 +267,7 @@ export function PracticeCoverBanner({
             {kicker}
           </motion.p>
         </AnimatePresence>
-        <h1
-          style={
-            transitionSlug
-              ? ({
-                  viewTransitionName: `test-title-${transitionSlug}`,
-                } as CSSProperties)
-              : undefined
-          }
-          className="vt-test-title mt-0.5 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#141210] sm:text-[29px] dark:text-[#F7F6F2]"
-        >
+        <h1 className="mt-0.5 inline-block max-w-full truncate text-[25px] leading-[1.12] font-bold tracking-[-0.025em] text-[#141210] sm:text-[29px] dark:text-[#F7F6F2]">
           {title}
         </h1>
       </div>

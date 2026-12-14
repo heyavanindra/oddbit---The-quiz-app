@@ -3,15 +3,17 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "next-view-transitions";
 import {
-  ArrowRight,
   Clock,
   FileText,
   Moon,
+  Play,
   Sun,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { buttonVariants } from "@/components/ui/button";
+import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
 import {
   getSoundEnabled,
   playTapPop,
@@ -19,8 +21,11 @@ import {
   setSoundEnabled,
 } from "@/lib/sound";
 import type { PublicPracticeSetSummary } from "@/lib/test-types";
-import { PracticeBannerRoute } from "./practice-cover-banner";
-import { TestTransitionLink } from "./test-transition-link";
+import { QuizCardCover } from "./quiz-card-cover";
+import {
+  getActiveTransitionSlug,
+  TestTransitionLink,
+} from "./test-transition-link";
 
 const THEME_KEY = "oddbit:theme";
 
@@ -117,7 +122,7 @@ export function PracticeSetsList({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[820px] flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+      <main className="mx-auto w-full max-w-[960px] flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[34px]">
           Tests
         </h1>
@@ -130,8 +135,10 @@ export function PracticeSetsList({
           <ul
             className={`mt-6 ${
               sets.length === 1
-                ? "max-w-[560px] space-y-4"
-                : "grid gap-5 sm:grid-cols-2"
+                ? "w-full max-w-[360px]"
+                : sets.length === 2
+                  ? "grid max-w-[744px] gap-6 sm:grid-cols-2"
+                  : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             }`}
           >
             {sets.map((set) => (
@@ -140,77 +147,68 @@ export function PracticeSetsList({
                   href={`/test/${set.slug}`}
                   waitForReady={`test-player:${set.slug}`}
                   transitionDirection="open"
+                  transitionSlug={set.slug}
                   prefetch={true}
                   onClick={() => playTapPop()}
                   style={
-                    {
-                      boxShadow: "var(--shadow-capsule)",
-                      viewTransitionName: `test-card-${set.slug}`,
-                    } as CSSProperties
+                    getActiveTransitionSlug() === set.slug
+                      ? ({ viewTransitionName: "vt-test-card" } as CSSProperties)
+                      : undefined
                   }
-                  className="vt-test-card group block overflow-hidden rounded-[26px] border border-border bg-card transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5"
+                  className="group relative flex min-h-[388px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white select-none shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-inset ring-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:min-h-[404px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10 motion-reduce:transition-none motion-reduce:transform-none"
                 >
-                  {/* Shared-element Cover Banner Preview (morphs seamlessly into test page banner) */}
-                  <div
-                    style={
-                      {
-                        viewTransitionName: `test-banner-${set.slug}`,
-                      } as CSSProperties
-                    }
-                    className="practice-banner-surface vt-test-banner relative h-[132px] w-full overflow-hidden rounded-t-[25px] rounded-b-[22px] select-none sm:h-[144px]"
-                  >
-                    <PracticeBannerRoute progress={0} />
-
-                    {/* Top-left frosted time limit pill */}
-                    <div className="relative z-10 flex items-center justify-between px-4 pt-3.5 sm:px-5">
-                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/65 px-2.5 text-[12px] font-bold text-[#141210] tabular-nums backdrop-blur-md dark:bg-white/12 dark:text-[#F7F6F2]">
-                        <Clock
-                          className="size-3.5 text-ink-accent"
-                          strokeWidth={2.3}
-                        />
-                        {set.time_limit_minutes} min
-                      </span>
-                    </div>
-
-                    {/* Bottom-left kicker & shared-element Title */}
-                    <div className="absolute right-4 bottom-3.5 left-4 z-10 sm:right-5 sm:left-5">
-                      <p className="text-[12.5px] font-semibold tracking-[-0.01em] text-[#3E33BF] dark:text-[#BEB5FF] tabular-nums">
-                        {set.questionCount}{" "}
-                        {set.questionCount === 1 ? "question" : "questions"}
-                      </p>
-                      <h2
-                        style={
-                          {
-                            viewTransitionName: `test-title-${set.slug}`,
-                          } as CSSProperties
-                        }
-                        className="vt-test-title mt-0.5 inline-block max-w-full truncate text-[21px] leading-[1.14] font-bold tracking-[-0.025em] text-[#141210] sm:text-[24px] dark:text-[#F7F6F2]"
-                      >
-                        {set.name}
-                      </h2>
-                    </div>
+                  {/* Full-bleed cover artwork */}
+                  <div className="absolute inset-0 overflow-hidden rounded-[30px]">
+                    <QuizCardCover slug={set.slug} />
                   </div>
 
-                  {/* Card Action Bar */}
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <div className="flex flex-wrap items-center gap-3.5 text-[13px] font-medium text-muted-foreground tabular-nums">
-                      <span className="inline-flex items-center gap-1.5">
-                        <FileText className="size-3.5" strokeWidth={2} />
-                        {set.questionCount}{" "}
-                        {set.questionCount === 1 ? "question" : "questions"}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="size-3.5" strokeWidth={2} />
-                        {set.time_limit_minutes} min
-                      </span>
-                    </div>
-
-                    <span className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-5 text-[13.5px] font-bold text-primary-foreground transition-opacity duration-150 group-hover:opacity-90">
-                      <span>Start</span>
-                      <ArrowRight
-                        className="size-3.5 transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-                        strokeWidth={2.4}
+                  {/* Top metadata pills */}
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
+                      <Clock
+                        className="size-3.5 shrink-0 text-[#FFD08A]"
+                        strokeWidth={2.3}
                       />
+                      {set.time_limit_minutes} min
+                    </span>
+
+                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
+                      <FileText
+                        className="size-3.5 shrink-0 text-white/85"
+                        strokeWidth={2.1}
+                      />
+                      {set.questionCount}{" "}
+                      {set.questionCount === 1 ? "question" : "questions"}
+                    </span>
+                  </div>
+
+                  {/* Centered title & factual scoring details */}
+                  <div className="relative z-10 my-auto flex flex-col items-center px-2 py-8 text-center">
+                    <h2 className="max-w-full text-balance text-[27px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(12,10,36,0.22)] sm:text-[29px]">
+                      {set.name}
+                    </h2>
+                    <p className="mt-2.5 flex items-center justify-center gap-2 text-[13px] font-medium text-white/78 tabular-nums">
+                      <span>{set.questionCount * 2} marks</span>
+                      <span aria-hidden className="text-white/45">
+                        ·
+                      </span>
+                      <span>+2 / −0.67</span>
+                    </p>
+                  </div>
+
+                  {/* Bottom full-width Start pill CTA */}
+                  <div className="relative z-10">
+                    <span
+                      className={buttonVariants({
+                        variant: "cta",
+                        className:
+                          "btn-wipe-dark flex h-12 w-full gap-2 bg-[#FDFCFA] px-6 text-[15px] tracking-[-0.01em] text-[#141210] shadow-[0_8px_20px_-6px_rgba(10,8,28,0.38)] group-active:scale-[0.97]",
+                      })}
+                    >
+                      <ButtonWipeContent>
+                        <Play className="size-3.5 fill-current" strokeWidth={2.2} />
+                        <span>Start</span>
+                      </ButtonWipeContent>
                     </span>
                   </div>
                 </TestTransitionLink>
