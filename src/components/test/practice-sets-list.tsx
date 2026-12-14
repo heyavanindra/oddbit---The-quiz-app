@@ -86,7 +86,7 @@ export function PracticeSetsList({
             aria-label="Home"
             className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            <Logo className="h-5 w-auto text-foreground" aria-hidden />
+            <Logo aria-hidden />
           </Link>
 
           <div className="flex items-center gap-2">

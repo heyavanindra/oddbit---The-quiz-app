@@ -117,7 +117,7 @@ export function LandingPage() {
 
         <footer className="border-t border-border/70">
           <div className="mx-auto flex w-full max-w-[1040px] flex-col items-center justify-between gap-4 px-4 py-7 text-center sm:flex-row sm:px-8 sm:text-left">
-            <Logo className="h-4 w-auto text-foreground" />
+            <Logo size="sm" />
 
             <div className="flex items-center gap-5 text-[13px] text-muted-foreground">
               <Link
