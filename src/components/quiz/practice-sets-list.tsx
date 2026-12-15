@@ -206,7 +206,7 @@ export function PracticeSetsList({
 
         {sets.length === 0 ? (
           <div className="mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground">
-            No quizes available.
+            No quizes yet.
           </div>
         ) : (
           <ul

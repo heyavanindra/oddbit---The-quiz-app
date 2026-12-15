@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getQuizAccessContext } from "@/lib/auth-session";
-import { getPublicPracticeQuiz } from "@/lib/practice-repository";
-import type { PublicPracticeQuiz } from "@/lib/quiz-types";
+import { getPublicQuizFromDb } from "@/lib/quiz-repository";
 
 export async function GET(
   request: Request,
@@ -9,18 +8,7 @@ export async function GET(
 ) {
   const { slug } = await context.params;
   const access = await getQuizAccessContext(request.headers);
-
-  let quiz: PublicPracticeQuiz | null = null;
-  try {
-    const { getPublicQuizFromDb } = await import("@/lib/quiz-repository");
-    quiz = await getPublicQuizFromDb(slug, access);
-  } catch {
-    // Fallback to static JSON when SQLite is unavailable
-  }
-
-  if (!quiz) {
-    quiz = getPublicPracticeQuiz(slug, access);
-  }
+  const quiz = await getPublicQuizFromDb(slug, access);
 
   if (!quiz) {
     return NextResponse.json(
