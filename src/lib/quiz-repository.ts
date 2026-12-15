@@ -132,8 +132,10 @@ export async function listAllQuizzesForAdmin(): Promise<AdminQuizSetSummary[]> {
   }));
 }
 
-function getAdminQuizSummaryById(id: string): AdminQuizSetSummary | null {
-  const row = db
+async function getAdminQuizSummaryById(
+  id: string
+): Promise<AdminQuizSetSummary | null> {
+  const [row] = await db
     .select({
       id: quizSet.id,
       slug: quizSet.slug,
@@ -151,7 +153,7 @@ function getAdminQuizSummaryById(id: string): AdminQuizSetSummary | null {
     .leftJoin(question, eq(question.setId, quizSet.id))
     .where(eq(quizSet.id, id))
     .groupBy(quizSet.id)
-    .get();
+    .limit(1);
 
   if (!row) return null;
 
@@ -173,9 +175,9 @@ function getAdminQuizSummaryById(id: string): AdminQuizSetSummary | null {
 /**
  * Atomically creates or replaces a quiz set and all its questions/options from a parsed CSV.
  */
-export function upsertQuizFromCsv(
+export async function upsertQuizFromCsv(
   input: UpsertQuizFromCsvInput
-): AdminQuizSetSummary {
+): Promise<AdminQuizSetSummary> {
   if (
     input.access !== null &&
     (input.timeLimitMinutes === null ||
@@ -198,20 +200,21 @@ export function upsertQuizFromCsv(
       ? Math.round(input.timeLimitMinutes)
       : null;
 
-  const setId = db.transaction((tx) => {
+  const setId = await db.transaction(async (tx) => {
     const now = new Date();
     const publishedAt = input.access ? now : null;
 
-    const existing = tx
+    const [existing] = await tx
       .select({ id: quizSet.id })
       .from(quizSet)
       .where(eq(quizSet.slug, input.slug))
-      .get();
+      .limit(1);
 
     let targetSetId: string;
     if (existing) {
       targetSetId = existing.id;
-      tx.update(quizSet)
+      await tx
+        .update(quizSet)
         .set({
           name: input.name,
           coverImage: input.coverImage,
@@ -220,89 +223,82 @@ export function upsertQuizFromCsv(
           publishedAt,
           updatedAt: now,
         })
-        .where(eq(quizSet.id, targetSetId))
-        .run();
+        .where(eq(quizSet.id, targetSetId));
 
-      tx.delete(question).where(eq(question.setId, targetSetId)).run();
+      await tx.delete(question).where(eq(question.setId, targetSetId));
     } else {
       targetSetId = crypto.randomUUID();
-      tx.insert(quizSet)
-        .values({
-          id: targetSetId,
-          slug: input.slug,
-          name: input.name,
-          coverImage: input.coverImage,
-          access: input.access,
-          timeLimitMinutes: normalizedTimeLimit,
-          createdBy: input.createdBy,
-          publishedAt,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .run();
+      await tx.insert(quizSet).values({
+        id: targetSetId,
+        slug: input.slug,
+        name: input.name,
+        coverImage: input.coverImage,
+        access: input.access,
+        timeLimitMinutes: normalizedTimeLimit,
+        createdBy: input.createdBy,
+        publishedAt,
+        createdAt: now,
+        updatedAt: now,
+      });
     }
 
     for (let qIdx = 0; qIdx < input.questions.length; qIdx += 1) {
       const q = input.questions[qIdx];
       const questionId = crypto.randomUUID();
 
-      tx.insert(question)
-        .values({
-          id: questionId,
-          setId: targetSetId,
-          code: q.code,
-          position: qIdx,
-          type: q.type,
-          selectionMode: q.selectionMode,
-          topic: q.topic,
-          staticOrNews: q.staticOrNews,
-          newsMonth: q.newsMonth,
-          question: q.question,
-          statementsOrPairs: q.statementsOrPairs,
-          latitude: q.latitude,
-          longitude: q.longitude,
-          explanation: q.explanation,
-          sourceUrl: q.sourceUrl,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .run();
+      await tx.insert(question).values({
+        id: questionId,
+        setId: targetSetId,
+        code: q.code,
+        position: qIdx,
+        type: q.type,
+        selectionMode: q.selectionMode,
+        topic: q.topic,
+        staticOrNews: q.staticOrNews,
+        newsMonth: q.newsMonth,
+        question: q.question,
+        statementsOrPairs: q.statementsOrPairs,
+        latitude: q.latitude,
+        longitude: q.longitude,
+        explanation: q.explanation,
+        sourceUrl: q.sourceUrl,
+        createdAt: now,
+        updatedAt: now,
+      });
 
       if (q.options.length > 0) {
-        tx.insert(questionOption)
-          .values(
-            q.options.map((opt, optIdx) => ({
-              id: crypto.randomUUID(),
-              questionId,
-              key: opt.key,
-              label: opt.label,
-              position: optIdx,
-              isCorrect: opt.isCorrect,
-            }))
-          )
-          .run();
+        await tx.insert(questionOption).values(
+          q.options.map((opt, optIdx) => ({
+            id: crypto.randomUUID(),
+            questionId,
+            key: opt.key,
+            label: opt.label,
+            position: optIdx,
+            isCorrect: opt.isCorrect,
+          }))
+        );
       }
     }
 
     return targetSetId;
   });
 
-  const summary = getAdminQuizSummaryById(setId);
+  const summary = await getAdminQuizSummaryById(setId);
   if (!summary) {
     throw new Error("Failed to read back imported quiz.");
   }
   return summary;
 }
 
-export function updateQuizSettings(
+export async function updateQuizSettings(
   id: string,
   patch: UpdateQuizSettingsPatch
-): AdminQuizSetSummary | null {
-  const existing = db
+): Promise<AdminQuizSetSummary | null> {
+  const [existing] = await db
     .select()
     .from(quizSet)
     .where(eq(quizSet.id, id))
-    .get();
+    .limit(1);
 
   if (!existing) return null;
 
@@ -335,7 +331,8 @@ export function updateQuizSettings(
   const nextPublishedAt =
     nextAccess === null ? null : (existing.publishedAt ?? now);
 
-  db.update(quizSet)
+  await db
+    .update(quizSet)
     .set({
       name: nextName,
       coverImage: nextCoverImage,
@@ -344,25 +341,24 @@ export function updateQuizSettings(
       publishedAt: nextPublishedAt,
       updatedAt: now,
     })
-    .where(eq(quizSet.id, id))
-    .run();
+    .where(eq(quizSet.id, id));
 
-  return getAdminQuizSummaryById(id);
+  return await getAdminQuizSummaryById(id);
 }
 
-export function deleteQuizById(id: string): boolean {
-  const result = db.delete(quizSet).where(eq(quizSet.id, id)).run();
-  return result.changes > 0;
+export async function deleteQuizById(id: string): Promise<boolean> {
+  const result = await db.delete(quizSet).where(eq(quizSet.id, id));
+  return (result.rowsAffected ?? 0) > 0;
 }
 
-function loadQuizRowsFromDb(slug: string, access: AccessContext) {
+async function loadQuizRowsFromDb(slug: string, access: AccessContext) {
   if (!SLUG_PATTERN.test(slug)) return null;
 
-  const setRow = db
+  const [setRow] = await db
     .select()
     .from(quizSet)
     .where(eq(quizSet.slug, slug))
-    .get();
+    .limit(1);
 
   if (!setRow) return null;
   if (
@@ -373,22 +369,20 @@ function loadQuizRowsFromDb(slug: string, access: AccessContext) {
     return null;
   }
 
-  const questionRows = db
+  const questionRows = await db
     .select()
     .from(question)
     .where(eq(question.setId, setRow.id))
-    .orderBy(asc(question.position))
-    .all();
+    .orderBy(asc(question.position));
 
   if (questionRows.length === 0) return null;
 
   const questionIds = questionRows.map((q) => q.id);
-  const optionRows = db
+  const optionRows = await db
     .select()
     .from(questionOption)
     .where(inArray(questionOption.questionId, questionIds))
-    .orderBy(asc(questionOption.position))
-    .all();
+    .orderBy(asc(questionOption.position));
 
   const optionsByQuestion = new Map<string, typeof optionRows>();
   for (const opt of optionRows) {
@@ -400,11 +394,11 @@ function loadQuizRowsFromDb(slug: string, access: AccessContext) {
   return { setRow, questionRows, optionsByQuestion };
 }
 
-export function getPublicQuizFromDb(
+export async function getPublicQuizFromDb(
   slug: string,
   access: AccessContext = {}
-): PublicPracticeQuiz | null {
-  const loaded = loadQuizRowsFromDb(slug, access);
+): Promise<PublicPracticeQuiz | null> {
+  const loaded = await loadQuizRowsFromDb(slug, access);
   if (!loaded) return null;
 
   const { setRow, questionRows, optionsByQuestion } = loaded;
@@ -433,13 +427,13 @@ export function getPublicQuizFromDb(
   };
 }
 
-export function gradeQuizFromDb(
+export async function gradeQuizFromDb(
   slug: string,
   answers: Record<string, string | null>,
   elapsedSeconds: number,
   access: AccessContext = {}
-): GradedQuizResult | null {
-  const loaded = loadQuizRowsFromDb(slug, access);
+): Promise<GradedQuizResult | null> {
+  const loaded = await loadQuizRowsFromDb(slug, access);
   if (!loaded) return null;
 
   const { setRow, questionRows, optionsByQuestion } = loaded;

@@ -51,7 +51,7 @@ export async function PATCH(
       patch.timeLimitMinutes = body.timeLimitMinutes;
     }
 
-    const updated = updateQuizSettings(id, patch);
+    const updated = await updateQuizSettings(id, patch);
     if (!updated) {
       return NextResponse.json(
         { error: "Quiz not found." },
@@ -83,7 +83,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const deleted = deleteQuizById(id);
+  const deleted = await deleteQuizById(id);
   if (!deleted) {
     return NextResponse.json(
       { error: "Quiz not found." },

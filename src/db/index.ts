@@ -1,13 +1,17 @@
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createClient } from "@libsql/client/web";
+import { drizzle } from "drizzle-orm/libsql/web";
 import * as authSchema from "./auth-schema";
 import * as quizSchema from "./quiz-schema";
 
-const databaseUrl = process.env.DATABASE_URL ?? "./sqlite.db";
+const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+if (!tursoUrl) {
+  throw new Error("TURSO_DATABASE_URL is required.");
+}
 
-const sqlite = new Database(databaseUrl);
-sqlite.pragma("journal_mode = WAL");
-sqlite.pragma("foreign_keys = ON");
+export const tursoClient = createClient({
+  url: tursoUrl,
+  authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
+});
 
 export const schema = { ...authSchema, ...quizSchema };
-export const db = drizzle(sqlite, { schema });
+export const db = drizzle(tursoClient, { schema });

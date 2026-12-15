@@ -45,11 +45,11 @@ export const auth = betterAuth({
         : String(body.role ?? "");
       if (nextRole === "admin") return;
 
-      const target = db
+      const [target] = await db
         .select({ id: schema.user.id, role: schema.user.role })
         .from(schema.user)
         .where(eq(schema.user.id, body.userId))
-        .get();
+        .limit(1);
 
       if (!target || target.role !== "admin") return;
 
@@ -60,11 +60,10 @@ export const auth = betterAuth({
         });
       }
 
-      const row = db
+      const [row] = await db
         .select({ count: sql<number>`count(*)` })
         .from(schema.user)
-        .where(eq(schema.user.role, "admin"))
-        .get();
+        .where(eq(schema.user.role, "admin"));
 
       if ((row?.count ?? 0) <= 1) {
         throw new APIError("BAD_REQUEST", {

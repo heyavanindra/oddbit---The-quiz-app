@@ -23,7 +23,7 @@ async function PracticeQuizRouteContent({
   let quiz: PublicPracticeQuiz | null = null;
   try {
     const { getPublicQuizFromDb } = await import("@/lib/quiz-repository");
-    quiz = getPublicQuizFromDb(slug, access);
+    quiz = await getPublicQuizFromDb(slug, access);
   } catch {
     // Fallback to static JSON when SQLite is unavailable
   }

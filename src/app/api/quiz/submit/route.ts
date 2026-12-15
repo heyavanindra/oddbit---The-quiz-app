@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     let graded: GradedQuizResult | null = null;
     try {
       const { gradeQuizFromDb } = await import("@/lib/quiz-repository");
-      graded = gradeQuizFromDb(quizId, answers, elapsedSeconds, access);
+      graded = await gradeQuizFromDb(quizId, answers, elapsedSeconds, access);
     } catch {
       // Fallback to static JSON when SQLite is unavailable
     }

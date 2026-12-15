@@ -32,7 +32,7 @@ async function AdminContent() {
   ]);
 
   const initialQuizes = await listAllQuizzesForAdmin();
-  const userRows = db
+  const userRows = await db
     .select({
       id: user.id,
       name: user.name,
@@ -43,8 +43,7 @@ async function AdminContent() {
     })
     .from(user)
     .orderBy(desc(user.createdAt))
-    .limit(100)
-    .all();
+    .limit(100);
 
   const initialUsers: AdminUserSummary[] = userRows.map((u) => ({
     id: u.id,

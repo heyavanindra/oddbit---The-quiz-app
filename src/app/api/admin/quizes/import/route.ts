@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     const finalName = overrideName ?? parsed.name;
     const finalSlug = slugifyQuizName(finalName) || parsed.slug;
 
-    const quiz = upsertQuizFromCsv({
+    const quiz = await upsertQuizFromCsv({
       slug: finalSlug,
       name: finalName,
       coverImage,
