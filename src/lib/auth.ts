@@ -8,6 +8,12 @@ import { db } from "@/db";
 import * as schema from "@/db/auth-schema";
 import { ac, roles } from "@/lib/permissions";
 
+function isSuperAdminEmail(email: string | null | undefined): boolean {
+  const configured = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!configured || !email) return false;
+  return email.trim().toLowerCase() === configured;
+}
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "sqlite",
@@ -31,8 +37,60 @@ export const auth = betterAuth({
     window: 10,
     max: 100,
   },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (isSuperAdminEmail(user.email)) {
+            return { data: { ...user, role: "admin" } };
+          }
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (session) => {
+          const [u] = await db
+            .select({
+              id: schema.user.id,
+              email: schema.user.email,
+              role: schema.user.role,
+              banned: schema.user.banned,
+            })
+            .from(schema.user)
+            .where(eq(schema.user.id, session.userId))
+            .limit(1);
+
+          if (u && isSuperAdminEmail(u.email) && (u.role !== "admin" || u.banned)) {
+            await db
+              .update(schema.user)
+              .set({ role: "admin", banned: false })
+              .where(eq(schema.user.id, u.id));
+          }
+        },
+      },
+    },
+  },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/admin/ban-user" || ctx.path === "/admin/remove-user") {
+        const body = ctx.body as { userId?: string } | undefined;
+        if (!body?.userId) return;
+
+        const [target] = await db
+          .select({ id: schema.user.id, email: schema.user.email })
+          .from(schema.user)
+          .where(eq(schema.user.id, body.userId))
+          .limit(1);
+
+        if (target && isSuperAdminEmail(target.email)) {
+          throw new APIError("BAD_REQUEST", {
+            message: "Cannot ban or remove the super admin.",
+          });
+        }
+        return;
+      }
+
       if (ctx.path !== "/admin/set-role") return;
 
       const body = ctx.body as
@@ -46,12 +104,24 @@ export const auth = betterAuth({
       if (nextRole === "admin") return;
 
       const [target] = await db
-        .select({ id: schema.user.id, role: schema.user.role })
+        .select({
+          id: schema.user.id,
+          email: schema.user.email,
+          role: schema.user.role,
+        })
         .from(schema.user)
         .where(eq(schema.user.id, body.userId))
         .limit(1);
 
-      if (!target || target.role !== "admin") return;
+      if (!target) return;
+
+      if (isSuperAdminEmail(target.email)) {
+        throw new APIError("BAD_REQUEST", {
+          message: "Cannot demote the super admin.",
+        });
+      }
+
+      if (target.role !== "admin") return;
 
       const session = await getSessionFromCtx(ctx);
       if (session?.user.id === body.userId) {
