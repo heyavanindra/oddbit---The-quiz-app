@@ -1,26 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
-import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import crypto from "node:crypto";
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { question, quizSet } from "@/db/quiz-schema";
+import { question, questionOption, quizSet } from "@/db/quiz-schema";
+import type { ParsedCsvQuestion } from "@/lib/quiz-csv";
+import type { AccessContext } from "@/lib/practice-repository";
 import {
   calculateFinalMarks,
   type GradedQuestionResult,
   type GradedQuizResult,
-  type PracticeQuestionRecord,
-  type PracticeSetDataFile,
-  type PracticeSetSettingsEntry,
-  type PracticeSetsSettingsFile,
   type PublicPracticeQuestion,
   type PublicPracticeQuiz,
   type PublicPracticeSetSummary,
   type SetAccess,
 } from "@/lib/quiz-types";
-
-export interface AccessContext {
-  userId?: string | null;
-  hasPaidAccess?: boolean;
-}
 
 export interface AdminQuizSetSummary {
   id: string;
@@ -34,6 +26,31 @@ export interface AdminQuizSetSummary {
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface UpsertQuizFromCsvInput {
+  slug: string;
+  name: string;
+  coverImage: string | null;
+  access: SetAccess;
+  timeLimitMinutes: number | null;
+  createdBy: string | null;
+  questions: ParsedCsvQuestion[];
+}
+
+export interface UpdateQuizSettingsPatch {
+  name?: string;
+  coverImage?: string | null;
+  access?: SetAccess;
+  timeLimitMinutes?: number | null;
+}
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function isAccessAllowed(setAccess: SetAccess, access: AccessContext): boolean {
+  if (setAccess === "free") return true;
+  if (setAccess === "paid" && access.hasPaidAccess) return true;
+  return false;
 }
 
 /**
@@ -115,140 +132,330 @@ export async function listAllQuizzesForAdmin(): Promise<AdminQuizSetSummary[]> {
   }));
 }
 
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function getAdminQuizSummaryById(id: string): AdminQuizSetSummary | null {
+  const row = db
+    .select({
+      id: quizSet.id,
+      slug: quizSet.slug,
+      name: quizSet.name,
+      coverImage: quizSet.coverImage,
+      access: quizSet.access,
+      timeLimitMinutes: quizSet.timeLimitMinutes,
+      createdBy: quizSet.createdBy,
+      publishedAt: quizSet.publishedAt,
+      createdAt: quizSet.createdAt,
+      updatedAt: quizSet.updatedAt,
+      questionCount: sql<number>`count(${question.id})`.mapWith(Number),
+    })
+    .from(quizSet)
+    .leftJoin(question, eq(question.setId, quizSet.id))
+    .where(eq(quizSet.id, id))
+    .groupBy(quizSet.id)
+    .get();
 
-function getDataDir(): string {
-  return path.resolve(process.cwd(), "src/data");
-}
+  if (!row) return null;
 
-function readSettings(): PracticeSetSettingsEntry[] {
-  const settingsPath = path.join(getDataDir(), "sets.json");
-  if (!fs.existsSync(settingsPath)) return [];
-  try {
-    const parsed = JSON.parse(
-      fs.readFileSync(settingsPath, "utf8")
-    ) as Partial<PracticeSetsSettingsFile>;
-    return Array.isArray(parsed.sets) ? parsed.sets : [];
-  } catch {
-    return [];
-  }
-}
-
-function readSetDataFile(slug: string): PracticeSetDataFile | null {
-  if (!SLUG_PATTERN.test(slug)) return null;
-  const setPath = path.join(getDataDir(), "sets", `${slug}.json`);
-  if (!fs.existsSync(setPath)) return null;
-  try {
-    const parsed = JSON.parse(
-      fs.readFileSync(setPath, "utf8")
-    ) as Partial<PracticeSetDataFile>;
-    if (!parsed || !Array.isArray(parsed.questions)) return null;
-    return {
-      slug,
-      name: typeof parsed.name === "string" ? parsed.name : slug,
-      questions: parsed.questions,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function isSetAccessible(
-  entry: PracticeSetSettingsEntry,
-  access: AccessContext
-): boolean {
-  if (
-    typeof entry.time_limit_minutes !== "number" ||
-    !Number.isFinite(entry.time_limit_minutes) ||
-    entry.time_limit_minutes <= 0
-  ) {
-    return false;
-  }
-  if (entry.access === "free") return true;
-  if (entry.access === "paid" && access.hasPaidAccess) return true;
-  return false;
-}
-
-function toPublicQuestion(q: PracticeQuestionRecord): PublicPracticeQuestion {
   return {
-    id: q.id,
-    type: q.type,
-    topic: q.topic,
-    static_or_news: q.static_or_news,
-    news_month: q.news_month,
-    question: q.question,
-    statements_or_pairs: q.statements_or_pairs,
-    latitude: q.latitude,
-    longitude: q.longitude,
-    options: q.options,
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    cover_image: row.coverImage ?? null,
+    access: row.access,
+    time_limit_minutes: row.timeLimitMinutes,
+    questionCount: row.questionCount,
+    createdBy: row.createdBy,
+    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   };
 }
 
-export function listPublicPracticeSets(
-  access: AccessContext = {}
-): PublicPracticeSetSummary[] {
-  const settings = readSettings();
-  const summaries: PublicPracticeSetSummary[] = [];
-
-  for (const entry of settings) {
-    if (!isSetAccessible(entry, access)) continue;
-    const data = readSetDataFile(entry.slug);
-    if (!data || data.questions.length === 0) continue;
-
-    summaries.push({
-      slug: entry.slug,
-      name: entry.name || data.name,
-      cover_image: entry.cover_image ?? null,
-      questionCount: data.questions.length,
-      time_limit_minutes: entry.time_limit_minutes as number,
-    });
+/**
+ * Atomically creates or replaces a quiz set and all its questions/options from a parsed CSV.
+ */
+export function upsertQuizFromCsv(
+  input: UpsertQuizFromCsvInput
+): AdminQuizSetSummary {
+  if (
+    input.access !== null &&
+    (input.timeLimitMinutes === null ||
+      !Number.isFinite(input.timeLimitMinutes) ||
+      input.timeLimitMinutes <= 0)
+  ) {
+    throw new Error(
+      "A positive time limit (in minutes) is required to publish a quiz."
+    );
   }
 
-  return summaries;
+  if (input.questions.length === 0) {
+    throw new Error("Quiz must contain at least one question.");
+  }
+
+  const normalizedTimeLimit =
+    input.timeLimitMinutes !== null &&
+    Number.isFinite(input.timeLimitMinutes) &&
+    input.timeLimitMinutes > 0
+      ? Math.round(input.timeLimitMinutes)
+      : null;
+
+  const setId = db.transaction((tx) => {
+    const now = new Date();
+    const publishedAt = input.access ? now : null;
+
+    const existing = tx
+      .select({ id: quizSet.id })
+      .from(quizSet)
+      .where(eq(quizSet.slug, input.slug))
+      .get();
+
+    let targetSetId: string;
+    if (existing) {
+      targetSetId = existing.id;
+      tx.update(quizSet)
+        .set({
+          name: input.name,
+          coverImage: input.coverImage,
+          access: input.access,
+          timeLimitMinutes: normalizedTimeLimit,
+          publishedAt,
+          updatedAt: now,
+        })
+        .where(eq(quizSet.id, targetSetId))
+        .run();
+
+      tx.delete(question).where(eq(question.setId, targetSetId)).run();
+    } else {
+      targetSetId = crypto.randomUUID();
+      tx.insert(quizSet)
+        .values({
+          id: targetSetId,
+          slug: input.slug,
+          name: input.name,
+          coverImage: input.coverImage,
+          access: input.access,
+          timeLimitMinutes: normalizedTimeLimit,
+          createdBy: input.createdBy,
+          publishedAt,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+    }
+
+    for (let qIdx = 0; qIdx < input.questions.length; qIdx += 1) {
+      const q = input.questions[qIdx];
+      const questionId = crypto.randomUUID();
+
+      tx.insert(question)
+        .values({
+          id: questionId,
+          setId: targetSetId,
+          code: q.code,
+          position: qIdx,
+          type: q.type,
+          selectionMode: q.selectionMode,
+          topic: q.topic,
+          staticOrNews: q.staticOrNews,
+          newsMonth: q.newsMonth,
+          question: q.question,
+          statementsOrPairs: q.statementsOrPairs,
+          latitude: q.latitude,
+          longitude: q.longitude,
+          explanation: q.explanation,
+          sourceUrl: q.sourceUrl,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+
+      if (q.options.length > 0) {
+        tx.insert(questionOption)
+          .values(
+            q.options.map((opt, optIdx) => ({
+              id: crypto.randomUUID(),
+              questionId,
+              key: opt.key,
+              label: opt.label,
+              position: optIdx,
+              isCorrect: opt.isCorrect,
+            }))
+          )
+          .run();
+      }
+    }
+
+    return targetSetId;
+  });
+
+  const summary = getAdminQuizSummaryById(setId);
+  if (!summary) {
+    throw new Error("Failed to read back imported quiz.");
+  }
+  return summary;
 }
 
-export function getPublicPracticeQuiz(
+export function updateQuizSettings(
+  id: string,
+  patch: UpdateQuizSettingsPatch
+): AdminQuizSetSummary | null {
+  const existing = db
+    .select()
+    .from(quizSet)
+    .where(eq(quizSet.id, id))
+    .get();
+
+  if (!existing) return null;
+
+  const nextName =
+    patch.name !== undefined ? patch.name.trim() : existing.name;
+  if (!nextName) {
+    throw new Error("Quiz name cannot be empty.");
+  }
+
+  const nextCoverImage =
+    patch.coverImage !== undefined ? patch.coverImage : existing.coverImage;
+  const nextAccess =
+    patch.access !== undefined ? patch.access : existing.access;
+  const nextTimeLimit =
+    patch.timeLimitMinutes !== undefined
+      ? patch.timeLimitMinutes !== null &&
+        Number.isFinite(patch.timeLimitMinutes) &&
+        patch.timeLimitMinutes > 0
+        ? Math.round(patch.timeLimitMinutes)
+        : null
+      : existing.timeLimitMinutes;
+
+  if (nextAccess !== null && (nextTimeLimit === null || nextTimeLimit <= 0)) {
+    throw new Error(
+      "A positive time limit (in minutes) is required to publish a quiz."
+    );
+  }
+
+  const now = new Date();
+  const nextPublishedAt =
+    nextAccess === null ? null : (existing.publishedAt ?? now);
+
+  db.update(quizSet)
+    .set({
+      name: nextName,
+      coverImage: nextCoverImage,
+      access: nextAccess,
+      timeLimitMinutes: nextTimeLimit,
+      publishedAt: nextPublishedAt,
+      updatedAt: now,
+    })
+    .where(eq(quizSet.id, id))
+    .run();
+
+  return getAdminQuizSummaryById(id);
+}
+
+export function deleteQuizById(id: string): boolean {
+  const result = db.delete(quizSet).where(eq(quizSet.id, id)).run();
+  return result.changes > 0;
+}
+
+function loadQuizRowsFromDb(slug: string, access: AccessContext) {
+  if (!SLUG_PATTERN.test(slug)) return null;
+
+  const setRow = db
+    .select()
+    .from(quizSet)
+    .where(eq(quizSet.slug, slug))
+    .get();
+
+  if (!setRow) return null;
+  if (
+    !setRow.timeLimitMinutes ||
+    setRow.timeLimitMinutes <= 0 ||
+    !isAccessAllowed(setRow.access, access)
+  ) {
+    return null;
+  }
+
+  const questionRows = db
+    .select()
+    .from(question)
+    .where(eq(question.setId, setRow.id))
+    .orderBy(asc(question.position))
+    .all();
+
+  if (questionRows.length === 0) return null;
+
+  const questionIds = questionRows.map((q) => q.id);
+  const optionRows = db
+    .select()
+    .from(questionOption)
+    .where(inArray(questionOption.questionId, questionIds))
+    .orderBy(asc(questionOption.position))
+    .all();
+
+  const optionsByQuestion = new Map<string, typeof optionRows>();
+  for (const opt of optionRows) {
+    const list = optionsByQuestion.get(opt.questionId) ?? [];
+    list.push(opt);
+    optionsByQuestion.set(opt.questionId, list);
+  }
+
+  return { setRow, questionRows, optionsByQuestion };
+}
+
+export function getPublicQuizFromDb(
   slug: string,
   access: AccessContext = {}
 ): PublicPracticeQuiz | null {
-  if (!SLUG_PATTERN.test(slug)) return null;
-  const entry = readSettings().find((s) => s.slug === slug);
-  if (!entry || !isSetAccessible(entry, access)) return null;
+  const loaded = loadQuizRowsFromDb(slug, access);
+  if (!loaded) return null;
 
-  const data = readSetDataFile(slug);
-  if (!data || data.questions.length === 0) return null;
+  const { setRow, questionRows, optionsByQuestion } = loaded;
+  const publicQuestions: PublicPracticeQuestion[] = questionRows.map((q) => ({
+    id: q.code,
+    type: q.type,
+    topic: q.topic,
+    static_or_news: q.staticOrNews,
+    news_month: q.newsMonth,
+    question: q.question,
+    statements_or_pairs: q.statementsOrPairs,
+    latitude: q.latitude,
+    longitude: q.longitude,
+    options: (optionsByQuestion.get(q.id) ?? []).map((o) => ({
+      id: o.key,
+      label: o.label,
+    })),
+  }));
 
   return {
-    id: entry.slug,
-    title: entry.name || data.name,
-    cover_image: entry.cover_image ?? null,
-    time_limit_minutes: entry.time_limit_minutes as number,
-    questions: data.questions.map(toPublicQuestion),
+    id: setRow.slug,
+    title: setRow.name,
+    cover_image: setRow.coverImage ?? null,
+    time_limit_minutes: setRow.timeLimitMinutes as number,
+    questions: publicQuestions,
   };
 }
 
-export function gradePracticeQuiz(
+export function gradeQuizFromDb(
   slug: string,
   answers: Record<string, string | null>,
   elapsedSeconds: number,
   access: AccessContext = {}
 ): GradedQuizResult | null {
-  if (!SLUG_PATTERN.test(slug)) return null;
-  const entry = readSettings().find((s) => s.slug === slug);
-  if (!entry || !isSetAccessible(entry, access)) return null;
+  const loaded = loadQuizRowsFromDb(slug, access);
+  if (!loaded) return null;
 
-  const data = readSetDataFile(slug);
-  if (!data || data.questions.length === 0) return null;
-
+  const { setRow, questionRows, optionsByQuestion } = loaded;
   let correctCount = 0;
   let wrongCount = 0;
   let skippedCount = 0;
 
-  const results: GradedQuestionResult[] = data.questions.map((q) => {
-    const rawChoice = answers[q.id];
-    const validOptionIds = new Set(q.options.map((o) => o.id));
+  const results: GradedQuestionResult[] = questionRows.map((q) => {
+    const opts = optionsByQuestion.get(q.id) ?? [];
+    const validKeys = new Set(opts.map((o) => o.key));
+    const correctKeys = opts.filter((o) => o.isCorrect).map((o) => o.key);
+    const correctOptionStr = correctKeys.join(",");
+
+    const rawChoice = answers[q.code];
     const selected =
-      typeof rawChoice === "string" && validOptionIds.has(rawChoice)
+      typeof rawChoice === "string" && validKeys.has(rawChoice)
         ? rawChoice
         : null;
 
@@ -256,7 +463,7 @@ export function gradePracticeQuiz(
     if (selected === null) {
       skippedCount += 1;
       outcome = "skipped";
-    } else if (selected === q.correct_option) {
+    } else if (selected === correctOptionStr) {
       correctCount += 1;
       outcome = "correct";
     } else {
@@ -265,25 +472,25 @@ export function gradePracticeQuiz(
     }
 
     return {
-      id: q.id,
+      id: q.code,
       type: q.type,
       topic: q.topic,
-      static_or_news: q.static_or_news,
-      news_month: q.news_month,
+      static_or_news: q.staticOrNews,
+      news_month: q.newsMonth,
       question: q.question,
-      statements_or_pairs: q.statements_or_pairs,
+      statements_or_pairs: q.statementsOrPairs,
       latitude: q.latitude,
       longitude: q.longitude,
-      options: q.options,
+      options: opts.map((o) => ({ id: o.key, label: o.label })),
       selected_option: selected,
-      correct_option: q.correct_option,
+      correct_option: correctOptionStr,
       outcome,
       explanation: q.explanation,
-      source_url: q.source_url,
+      source_url: q.sourceUrl,
     };
   });
 
-  const timeLimitMinutes = entry.time_limit_minutes as number;
+  const timeLimitMinutes = setRow.timeLimitMinutes as number;
   const maxElapsed = Math.max(0, Math.round(timeLimitMinutes * 60));
   const safeElapsed = Math.max(
     0,
@@ -294,10 +501,10 @@ export function gradePracticeQuiz(
   );
 
   return {
-    quizId: entry.slug,
-    title: entry.name || data.name,
-    totalQuestions: data.questions.length,
-    maxMarks: data.questions.length * 2,
+    quizId: setRow.slug,
+    title: setRow.name,
+    totalQuestions: questionRows.length,
+    maxMarks: questionRows.length * 2,
     correctCount,
     wrongCount,
     skippedCount,

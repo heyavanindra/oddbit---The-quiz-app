@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { getQuizAccessContext, requireAdminSession } from "@/lib/auth-session";
 import { listPublicPracticeSets } from "@/lib/practice-repository";
-import {
-  listAllQuizzesForAdmin,
-  listPublicQuizzes,
-} from "@/lib/quiz-repository";
+import type { PublicPracticeSetSummary } from "@/lib/quiz-types";
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
 
@@ -13,37 +10,31 @@ export async function GET(request: Request) {
   const scope = searchParams.get("scope");
 
   if (scope === "admin") {
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    });
-
-    if (!session) {
+    const guard = await requireAdminSession(request.headers);
+    if (!guard.ok) {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401, headers: NO_STORE_HEADERS }
+        { error: guard.error },
+        { status: guard.status, headers: NO_STORE_HEADERS }
       );
     }
 
-    if (session.user.role !== "admin") {
-      return NextResponse.json(
-        { error: "Forbidden" },
-        { status: 403, headers: NO_STORE_HEADERS }
-      );
-    }
-
+    const { listAllQuizzesForAdmin } = await import("@/lib/quiz-repository");
     const sets = await listAllQuizzesForAdmin();
     return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
   }
 
+  const access = await getQuizAccessContext(request.headers);
+  let dbSets: PublicPracticeSetSummary[] = [];
   try {
-    const dbSets = await listPublicQuizzes({ hasPaidAccess: false });
-    if (dbSets.length > 0) {
-      return NextResponse.json({ sets: dbSets }, { headers: NO_STORE_HEADERS });
-    }
+    const { listPublicQuizzes } = await import("@/lib/quiz-repository");
+    dbSets = await listPublicQuizzes(access);
   } catch {
-    // Fallback to static JSON sets when SQLite is unavailable (e.g. serverless)
+    // Fallback to static JSON sets when SQLite is unavailable
   }
 
-  const sets = listPublicPracticeSets({ hasPaidAccess: false });
+  const jsonSets = listPublicPracticeSets(access);
+  const seenSlugs = new Set(dbSets.map((s) => s.slug));
+  const sets = [...dbSets, ...jsonSets.filter((s) => !seenSlugs.has(s.slug))];
+
   return NextResponse.json({ sets }, { headers: NO_STORE_HEADERS });
 }

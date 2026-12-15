@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { getQuizAccessContext } from "@/lib/auth-session";
 import { gradePracticeQuiz } from "@/lib/practice-repository";
-import type { SubmitQuizRequest } from "@/lib/quiz-types";
+import type { GradedQuizResult, SubmitQuizRequest } from "@/lib/quiz-types";
 
 export async function POST(request: Request) {
   try {
@@ -20,9 +21,18 @@ export async function POST(request: Request) {
     const elapsedSeconds =
       typeof body?.elapsedSeconds === "number" ? body.elapsedSeconds : 0;
 
-    const graded = gradePracticeQuiz(quizId, answers, elapsedSeconds, {
-      hasPaidAccess: false,
-    });
+    const access = await getQuizAccessContext(request.headers);
+    let graded: GradedQuizResult | null = null;
+    try {
+      const { gradeQuizFromDb } = await import("@/lib/quiz-repository");
+      graded = gradeQuizFromDb(quizId, answers, elapsedSeconds, access);
+    } catch {
+      // Fallback to static JSON when SQLite is unavailable
+    }
+
+    if (!graded) {
+      graded = gradePracticeQuiz(quizId, answers, elapsedSeconds, access);
+    }
 
     if (!graded) {
       return NextResponse.json(
