@@ -9,7 +9,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import type { QuestionPair } from "@/lib/quiz-types";
+import type { QuestionPair } from "@/features/quiz/types";
 import { user } from "./auth-schema";
 
 export const quizSet = sqliteTable(
@@ -37,13 +37,13 @@ export const quizSet = sqliteTable(
     index("quiz_set_access_idx").on(table.access),
     check(
       "quiz_set_access_check",
-      sql`${table.access} IS NULL OR ${table.access} IN ('free', 'paid')`
+      sql`${table.access} IS NULL OR ${table.access} IN ('free', 'paid')`,
     ),
     check(
       "quiz_set_time_limit_check",
-      sql`${table.timeLimitMinutes} IS NULL OR ${table.timeLimitMinutes} > 0`
+      sql`${table.timeLimitMinutes} IS NULL OR ${table.timeLimitMinutes} > 0`,
     ),
-  ]
+  ],
 );
 
 export const question = sqliteTable(
@@ -88,25 +88,25 @@ export const question = sqliteTable(
     index("question_topic_idx").on(table.topic),
     check(
       "question_type_check",
-      sql`${table.type} IN ('map', 'statements', 'pairs')`
+      sql`${table.type} IN ('map', 'statements', 'pairs')`,
     ),
     check(
       "question_selection_mode_check",
-      sql`${table.selectionMode} IN ('single', 'multiple')`
+      sql`${table.selectionMode} IN ('single', 'multiple')`,
     ),
     check(
       "question_static_or_news_check",
-      sql`${table.staticOrNews} IN ('static', 'news')`
+      sql`${table.staticOrNews} IN ('static', 'news')`,
     ),
     check(
       "question_map_coords_check",
-      sql`${table.type} != 'map' OR (${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL)`
+      sql`${table.type} != 'map' OR (${table.latitude} IS NOT NULL AND ${table.longitude} IS NOT NULL)`,
     ),
     check(
       "question_statements_or_pairs_check",
-      sql`${table.type} = 'map' OR ${table.statementsOrPairs} IS NOT NULL`
+      sql`${table.type} = 'map' OR ${table.statementsOrPairs} IS NOT NULL`,
     ),
-  ]
+  ],
 );
 
 export const questionOption = sqliteTable(
@@ -126,13 +126,13 @@ export const questionOption = sqliteTable(
   (table) => [
     uniqueIndex("question_option_question_key_uidx").on(
       table.questionId,
-      table.key
+      table.key,
     ),
     uniqueIndex("question_option_question_position_uidx").on(
       table.questionId,
-      table.position
+      table.position,
     ),
-  ]
+  ],
 );
 
 export const quizAttempt = sqliteTable(
@@ -159,7 +159,7 @@ export const quizAttempt = sqliteTable(
   (table) => [
     index("quiz_attempt_user_set_idx").on(table.userId, table.setId),
     index("quiz_attempt_submitted_idx").on(table.submittedAt),
-  ]
+  ],
 );
 
 export const quizAttemptAnswer = sqliteTable(
@@ -179,14 +179,14 @@ export const quizAttemptAnswer = sqliteTable(
   (table) => [
     uniqueIndex("quiz_attempt_answer_attempt_question_uidx").on(
       table.attemptId,
-      table.questionId
+      table.questionId,
     ),
     index("quiz_attempt_answer_outcome_idx").on(table.outcome),
     check(
       "quiz_attempt_answer_outcome_check",
-      sql`${table.outcome} IN ('correct', 'wrong', 'skipped')`
+      sql`${table.outcome} IN ('correct', 'wrong', 'skipped')`,
     ),
-  ]
+  ],
 );
 
 export const quizAttemptAnswerOption = sqliteTable(
@@ -202,7 +202,7 @@ export const quizAttemptAnswerOption = sqliteTable(
   (table) => [
     primaryKey({ columns: [table.attemptAnswerId, table.optionId] }),
     index("quiz_attempt_answer_option_option_idx").on(table.optionId),
-  ]
+  ],
 );
 
 export const quizSetRelations = relations(quizSet, ({ one, many }) => ({
@@ -231,7 +231,7 @@ export const questionOptionRelations = relations(
       references: [question.id],
     }),
     attemptAnswerOptions: many(quizAttemptAnswerOption),
-  })
+  }),
 );
 
 export const quizAttemptRelations = relations(quizAttempt, ({ one, many }) => ({
@@ -258,7 +258,7 @@ export const quizAttemptAnswerRelations = relations(
       references: [question.id],
     }),
     selectedOptions: many(quizAttemptAnswerOption),
-  })
+  }),
 );
 
 export const quizAttemptAnswerOptionRelations = relations(
@@ -272,5 +272,5 @@ export const quizAttemptAnswerOptionRelations = relations(
       fields: [quizAttemptAnswerOption.optionId],
       references: [questionOption.id],
     }),
-  })
+  }),
 );

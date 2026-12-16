@@ -1,43 +1,44 @@
 import { NextResponse } from "next/server";
-import { getQuizAccessContext } from "@/lib/auth-session";
-import { gradeQuizFromDb } from "@/lib/quiz-repository";
-import type { SubmitQuizRequest } from "@/lib/quiz-types";
+import { getQuizAccessContext } from "@/features/auth/session";
+import { gradeQuizFromDb } from "@/features/quiz/server/grade-quiz";
+import {
+  gradedQuizResultSchema,
+  quizSubmissionSchema,
+} from "@/features/quiz/submission.schema";
+import {
+  NO_STORE_HEADERS,
+  submissionError,
+} from "@/features/quiz/server/submission-response";
 
 export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const body = (await request.json()) as Partial<SubmitQuizRequest>;
-    const quizId = typeof body?.quizId === "string" ? body.quizId.trim() : "";
-    if (!quizId) {
-      return NextResponse.json(
-        { error: "Missing quizId." },
-        { status: 400, headers: { "Cache-Control": "no-store" } }
-      );
-    }
-
-    const answers =
-      body && typeof body.answers === "object" && body.answers !== null
-        ? (body.answers as Record<string, string | null>)
-        : {};
-    const elapsedSeconds =
-      typeof body?.elapsedSeconds === "number" ? body.elapsedSeconds : 0;
-
-    const access = await getQuizAccessContext(request.headers);
-    const graded = await gradeQuizFromDb(quizId, answers, elapsedSeconds, access);
-
-    if (!graded) {
-      return NextResponse.json(
-        { error: "Quiz not found." },
-        { status: 404, headers: { "Cache-Control": "no-store" } }
-      );
-    }
-
-    return NextResponse.json(graded, {
-      headers: { "Cache-Control": "no-store" },
-    });
+    body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid submission payload." },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+    return submissionError(
+      "invalid_submission",
+      "Send a valid JSON submission.",
     );
+  }
+
+  const submission = quizSubmissionSchema.safeParse(body);
+  if (!submission.success) {
+    return submissionError(
+      "invalid_submission",
+      submission.error.issues[0]?.message,
+    );
+  }
+
+  try {
+    const access = await getQuizAccessContext(request.headers);
+    const graded = await gradeQuizFromDb(submission.data, access);
+    if (graded.status !== "graded") return submissionError(graded.status);
+
+    return NextResponse.json(gradedQuizResultSchema.parse(graded.result), {
+      headers: NO_STORE_HEADERS,
+    });
+  } catch (error) {
+    console.error("Could not grade quiz submission:", error);
+    return submissionError("submission_failed");
   }
 }

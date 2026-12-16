@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Link } from "next-view-transitions";
-import {
-  AnimatePresence,
-  motion,
-} from "motion/react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
-import { playTapPop } from "@/lib/sound";
+import { playTapPop } from "@/lib/sound-effects";
 import {
   DieCutSticker,
   HighlighterStroke,

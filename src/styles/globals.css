@@ -1,0 +1,566 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Core Surfaces & Ink */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Oddbit Signature Sketchbook & Quiz Tokens */
+  --color-display-muted: var(--display-muted);
+  --color-placeholder: var(--placeholder);
+  --color-border-dashed: var(--border-dashed);
+
+  --color-highlighter: var(--highlighter);
+  --color-highlighter-foreground: var(--highlighter-foreground);
+  --color-highlighter-soft: var(--highlighter-soft);
+  --color-ink-accent: var(--ink-accent);
+  --color-spark: var(--spark);
+
+  /* Quiz Grading Semantics (Isolated from Brand Accent) */
+  --color-correct: var(--correct);
+  --color-correct-surface: var(--correct-surface);
+  --color-correct-foreground: var(--correct-foreground);
+  --color-incorrect: var(--incorrect);
+  --color-incorrect-surface: var(--incorrect-surface);
+  --color-incorrect-foreground: var(--incorrect-foreground);
+
+  /* Interactive Quiz Map Palette */
+  --color-map-ocean: var(--map-ocean);
+  --color-map-land: var(--map-land);
+  --color-map-border: var(--map-border);
+
+  /* Charts & Sidebar (shadcn compatibility) */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Typography — Single-Font Discipline (Goeist Sans only; hierarchy via size, weight & tracking) */
+  --font-sans: var(--font-goeist-sans);
+  --font-mono: var(--font-goeist-sans);
+  --font-serif: var(--font-goeist-sans);
+  --font-heading: var(--font-goeist-sans);
+
+  /* Elevation Shadows (Warm-Tinted) */
+  --shadow-thumb: var(--shadow-thumb);
+  --shadow-capsule: var(--shadow-capsule);
+  --shadow-tile: var(--shadow-tile);
+  --shadow-popover: var(--shadow-popover);
+
+  /* Radii */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ==========================================================================
+   Oddbit "Day Paper" — Light Mode (Canonical Mobile-First Palette)
+   Warm cotton paper (hue 80–90°) + Electric Periwinkle Highlighter (288°)
+   + Electric Indigo Ink (278°) + Warm Sun-Tangerine Spark (62°)
+   ========================================================================== */
+:root {
+  /* Neutrals */
+  --background: #f0f8ff; /* #F0F8FF crisp alice-blue canvas */
+  --foreground: oklch(
+    0.185 0.006 80
+  ); /* #141210 carbon-espresso ink (17.59:1) */
+  --card: oklch(1 0 90); /* #FFFFFF elevated physical card / capsule */
+  --card-foreground: oklch(0.185 0.006 80); /* #141210 */
+  --popover: oklch(1 0 90); /* #FFFFFF */
+  --popover-foreground: oklch(0.185 0.006 80); /* #141210 */
+
+  /* Controls & Surfaces */
+  --primary: oklch(0.185 0.006 80); /* #141210 solid dark CTA pill */
+  --primary-foreground: oklch(
+    0.99 0.002 88
+  ); /* #FDFCFA crisp paper-white label */
+  --secondary: #e4effa; /* cool sky-mist track & icon well */
+  --secondary-foreground: oklch(0.185 0.006 80); /* #141210 */
+  --muted: #e4effa; /* cool sky-mist muted surface */
+  --muted-foreground: oklch(
+    0.465 0.01 240
+  ); /* cool slate body copy & nav links */
+  --accent: oklch(
+    0.935 0.042 288
+  ); /* #E7E6FF soft periwinkle hover/select wash */
+  --accent-foreground: oklch(0.185 0.006 80); /* #141210 */
+
+  /* Destructive */
+  --destructive: oklch(0.615 0.215 24); /* #EA363F rose-crimson */
+  --destructive-foreground: oklch(0.99 0.002 88); /* #FDFCFA */
+
+  /* Borders & Focus */
+  --border: #d2e0ee; /* cool hairline border harmonized with #F0F8FF */
+  --input: #d2e0ee; /* cool hairline input border */
+  --ring: oklch(0.515 0.23 278); /* #5347E6 electric indigo focus ring */
+
+  /* Oddbit Editorial & Sketchbook Tokens */
+  --display-muted: oklch(
+    0.565 0.012 82
+  ); /* #79756E large bold display lines ONLY (4.31:1) */
+  --placeholder: oklch(0.635 0.008 84); /* #8D8A85 input placeholders & meta */
+  --border-dashed: oklch(
+    0.765 0.009 84
+  ); /* #B5B2AC dashed inline links & locked map paths */
+
+  --highlighter: oklch(
+    0.835 0.118 288
+  ); /* #C5BDFF signature periwinkle highlighter (10.76:1 w/ ink) */
+  --highlighter-foreground: oklch(
+    0.185 0.006 80
+  ); /* #141210 always dark ink on highlighter */
+  --highlighter-soft: oklch(
+    0.935 0.042 288
+  ); /* #E7E6FF selected quiz pill / map hover wash */
+  --ink-accent: oklch(
+    0.515 0.23 278
+  ); /* #5347E6 hand-drawn arrows, active map routes, JSON strings (5.79:1) */
+  --spark: oklch(
+    0.765 0.172 62
+  ); /* #FE9514 warm tangerine streaks, stars & flourishes */
+
+  /* Quiz Grading Semantics */
+  --correct: oklch(0.755 0.19 150); /* #35D06A emerald sticker spot fill */
+  --correct-surface: oklch(
+    0.955 0.035 150
+  ); /* #E0F7E4 correct answer card wash */
+  --correct-foreground: oklch(
+    0.425 0.135 152
+  ); /* #006224 correct text & border (6.71:1 on wash) */
+  --incorrect: oklch(0.615 0.215 24); /* #EA363F crimson sticker spot fill */
+  --incorrect-surface: oklch(
+    0.952 0.028 24
+  ); /* #FFE8E6 wrong answer / JSON error wash */
+  --incorrect-foreground: oklch(
+    0.475 0.185 22
+  ); /* #AC0D27 wrong text & border (6.31:1 on wash) */
+
+  /* Interactive Map Cartography */
+  --map-ocean: oklch(
+    0.932 0.008 90
+  ); /* #EAE8E3 warm stone ocean & dot canvas */
+  --map-land: oklch(0.985 0.003 90); /* #FBFAF8 crisp paper landmasses */
+  --map-border: oklch(0.835 0.008 86); /* #CBC9C3 clean region borders */
+
+  /* Charts & Sidebar */
+  --chart-1: oklch(0.515 0.23 278); /* indigo */
+  --chart-2: oklch(0.765 0.172 62); /* tangerine spark */
+  --chart-3: oklch(0.755 0.19 150); /* emerald */
+  --chart-4: oklch(0.835 0.118 288); /* periwinkle */
+  --chart-5: oklch(0.615 0.215 24); /* crimson */
+  --sidebar: oklch(0.962 0.006 87);
+  --sidebar-foreground: oklch(0.185 0.006 80);
+  --sidebar-primary: oklch(0.185 0.006 80);
+  --sidebar-primary-foreground: oklch(0.99 0.002 88);
+  --sidebar-accent: oklch(0.935 0.042 288);
+  --sidebar-accent-foreground: oklch(0.185 0.006 80);
+  --sidebar-border: oklch(0.878 0.007 86);
+  --sidebar-ring: oklch(0.515 0.23 278);
+
+  /* Warm-Tinted Elevation Shadows */
+  --shadow-thumb:
+    0 1px 2px rgba(20, 18, 16, 0.08), 0 1px 1px rgba(20, 18, 16, 0.04);
+  --shadow-capsule:
+    0 2px 10px -2px rgba(20, 18, 16, 0.055), 0 1px 2px rgba(20, 18, 16, 0.03);
+  --shadow-tile:
+    0 6px 14px -4px rgba(20, 18, 16, 0.12),
+    0 2px 4px -1px rgba(20, 18, 16, 0.06);
+  --shadow-popover:
+    0 12px 28px -6px rgba(20, 18, 16, 0.12),
+    0 4px 10px -2px rgba(20, 18, 16, 0.05);
+
+  --radius: 0.875rem;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ==========================================================================
+   Oddbit "Night Ink" — Dark Mode (OLED-Friendly Evening Phone Play)
+   Deep ink-obsidian (hue 280°) + Warm Chalk Foreground + Luminous Lilac
+   ========================================================================== */
+.dark {
+  --background: oklch(0.175 0.007 280); /* #101014 deep ink-obsidian */
+  --foreground: oklch(0.972 0.005 88); /* #F7F6F2 warm chalk white (17.55:1) */
+  --card: oklch(0.222 0.009 280); /* #1A1B1F elevated dark card */
+  --card-foreground: oklch(0.972 0.005 88); /* #F7F6F2 */
+  --popover: oklch(0.222 0.009 280); /* #1A1B1F */
+  --popover-foreground: oklch(0.972 0.005 88); /* #F7F6F2 */
+
+  --primary: oklch(0.972 0.005 88); /* #F7F6F2 warm chalk CTA pill */
+  --primary-foreground: oklch(0.185 0.006 80); /* #141210 dark ink label */
+  --secondary: oklch(0.268 0.011 280); /* #25252B dark pill track & well */
+  --secondary-foreground: oklch(0.972 0.005 88); /* #F7F6F2 */
+  --muted: oklch(0.268 0.011 280); /* #25252B */
+  --muted-foreground: oklch(
+    0.735 0.01 86
+  ); /* #ACA9A2 readable stone body (8.09:1) */
+  --accent: oklch(0.285 0.055 288); /* #292544 deep lilac wash */
+  --accent-foreground: oklch(0.972 0.005 88); /* #F7F6F2 */
+
+  --destructive: oklch(0.68 0.2 24);
+  --destructive-foreground: oklch(0.972 0.005 88);
+
+  --border: oklch(0.325 0.012 280); /* #33343A subtle hairline */
+  --input: oklch(0.325 0.012 280); /* #33343A */
+  --ring: oklch(0.705 0.185 280); /* #8C8EFF glowing indigo focus ring */
+
+  /* Oddbit Editorial & Sketchbook Tokens */
+  --display-muted: oklch(0.585 0.012 86); /* #7F7B74 large secondary display */
+  --placeholder: oklch(0.54 0.01 280); /* muted dark placeholder */
+  --border-dashed: oklch(
+    0.45 0.012 280
+  ); /* dashed inline links & locked routes */
+
+  --highlighter: oklch(
+    0.815 0.125 288
+  ); /* #BEB5FF luminous lilac (10.00:1 w/ dark ink) */
+  --highlighter-foreground: oklch(
+    0.185 0.006 80
+  ); /* #141210 dark ink ALWAYS stays on highlighter */
+  --highlighter-soft: oklch(
+    0.285 0.055 288
+  ); /* #292544 selected option / map hover wash */
+  --ink-accent: oklch(
+    0.705 0.185 280
+  ); /* #8C8EFF glowing indigo arrows & routes (6.71:1) */
+  --spark: oklch(0.795 0.165 65); /* #FFA32E warm tangerine spark */
+
+  /* Quiz Grading Semantics */
+  --correct: oklch(0.755 0.185 150);
+  --correct-surface: oklch(0.26 0.048 152); /* #102B18 */
+  --correct-foreground: oklch(0.785 0.16 150); /* #61D580 (8.21:1 on wash) */
+  --incorrect: oklch(0.66 0.2 24);
+  --incorrect-surface: oklch(0.26 0.05 22); /* #391919 */
+  --incorrect-foreground: oklch(0.765 0.175 24); /* #FF7F7B (6.46:1 on wash) */
+
+  /* Interactive Map Cartography */
+  --map-ocean: oklch(0.145 0.007 280); /* #090A0D deep night sea */
+  --map-land: oklch(0.235 0.01 280); /* #1D1E23 elevated night landmass */
+  --map-border: oklch(0.355 0.012 280); /* #3A3B42 crisp night borders */
+
+  /* Charts & Sidebar */
+  --chart-1: oklch(0.705 0.185 280);
+  --chart-2: oklch(0.795 0.165 65);
+  --chart-3: oklch(0.785 0.16 150);
+  --chart-4: oklch(0.815 0.125 288);
+  --chart-5: oklch(0.765 0.175 24);
+  --sidebar: oklch(0.2 0.008 280);
+  --sidebar-foreground: oklch(0.972 0.005 88);
+  --sidebar-primary: oklch(0.705 0.185 280);
+  --sidebar-primary-foreground: oklch(0.972 0.005 88);
+  --sidebar-accent: oklch(0.285 0.055 288);
+  --sidebar-accent-foreground: oklch(0.972 0.005 88);
+  --sidebar-border: oklch(0.325 0.012 280);
+  --sidebar-ring: oklch(0.705 0.185 280);
+
+  /* Dark Elevation Shadows */
+  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-capsule:
+    0 2px 12px -2px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-tile:
+    0 6px 16px -4px rgba(0, 0, 0, 0.45), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-popover:
+    0 14px 32px -6px rgba(0, 0, 0, 0.55), 0 4px 10px -2px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground selection:bg-highlighter selection:text-highlighter-foreground;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Hand-drawn paper highlighter stroke (SVG displacement edges + ink-pool start + multiply blend) */
+.marker-stroke {
+  filter: url(#highlighter-rough);
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+}
+
+.marker-stroke-selected {
+  background: linear-gradient(90deg, #a78bfa 0%, #c5bdff 16%, #ccc5ff 100%);
+}
+
+.marker-stroke-correct {
+  background: linear-gradient(90deg, #86e3a3 0%, #b7f0c7 16%, #c3f5d1 100%);
+}
+
+.marker-stroke-wrong {
+  background: linear-gradient(90deg, #ffa8a1 0%, #ffd5d2 16%, #ffdedb 100%);
+}
+
+.dark .marker-stroke {
+  mix-blend-mode: normal;
+  opacity: 0.94;
+}
+
+.dark .marker-stroke-selected {
+  background: linear-gradient(90deg, #6254d6 0%, #4d41b3 18%, #4539a3 100%);
+}
+
+.dark .marker-stroke-correct {
+  background: linear-gradient(90deg, #2b7543 0%, #235734 18%, #1e4b2d 100%);
+}
+
+.dark .marker-stroke-wrong {
+  background: linear-gradient(90deg, #7f2c2c 0%, #5e2424 18%, #521f1f 100%);
+}
+
+/* Practice Cover Banner surface — CSS-driven so Frame 0 matches Day/Night with zero flash */
+.practice-banner-surface {
+  background:
+    radial-gradient(80% 80% at 88% 15%, #ded8ff 0%, transparent 62%),
+    linear-gradient(155deg, #c5bdff 0%, #d9d3ff 58%, #e7e6ff 100%);
+}
+
+.dark .practice-banner-surface {
+  background:
+    radial-gradient(
+      80% 80% at 88% 15%,
+      rgba(140, 142, 255, 0.24) 0%,
+      transparent 64%
+    ),
+    linear-gradient(155deg, #262146 0%, #1d1a34 60%, #171625 100%);
+}
+
+/* ==========================================================================
+   Bottom-up contrast wipe for solid white/black pill buttons
+   Uses a synchronized aria-hidden overlay clipped with clip-path so both the
+   fill and inverted text/icon split cleanly along the rising edge.
+   ========================================================================== */
+.btn-wipe {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+
+.btn-wipe > :not(.btn-wipe-fill) {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-wipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 80ms ease;
+}
+
+.btn-wipe-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  padding: inherit;
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 200ms var(--ease-out);
+}
+
+/* White button -> black fill rises from bottom */
+.btn-wipe-dark::before {
+  background-color: #fdfcfa;
+}
+
+.btn-wipe-dark .btn-wipe-fill {
+  background-color: #141210;
+  color: #fdfcfa;
+}
+
+/* Black button -> white fill rises from bottom */
+.btn-wipe-light::before {
+  background-color: #141210;
+}
+
+.btn-wipe-light .btn-wipe-fill {
+  background-color: #fdfcfa;
+  color: #141210;
+}
+
+/* Theme-aware primary button: black->white in Light mode, white->black in Dark mode */
+.btn-wipe-primary::before {
+  background-color: var(--primary);
+}
+
+.btn-wipe-primary .btn-wipe-fill {
+  background-color: var(--primary-foreground);
+  color: var(--primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-wipe:not(:disabled):hover::before {
+    opacity: 0;
+    transition: opacity 120ms ease 120ms;
+  }
+
+  .btn-wipe:not(:disabled):hover .btn-wipe-fill {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 240ms var(--ease-out);
+  }
+}
+
+/* Height-adaptive spacing tokens for the viewport-contained desktop quiz player */
+:root {
+  --quiz-outer-pad: 20px;
+  --quiz-panel-pad: 28px;
+  --quiz-option-min-h: 52px;
+  /* transitions.dev page-side-by-side tunable tokens */
+  --page-slide-dur: 200ms;
+  --page-fade-dur: 140ms;
+  --page-slide-distance: 10px;
+  --page-blur: 2px;
+  --page-slide-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  /* transitions.dev modal tunable tokens */
+  --modal-open-dur: 250ms;
+  --modal-close-dur: 150ms;
+  --modal-scale: 0.96;
+  --modal-scale-close: 0.96;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  :root {
+    --quiz-outer-pad: 16px;
+    --quiz-panel-pad: 20px;
+    --quiz-option-min-h: 48px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 980px) {
+  :root {
+    --quiz-outer-pad: 24px;
+    --quiz-panel-pad: 32px;
+    --quiz-option-min-h: 56px;
+  }
+}
+
+/* transitions.dev Modal open / close */
+.t-modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--modal-close-dur) var(--modal-ease);
+}
+
+.t-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--modal-open-dur) var(--modal-ease);
+}
+
+.t-modal-backdrop.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--modal-close-dur) var(--modal-ease);
+}
+
+.t-modal {
+  transform-origin: center;
+  transform: scale(var(--modal-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-open-dur) var(--modal-ease),
+    opacity var(--modal-open-dur) var(--modal-ease);
+  will-change: transform, opacity;
+}
+
+.t-modal.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.t-modal.is-closing {
+  transform: scale(var(--modal-scale-close));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--modal-close-dur) var(--modal-ease),
+    opacity var(--modal-close-dur) var(--modal-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-modal-backdrop,
+  .t-modal {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-wipe {
+    transition: none;
+  }
+
+  .btn-wipe-fill {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-wipe:not(:disabled):hover .btn-wipe-fill {
+      opacity: 1;
+      transition: opacity 160ms ease;
+    }
+  }
+}

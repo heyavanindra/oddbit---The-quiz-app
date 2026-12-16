@@ -1,17 +1,15 @@
 "use client";
 
 import { LogoMark } from "@/components/brand/logo";
-import {
-  Stage,
-  Phone,
-  Expand,
-  Bar,
-  Icon,
-  Meter,
-  Roll,
-  States,
-  type Act,
-} from "./kit";
+import type { Act } from "./kit/act";
+import { Stage } from "./kit/stage";
+import { Phone } from "./kit/phone";
+import { Expand } from "./kit/motion/Expand";
+import { Roll } from "./kit/motion/Roll";
+import { States } from "./kit/motion/States";
+import { Icon } from "./kit/parts/Icon";
+import { Meter } from "./kit/parts/Meter";
+import { Bar } from "./kit/window";
 import "./oddbit-look.css";
 import "./oddbit-phone-demo.css";
 
@@ -76,7 +74,11 @@ const script = async (a: Act<S>) => {
   await a.wait(300);
 };
 
-export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" }) {
+export function OddbitPhoneDemo({
+  theme = "light",
+}: {
+  theme?: "light" | "dark";
+}) {
   const isDark = theme === "dark";
 
   return (
@@ -195,7 +197,13 @@ export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" 
                           strokeWidth="3.2"
                           strokeLinecap="round"
                         />
-                        <circle cx="152" cy="104" r="14" fill="#5347E6" opacity="0.16" />
+                        <circle
+                          cx="152"
+                          cy="104"
+                          r="14"
+                          fill="#5347E6"
+                          opacity="0.16"
+                        />
                         <circle
                           cx="152"
                           cy="104"
@@ -216,7 +224,9 @@ export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" 
                           transform: `translateX(${s.open ? 0 : CARD.x}px)`,
                         }}
                       >
-                        <span className="ob-hero__kicker">Stop 2 · Map Quiz</span>
+                        <span className="ob-hero__kicker">
+                          Stop 2 · Map Quiz
+                        </span>
                         <div className="ob-hero__title">Istanbul</div>
                       </div>
                     </div>
@@ -240,7 +250,9 @@ export function OddbitPhoneDemo({ theme = "light" }: { theme?: "light" | "dark" 
                               className="ob-option"
                             >
                               <span className="ob-option__key">{opt.key}</span>
-                              <span className="ob-option__label">{opt.label}</span>
+                              <span className="ob-option__label">
+                                {opt.label}
+                              </span>
                               <span
                                 className="ob-option__mark"
                                 data-show={isCorrect || undefined}

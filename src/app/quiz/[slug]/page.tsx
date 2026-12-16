@@ -1,16 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getQuizAccessContext } from "@/lib/auth-session";
-import { getPublicQuizFromDb } from "@/lib/quiz-repository";
-import { PracticeQuizPlayer } from "@/components/quiz/practice-quiz-player";
+import { getQuizAccessContext } from "@/features/auth/session";
+import { getPublicQuizFromDb } from "@/features/quiz/server/repository";
+import { PracticeQuizPlayer } from "@/features/quiz/components/practice-quiz-player";
 
 export const metadata: Metadata = {
   title: "Practice Quiz | Oddbit",
 };
 
-async function PracticeQuizRouteContent({
+export default async function PracticeQuizDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -24,17 +23,5 @@ async function PracticeQuizRouteContent({
     notFound();
   }
 
-  return <PracticeQuizPlayer quizSlug={slug} initialQuiz={quiz} />;
-}
-
-export default function PracticeQuizDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
-      <PracticeQuizRouteContent params={params} />
-    </Suspense>
-  );
+  return <PracticeQuizPlayer key={quiz.revision} quiz={quiz} />;
 }

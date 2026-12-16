@@ -1,17 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Link } from "next-view-transitions";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { Volume2, VolumeX } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import {
-  getSoundEnabled,
-  playTickSoft,
-  setSoundEnabled,
-} from "@/lib/sound";
+import { playTickSoft } from "@/lib/sound-effects";
+import { useSound } from "@/lib/preferences/sound";
 
-const THEME_KEY = "oddbit:theme";
 const THEME_OPTIONS = [
   { id: "light", label: "Day" },
   { id: "dark", label: "Night" },
@@ -24,29 +19,18 @@ export function TopNav({
   theme: "light" | "dark";
   onThemeChange: (next: "light" | "dark") => void;
 }) {
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundEnabled] = useSound();
 
-  useEffect(() => {
-    setSoundOn(getSoundEnabled());
-  }, []);
-
-  const handleTheme = (next: "light" | "dark") => {
+  function handleTheme(next: "light" | "dark") {
     if (next === theme) return;
     playTickSoft();
     onThemeChange(next);
-    try {
-      window.localStorage.setItem(THEME_KEY, next);
-    } catch {
-      // ignore storage errors
-    }
-  };
+  }
 
-  const handleSound = () => {
-    const next = !soundOn;
-    setSoundOn(next);
-    setSoundEnabled(next);
-    if (next) playTickSoft();
-  };
+  function handleSound() {
+    setSoundEnabled(!soundOn);
+    if (!soundOn) playTickSoft();
+  }
 
   return (
     <header className="w-full">
@@ -62,7 +46,10 @@ export function TopNav({
 
         {/* Navigation links + tactile controls */}
         <div className="flex items-center gap-3 sm:gap-6">
-          <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-6">
+          <nav
+            aria-label="Primary"
+            className="flex items-center gap-5 sm:gap-6"
+          >
             <Link
               href="/quizes"
               className="text-[14px] font-semibold text-foreground transition-colors duration-150 hover:text-ink-accent"
@@ -94,7 +81,11 @@ export function TopNav({
                   {active && (
                     <motion.span
                       layoutId="oddbit-theme-thumb"
-                      transition={{ type: "spring", stiffness: 520, damping: 36 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 520,
+                        damping: 36,
+                      }}
                       style={{ boxShadow: "var(--shadow-thumb)" }}
                       className="absolute inset-0 rounded-full bg-card"
                     />

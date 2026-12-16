@@ -10,7 +10,7 @@ import {
   Plus,
   RotateCw,
 } from "lucide-react";
-import { playTickSoft } from "@/lib/sound";
+import { playTickSoft } from "@/lib/sound-effects";
 import {
   INDIA_SOI_PATH,
   INDIA_SOI_VIEWBOX,
@@ -78,9 +78,7 @@ export function PracticeFeaturesBento() {
               viewBox={INDIA_SOI_VIEWBOX}
               aria-hidden
               animate={
-                reducedMotion
-                  ? undefined
-                  : { scale: zoomed ? 1.38 : 1.06 }
+                reducedMotion ? undefined : { scale: zoomed ? 1.38 : 1.06 }
               }
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
               className="h-full w-full"

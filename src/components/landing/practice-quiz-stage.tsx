@@ -14,8 +14,8 @@ import {
   Rows3,
   X,
 } from "lucide-react";
-import { HighlighterOptionRow } from "@/components/quiz/highlighter-option-row";
-import { playTapPop, playTickSoft } from "@/lib/sound";
+import { HighlighterOptionRow } from "@/features/quiz/components/highlighter-option-row";
+import { playTapPop, playTickSoft } from "@/lib/sound-effects";
 import {
   INDIA_SOI_PATH,
   INDIA_SOI_VIEWBOX,
@@ -56,8 +56,7 @@ const DEMO_QUESTIONS: DemoQuestion[] = [
       { id: "D", label: "Gir" },
     ],
     correctId: "A",
-    explanation:
-      "Kaziranga lies along the Brahmaputra floodplains in Assam.",
+    explanation: "Kaziranga lies along the Brahmaputra floodplains in Assam.",
     sourceLabel: "Source",
   },
   {
@@ -65,7 +64,8 @@ const DEMO_QUESTIONS: DemoQuestion[] = [
     tabLabel: "Statements",
     qNumber: 1,
     topic: "Wetlands",
-    question: "Consider the following statements. Which of them is/are correct?",
+    question:
+      "Consider the following statements. Which of them is/are correct?",
     statements: [
       "Chilika Lake is a brackish water lagoon on the east coast.",
       "Loktak Lake is known for floating phumdis in Manipur.",
@@ -86,7 +86,8 @@ const DEMO_QUESTIONS: DemoQuestion[] = [
     tabLabel: "Pairs",
     qNumber: 3,
     topic: "Mountain Passes",
-    question: "How many of the following pairs (Pass : Region) are correctly matched?",
+    question:
+      "How many of the following pairs (Pass : Region) are correctly matched?",
     pairs: [
       { left: "Nathu La", right: "Sikkim" },
       { left: "Zoji La", right: "Ladakh" },
@@ -110,7 +111,9 @@ const PANEL_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export function PracticeQuizStage() {
   const reducedMotion = Boolean(useReducedMotion());
   const [activeTab, setActiveTab] = useState<DemoTabId>("map");
-  const [selections, setSelections] = useState<Record<DemoTabId, string | null>>({
+  const [selections, setSelections] = useState<
+    Record<DemoTabId, string | null>
+  >({
     map: "A",
     statements: null,
     pairs: null,
@@ -136,7 +139,7 @@ export function PracticeQuizStage() {
       else acc.wrong += 1;
       return acc;
     },
-    { correct: 0, wrong: 0, skipped: 0 }
+    { correct: 0, wrong: 0, skipped: 0 },
   );
   const exactMarks =
     Math.round(((summary.correct * 6 - summary.wrong * 2) / 3) * 100) / 100;
@@ -190,7 +193,11 @@ export function PracticeQuizStage() {
           {DEMO_QUESTIONS.map((q) => {
             const active = q.id === activeTab;
             const Icon =
-              q.id === "map" ? MapPin : q.id === "statements" ? Rows3 : ListChecks;
+              q.id === "map"
+                ? MapPin
+                : q.id === "statements"
+                  ? Rows3
+                  : ListChecks;
             return (
               <button
                 key={q.id}
@@ -429,7 +436,9 @@ export function PracticeQuizStage() {
                 {PANEL_NUMBERS.map((num) => {
                   const linked = DEMO_QUESTIONS.find((q) => q.qNumber === num);
                   const isCurrent = linked?.id === activeTab;
-                  const isAnswered = linked ? Boolean(selections[linked.id]) : false;
+                  const isAnswered = linked
+                    ? Boolean(selections[linked.id])
+                    : false;
                   const isFlagged = linked ? marked[linked.id] : false;
 
                   return (
@@ -534,7 +543,9 @@ export function PracticeQuizStage() {
             <div className="mt-2.5">
               <p className="text-[12.5px] leading-[1.55] text-muted-foreground">
                 Answers and explanations stay hidden while the clock runs. Press{" "}
-                <strong className="font-semibold text-foreground">Submit</strong>{" "}
+                <strong className="font-semibold text-foreground">
+                  Submit
+                </strong>{" "}
                 above to preview grading.
               </p>
             </div>

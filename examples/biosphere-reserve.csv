@@ -1,0 +1,30 @@
+id,quiz,type,topic,static_or_news,news_month,question,statements_or_pairs,latitude,longitude,option_a,option_b,option_c,option_d,correct_option,explanation,source_url
+BR-01,Biosphere Reserve,statement,Biosphere Reserves,static,,Consider the following statements. Which of them is/are correct?,"All notified Biosphere Reserves of India are in UNESCO's World Network.
+Cold Desert was added to the World Network in 2025.",,,1 only,2 only,Both 1 and 2,Neither 1 nor 2,B,"India has 18 notified reserves, of which 13 are in the World Network. Cold Desert joined in September 2025.",https://pib.gov.in/PressReleasePage.aspx?PRID=2331747
+BR-02,Biosphere Reserve,statement,Biosphere Reserves,static,,Which of the following are in UNESCO's World Network of Biosphere Reserves?,"Manas
+Nokrek
+Similipal
+Dibru-Saikhowa",,,1 and 2 only,2 and 3 only,3 and 4 only,"1, 2 and 3",B,Nokrek and Similipal are in the World Network. Manas and Dibru-Saikhowa are not.,https://pib.gov.in/PressReleasePage.aspx?PRID=2331747
+BR-03,Biosphere Reserve,match,Biosphere Reserves,static,,How many of the following pairs (Biosphere Reserve : State) are correctly matched?,"Nokrek : Meghalaya
+Pachmarhi : Madhya Pradesh
+Dibru-Saikhowa : Arunachal Pradesh
+Seshachalam : Andhra Pradesh",,,Only one,Only two,Only three,All four,C,Dibru-Saikhowa is in Assam. The other three pairs are correct.,https://pib.gov.in/PressReleasePage.aspx?PRID=2331747
+BR-04,Biosphere Reserve,statement,Biosphere Reserves,static,,Consider the following statements about the zones of a Biosphere Reserve. Which of them are correct?,"The core area is strictly protected.
+The transition area allows human settlements and sustainable economic activity.
+The buffer zone surrounds the transition area.",,,1 and 2 only,2 and 3 only,1 and 3 only,"1, 2 and 3",A,"The order from the centre outwards is core, buffer, transition.",
+BR-05,Biosphere Reserve,match,Biosphere Reserves,static,,How many of the following pairs (Biosphere Reserve : Protected area within it) are correctly matched?,"Nilgiri : Silent Valley
+Nanda Devi : Valley of Flowers
+Great Nicobar : Campbell Bay
+Agasthyamalai : Periyar",,,Only one,Only three,Only two,All four,B,Periyar is not part of the Agasthyamalai reserve. The other three pairs are correct.,
+BR-06,Biosphere Reserve,statement,Biosphere Reserves,static,,Consider the following statements. Which of them is/are correct?,"Great Rann of Kutch is the largest Biosphere Reserve in India by area.
+Panna Biosphere Reserve is in Rajasthan.",,,1 only,2 only,Both 1 and 2,Neither 1 nor 2,A,Panna is in Madhya Pradesh.,https://pib.gov.in/PressReleasePage.aspx?PRID=2331747
+BR-07,Biosphere Reserve,statement,Biosphere Reserves,static,,Consider the following statements. Which of them is/are correct?,"Achanakmar-Amarkantak Biosphere Reserve spreads over Madhya Pradesh and Chhattisgarh.
+Khangchendzonga National Park is a UNESCO World Heritage Site.",,,1 only,2 only,Both 1 and 2,Neither 1 nor 2,C,Both are correct. Khangchendzonga was inscribed as a mixed World Heritage Site in 2016.,
+BR-08,Biosphere Reserve,statement,Biosphere Reserves,static,,Which of the following Biosphere Reserves lie in the Western Ghats?,"Nilgiri
+Agasthyamalai
+Seshachalam
+Pachmarhi",,,3 and 4 only,1 and 4 only,2 and 3 only,1 and 2 only,D,Seshachalam is in the Eastern Ghats and Pachmarhi is in the Satpura range.,
+BR-09,Biosphere Reserve,map,Biosphere Reserves,static,,Which Biosphere Reserve is marked on the map?,,21.85,86.35,Similipal,Achanakmar-Amarkantak,Pachmarhi,Sundarbans,A,Similipal is in Mayurbhanj district of Odisha.,
+BR-10,Biosphere Reserve,map,Biosphere Reserves,static,,Which Biosphere Reserve is marked on the map?,,25.47,90.32,Manas,Nokrek,Dibru-Saikhowa,Dihang-Dibang,B,Nokrek is in the Garo Hills of Meghalaya.,
+BR-11,Biosphere Reserve,map,Biosphere Reserves,static,,Which Biosphere Reserve is marked on the map?,,30.38,79.97,Cold Desert,Khangchendzonga,Nanda Devi,Panna,C,Nanda Devi is in Uttarakhand.,
+BR-12,Biosphere Reserve,map,Biosphere Reserves,static,,Which Biosphere Reserve is marked on the map?,,9.1,79,Great Nicobar,Agasthyamalai,Sundarbans,Gulf of Mannar,D,The Gulf of Mannar reserve lies off the coast of Tamil Nadu.,

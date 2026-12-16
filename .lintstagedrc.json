@@ -1,0 +1,4 @@
+{
+  "*": "prettier --check --ignore-unknown",
+  "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}": "eslint --max-warnings=0 --no-warn-ignored"
+}

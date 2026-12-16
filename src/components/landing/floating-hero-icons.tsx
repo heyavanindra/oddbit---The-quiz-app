@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
-import { Link } from "next-view-transitions";
-import {
-  motion,
-  useAnimationFrame,
-  useReducedMotion,
-} from "motion/react";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import Link from "next/link";
+import { motion, useAnimationFrame, useReducedMotion } from "motion/react";
 import {
   Compass,
   Clock,
@@ -20,7 +11,7 @@ import {
   MapPin,
   type LucideIcon,
 } from "lucide-react";
-import { playTapPop } from "@/lib/sound";
+import { playTapPop } from "@/lib/sound-effects";
 import {
   HatchedQuizSquircle,
   InkArrow,
@@ -245,7 +236,6 @@ const HANGING_CHARMS: HangingCharmItem[] = [
   },
 ];
 
-
 function useViewportTier(): ViewportTier {
   const [tier, setTier] = useState<ViewportTier>("base");
 
@@ -348,75 +338,50 @@ function HangingCharm({
   const pathRef = useRef<SVGPathElement>(null);
   const charmHostRef = useRef<HTMLDivElement>(null);
 
-  const lastPathRef = useRef("");
-  const isReadyRef = useRef(false);
-
-  const ropeRef = useRef<RopeState | null>(null);
-  if (!ropeRef.current) {
-    ropeRef.current = createRopeState(item, reducedMotion);
-  }
-
-  // Paint Verlet rope & charm transform straight to DOM (single SVG path, zero React re-renders)
-  const syncDom = () => {
-    const state = ropeRef.current;
-    if (!state) return;
-
-    const d = buildSmoothRopePath(state.nodes);
-    const tip = state.nodes[state.nodes.length - 1];
-
-    if (d !== lastPathRef.current) {
-      lastPathRef.current = d;
-      if (pathRef.current) pathRef.current.setAttribute("d", d);
-    }
-
-    const host = charmHostRef.current;
-    if (host) {
-      const tx = Math.round(tip.x * 10) / 10;
-      const ty = Math.round(tip.y * 10) / 10;
-      const rot = Math.round(state.charmAngle * 10) / 10;
-      const twist = Math.round(state.twistY * 10) / 10;
-
-      // Skip 3D perspective re-projection when twist is near zero
-      host.style.transform =
-        Math.abs(twist) > 0.35
-          ? `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg) perspective(680px) rotateY(${twist}deg)`
-          : `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg)`;
-
-      if (!isReadyRef.current) {
-        isReadyRef.current = true;
-        host.setAttribute("data-ready", "true");
-      }
-    }
-  };
-
-  // Register with parent's single shared rAF simulation loop
   useEffect(() => {
-    const state = ropeRef.current;
-    if (!state) return;
+    const state = createRopeState(item, reducedMotion);
+    let lastPath = "";
 
-    if (reducedMotion) {
-      const restState = createRopeState(item, true);
-      ropeRef.current = restState;
-      lastPathRef.current = "";
-      syncDom();
-      return;
+    function syncDom() {
+      const d = buildSmoothRopePath(state.nodes);
+      const tip = state.nodes[state.nodes.length - 1];
+
+      if (d !== lastPath) {
+        lastPath = d;
+        if (pathRef.current) pathRef.current.setAttribute("d", d);
+      }
+
+      const host = charmHostRef.current;
+      if (host) {
+        const tx = Math.round(tip.x * 10) / 10;
+        const ty = Math.round(tip.y * 10) / 10;
+        const rot = Math.round(state.charmAngle * 10) / 10;
+        const twist = Math.round(state.twistY * 10) / 10;
+
+        // Skip 3D perspective re-projection when twist is near zero
+        host.style.transform =
+          Math.abs(twist) > 0.35
+            ? `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg) perspective(680px) rotateY(${twist}deg)`
+            : `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg)`;
+
+        if (!host.hasAttribute("data-ready"))
+          host.setAttribute("data-ready", "true");
+      }
     }
 
     syncDom();
-    const map = registryRef.current;
-    map.set(item.id, { item, state, syncDom });
+    if (reducedMotion) return;
 
+    const registry = registryRef.current;
+    registry.set(item.id, { item, state, syncDom });
     const timer = window.setTimeout(() => {
-      if (ropeRef.current) {
-        ropeRef.current.dropped = true;
-      }
+      state.dropped = true;
     }, item.entryDelay * 1000);
 
     return () => {
       window.clearTimeout(timer);
-      map.delete(item.id);
+      registry.delete(item.id);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, reducedMotion, registryRef]);
 
   return (
@@ -424,9 +389,7 @@ function HangingCharm({
       initial={reducedMotion ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       transition={
-        reducedMotion
-          ? { duration: 0.25, delay: item.entryDelay }
-          : undefined
+        reducedMotion ? { duration: 0.25, delay: item.entryDelay } : undefined
       }
       className={`pointer-events-none absolute top-0 z-20 ${item.laneClass}`}
     >
@@ -530,7 +493,7 @@ export function FloatingHeroIcons() {
       (entries) => {
         inViewRef.current = entries[0]?.isIntersecting ?? true;
       },
-      { threshold: 0 }
+      { threshold: 0 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -550,7 +513,7 @@ export function FloatingHeroIcons() {
   });
 
   const visibleCharms = HANGING_CHARMS.filter(
-    (item) => TIER_RANK[item.minTier] <= TIER_RANK[tier]
+    (item) => TIER_RANK[item.minTier] <= TIER_RANK[tier],
   );
 
   return (

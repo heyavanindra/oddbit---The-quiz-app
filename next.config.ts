@@ -6,9 +6,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   serverExternalPackages: ["@libsql/client"],
-  outputFileTracingIncludes: {
-    "/*": ["./src/data/**/*"],
-  },
   turbopack: {
     rules: {
       "*.css": {

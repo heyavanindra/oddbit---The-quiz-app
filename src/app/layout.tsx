@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { GoeistSans } from "goeist/font/sans";
-import { ViewTransitions } from "next-view-transitions";
-import "./globals.css";
+import { HighlighterFilter } from "@/components/ui/highlighter-filter";
+import "@/styles/globals.css";
 
 const title = "Oddbit | Practice Quizes";
 const description =
@@ -30,42 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${GoeistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        {/* Global SVG filter for hand-drawn marker highlighter edges */}
-        <svg
-          width="0"
-          height="0"
-          aria-hidden="true"
-          className="pointer-events-none fixed h-0 w-0 overflow-hidden"
-        >
-          <defs>
-            <filter
-              id="highlighter-rough"
-              x="-10%"
-              y="-30%"
-              width="120%"
-              height="160%"
-            >
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.04 0.08"
-                numOctaves="3"
-                seed="2"
-                result="noise"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="noise"
-                scale="3.2"
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          </defs>
-        </svg>
+        <HighlighterFilter />
 
-        <Suspense>
-          <ViewTransitions>{children}</ViewTransitions>
-        </Suspense>
+        {children}
       </body>
     </html>
   );

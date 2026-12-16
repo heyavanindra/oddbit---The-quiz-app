@@ -1,0 +1,8 @@
+# Generated files and lockfile
+/.next/
+/next-env.d.ts
+/AGENTS.md
+/bun.lock
+
+# Static assets and geographic data
+/public/

@@ -84,7 +84,14 @@ export function DieCutSticker({
             strokeWidth="2.4"
             strokeLinecap="round"
           />
-          <circle cx="25.5" cy="13" r="3" fill="#FE9514" stroke="#141210" strokeWidth="1.8" />
+          <circle
+            cx="25.5"
+            cy="13"
+            r="3"
+            fill="#FE9514"
+            stroke="#141210"
+            strokeWidth="1.8"
+          />
         </StickerFrame>
       );
 
@@ -172,8 +179,22 @@ export function DieCutSticker({
     case "compass":
       return (
         <StickerFrame className={className}>
-          <circle cx="18" cy="18" r="12.5" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.5" />
-          <circle cx="18" cy="18" r="12.5" fill="#F9F8F4" stroke="#141210" strokeWidth="2.3" />
+          <circle
+            cx="18"
+            cy="18"
+            r="12.5"
+            fill="#FFFFFF"
+            stroke="#FFFFFF"
+            strokeWidth="5.5"
+          />
+          <circle
+            cx="18"
+            cy="18"
+            r="12.5"
+            fill="#F9F8F4"
+            stroke="#141210"
+            strokeWidth="2.3"
+          />
           <path
             d="m23.2 12.8-3.4 7.8-7 2.6 3.4-7.8 7-2.6Z"
             fill="#5347E6"
@@ -189,8 +210,26 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-5 18 18)">
-            <rect x="5" y="7" width="26" height="22" rx="6.5" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.8" />
-            <rect x="5" y="7" width="26" height="22" rx="6.5" fill="#141210" stroke="#141210" strokeWidth="2.2" />
+            <rect
+              x="5"
+              y="7"
+              width="26"
+              height="22"
+              rx="6.5"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="5.8"
+            />
+            <rect
+              x="5"
+              y="7"
+              width="26"
+              height="22"
+              rx="6.5"
+              fill="#141210"
+              stroke="#141210"
+              strokeWidth="2.2"
+            />
             <path
               d="M14.5 13c-1.8 0-2.4.8-2.4 2.2v1.3c0 1-.6 1.5-1.6 1.5 1 0 1.6.5 1.6 1.5v1.3c0 1.4.6 2.2 2.4 2.2"
               fill="none"
@@ -215,10 +254,33 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-6 18 18)">
-            <path d="M9 5.5h12l6 6V30.5H9V5.5Z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="6" strokeLinejoin="round" />
-            <path d="M9 5.5h12l6 6V30.5H9V5.5Z" fill="#FFFFFF" stroke="#141210" strokeWidth="2.3" strokeLinejoin="round" />
-            <path d="M21 5.5v6h6" fill="#E7E6FF" stroke="#141210" strokeWidth="2" strokeLinejoin="round" />
-            <path d="M13 17h10M13 21.5h10M13 26h6" stroke="#5347E6" strokeWidth="2.2" strokeLinecap="round" />
+            <path
+              d="M9 5.5h12l6 6V30.5H9V5.5Z"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="6"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M9 5.5h12l6 6V30.5H9V5.5Z"
+              fill="#FFFFFF"
+              stroke="#141210"
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M21 5.5v6h6"
+              fill="#E7E6FF"
+              stroke="#141210"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M13 17h10M13 21.5h10M13 26h6"
+              stroke="#5347E6"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
           </g>
         </StickerFrame>
       );
@@ -226,11 +288,42 @@ export function DieCutSticker({
     case "clock":
       return (
         <StickerFrame className={className}>
-          <circle cx="18" cy="19" r="11.5" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.8" />
-          <path d="M14.5 4.5h7" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
-          <circle cx="18" cy="19" r="11.5" fill="#FFFFFF" stroke="#141210" strokeWidth="2.3" />
-          <path d="M14.5 4.5h7" stroke="#141210" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M18 13.5V19l4.2 2.4" fill="none" stroke="#5347E6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle
+            cx="18"
+            cy="19"
+            r="11.5"
+            fill="#FFFFFF"
+            stroke="#FFFFFF"
+            strokeWidth="5.8"
+          />
+          <path
+            d="M14.5 4.5h7"
+            stroke="#FFFFFF"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="18"
+            cy="19"
+            r="11.5"
+            fill="#FFFFFF"
+            stroke="#141210"
+            strokeWidth="2.3"
+          />
+          <path
+            d="M14.5 4.5h7"
+            stroke="#141210"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M18 13.5V19l4.2 2.4"
+            fill="none"
+            stroke="#5347E6"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </StickerFrame>
       );
 
@@ -238,9 +331,32 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-10 18 18)">
-            <rect x="4.5" y="11" width="27" height="14" rx="4" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.8" />
-            <rect x="4.5" y="11" width="27" height="14" rx="4" fill="#FE9514" stroke="#141210" strokeWidth="2.3" />
-            <path d="M10.5 11.5v5.2M15.5 11.5v3.6M20.5 11.5v5.2M25.5 11.5v3.6" stroke="#141210" strokeWidth="2" strokeLinecap="round" />
+            <rect
+              x="4.5"
+              y="11"
+              width="27"
+              height="14"
+              rx="4"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="5.8"
+            />
+            <rect
+              x="4.5"
+              y="11"
+              width="27"
+              height="14"
+              rx="4"
+              fill="#FE9514"
+              stroke="#141210"
+              strokeWidth="2.3"
+            />
+            <path
+              d="M10.5 11.5v5.2M15.5 11.5v3.6M20.5 11.5v5.2M25.5 11.5v3.6"
+              stroke="#141210"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </g>
         </StickerFrame>
       );
@@ -249,12 +365,55 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-8 18 18)">
-            <rect x="9.5" y="5" width="17" height="26" rx="4.2" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="6" />
-            <circle cx="26.5" cy="7.5" r="3.4" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="4.5" />
-            <rect x="9.5" y="5" width="17" height="26" rx="4.2" fill="#E7E6FF" stroke="#141210" strokeWidth="2.3" />
-            <path d="M15.5 8.6h5" stroke="#141210" strokeWidth="2" strokeLinecap="round" />
-            <path d="M12.5 18 22 11.5M14.5 23.5 23 17.8" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeOpacity="0.9" />
-            <circle cx="26.5" cy="7.5" r="3.2" fill="#FE9514" stroke="#141210" strokeWidth="1.8" />
+            <rect
+              x="9.5"
+              y="5"
+              width="17"
+              height="26"
+              rx="4.2"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="6"
+            />
+            <circle
+              cx="26.5"
+              cy="7.5"
+              r="3.4"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="4.5"
+            />
+            <rect
+              x="9.5"
+              y="5"
+              width="17"
+              height="26"
+              rx="4.2"
+              fill="#E7E6FF"
+              stroke="#141210"
+              strokeWidth="2.3"
+            />
+            <path
+              d="M15.5 8.6h5"
+              stroke="#141210"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12.5 18 22 11.5M14.5 23.5 23 17.8"
+              stroke="#FFFFFF"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeOpacity="0.9"
+            />
+            <circle
+              cx="26.5"
+              cy="7.5"
+              r="3.2"
+              fill="#FE9514"
+              stroke="#141210"
+              strokeWidth="1.8"
+            />
           </g>
         </StickerFrame>
       );
@@ -263,10 +422,42 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-12 18 18)">
-            <rect x="5" y="11" width="26" height="14" rx="7" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.6" />
-            <rect x="5" y="11" width="15" height="14" rx="7" fill="#FFFFFF" stroke="#141210" strokeWidth="2.3" />
-            <rect x="16" y="11" width="15" height="14" rx="7" fill="#35D06A" stroke="#141210" strokeWidth="2.3" />
-            <path d="M14.5 18h7" stroke="#141210" strokeWidth="2.3" strokeLinecap="round" />
+            <rect
+              x="5"
+              y="11"
+              width="26"
+              height="14"
+              rx="7"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="5.6"
+            />
+            <rect
+              x="5"
+              y="11"
+              width="15"
+              height="14"
+              rx="7"
+              fill="#FFFFFF"
+              stroke="#141210"
+              strokeWidth="2.3"
+            />
+            <rect
+              x="16"
+              y="11"
+              width="15"
+              height="14"
+              rx="7"
+              fill="#35D06A"
+              stroke="#141210"
+              strokeWidth="2.3"
+            />
+            <path
+              d="M14.5 18h7"
+              stroke="#141210"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
           </g>
         </StickerFrame>
       );
@@ -274,9 +465,28 @@ export function DieCutSticker({
     case "pin":
       return (
         <StickerFrame className={className}>
-          <path d="M18 32s9.5-9.2 9.5-16.5a9.5 9.5 0 1 0-19 0C8.5 22.8 18 32 18 32Z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="6" strokeLinejoin="round" />
-          <path d="M18 32s9.5-9.2 9.5-16.5a9.5 9.5 0 1 0-19 0C8.5 22.8 18 32 18 32Z" fill="#EA363F" stroke="#141210" strokeWidth="2.3" strokeLinejoin="round" />
-          <circle cx="18" cy="15.5" r="3.4" fill="#FFFFFF" stroke="#141210" strokeWidth="1.9" />
+          <path
+            d="M18 32s9.5-9.2 9.5-16.5a9.5 9.5 0 1 0-19 0C8.5 22.8 18 32 18 32Z"
+            fill="#FFFFFF"
+            stroke="#FFFFFF"
+            strokeWidth="6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M18 32s9.5-9.2 9.5-16.5a9.5 9.5 0 1 0-19 0C8.5 22.8 18 32 18 32Z"
+            fill="#EA363F"
+            stroke="#141210"
+            strokeWidth="2.3"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="18"
+            cy="15.5"
+            r="3.4"
+            fill="#FFFFFF"
+            stroke="#141210"
+            strokeWidth="1.9"
+          />
         </StickerFrame>
       );
 
@@ -284,9 +494,28 @@ export function DieCutSticker({
       return (
         <StickerFrame className={className}>
           <g transform="rotate(-14 18 18)">
-            <path d="M7 10.5h11.5L29 21 19 31 8.5 20.5V10.5H7Z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="5.5" strokeLinejoin="round" />
-            <path d="M8.5 10.5H19l10 10L19.5 30l-11-11V10.5Z" fill="#FE9514" stroke="#141210" strokeWidth="2.3" strokeLinejoin="round" />
-            <circle cx="14.2" cy="15.8" r="2" fill="#FFFFFF" stroke="#141210" strokeWidth="1.6" />
+            <path
+              d="M7 10.5h11.5L29 21 19 31 8.5 20.5V10.5H7Z"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="5.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M8.5 10.5H19l10 10L19.5 30l-11-11V10.5Z"
+              fill="#FE9514"
+              stroke="#141210"
+              strokeWidth="2.3"
+              strokeLinejoin="round"
+            />
+            <circle
+              cx="14.2"
+              cy="15.8"
+              r="2"
+              fill="#FFFFFF"
+              stroke="#141210"
+              strokeWidth="1.6"
+            />
           </g>
         </StickerFrame>
       );
@@ -390,7 +619,11 @@ export function HatchedQuizSquircle({
         strokeLinejoin="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.72, delay: 0.78, ease: [0.25, 0.85, 0.35, 1] }}
+        transition={{
+          duration: 0.72,
+          delay: 0.78,
+          ease: [0.25, 0.85, 0.35, 1],
+        }}
       />
 
       {/* 2. Organic squircle ink outline draws clockwise */}
@@ -409,7 +642,12 @@ export function HatchedQuizSquircle({
       <motion.g
         initial={{ opacity: 0, scale: 0.75 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 420, damping: 22, delay: 1.38 }}
+        transition={{
+          type: "spring",
+          stiffness: 420,
+          damping: 22,
+          delay: 1.38,
+        }}
         style={{ transformOrigin: "46px 46px" }}
         fill="#141210"
         fillOpacity="0.88"
@@ -423,7 +661,12 @@ export function HatchedQuizSquircle({
       <motion.g
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 460, damping: 20, delay: 1.44 }}
+        transition={{
+          type: "spring",
+          stiffness: 460,
+          damping: 20,
+          delay: 1.44,
+        }}
         style={{ transformOrigin: "80px 14px" }}
         stroke="var(--ink-accent)"
         strokeWidth="3.2"

@@ -55,7 +55,7 @@ const CONSTRAINT_ITERS = 6;
 
 export function createRopeState(
   config: RopePhysicsConfig,
-  startAtRest: boolean
+  startAtRest: boolean,
 ): RopeState {
   const count = (config.segments ?? 5) + 1;
   const segLen = config.threadLength / (count - 1);
@@ -104,7 +104,7 @@ export function createRopeState(
 export function applyElasticPull(
   rawX: number,
   rawY: number,
-  threadLength: number
+  threadLength: number,
 ): { x: number; y: number } {
   const clampedY = rawY < 16 ? 16 : rawY;
   const dist = Math.hypot(rawX, clampedY);
@@ -131,7 +131,7 @@ export function stepRopePhysics(
   config: RopePhysicsConfig,
   dtSec: number,
   timeSec: number,
-  mouseBreeze: number
+  mouseBreeze: number,
 ) {
   if (!state.dropped) return;
 
@@ -234,8 +234,7 @@ export function stepRopePhysics(
   const ropeTangentDeg =
     (-Math.atan2(tip.x - prev.x, Math.max(8, tip.y - prev.y)) * 180) / Math.PI;
   const dragTorqueDeg = Math.max(-18, Math.min(18, -tipVx * 0.022));
-  const targetAngle =
-    ropeTangentDeg * 0.85 + config.restTilt + dragTorqueDeg;
+  const targetAngle = ropeTangentDeg * 0.85 + config.restTilt + dragTorqueDeg;
 
   const angAcc =
     (targetAngle - state.charmAngle) * 105 - state.charmAngVel * 9.2;
@@ -244,8 +243,7 @@ export function stepRopePhysics(
 
   // 4. Subtle 3D card twist around vertical thread axis
   const targetTwist = Math.max(-20, Math.min(20, tipVx * 0.03));
-  const twistAcc =
-    (targetTwist - state.twistY) * 68 - state.twistVel * 8.4;
+  const twistAcc = (targetTwist - state.twistY) * 68 - state.twistVel * 8.4;
   state.twistVel += twistAcc * clampedDt;
   state.twistY += state.twistVel * clampedDt;
 }

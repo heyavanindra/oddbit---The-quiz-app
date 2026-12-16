@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireAdminSession } from "@/lib/auth-session";
-import { listAllQuizzesForAdmin } from "@/lib/quiz-repository";
+import { requireAdminSession } from "@/features/auth/session";
+import { listAllQuizzesForAdmin } from "@/features/admin/server/quiz-repository";
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
 
@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   if (!guard.ok) {
     return NextResponse.json(
       { error: guard.error },
-      { status: guard.status, headers: NO_STORE_HEADERS }
+      { status: guard.status, headers: NO_STORE_HEADERS },
     );
   }
 
