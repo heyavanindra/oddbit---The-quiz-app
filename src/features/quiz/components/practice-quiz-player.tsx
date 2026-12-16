@@ -245,8 +245,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
 
   const isLowTime = remainingSeconds > 0 && remainingSeconds <= 60;
   const isActiveQuiz = Boolean(question && !result);
-  const routeProgress =
-    totalQuestions > 1 ? currentIndex / (totalQuestions - 1) : 0.5;
   const answeredPercent =
     totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
 
@@ -504,28 +502,21 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
 
               {/* Main Quiz Column: Fixed Progress Header + Scrollable Question Body + Fixed Footer on Desktop */}
               <div className="flex flex-1 flex-col lg:min-h-0 lg:min-w-0 lg:overflow-hidden">
-                {/* Mobile/Tablet Collapsible Sticky Cover Banner (collapses 208px -> 64px on scroll) */}
-                <div className="sticky -top-[144px] z-30 lg:hidden">
-                  <PracticeCoverBanner
-                    kicker={question.topic}
-                    title={quiz.title}
-                    coverImage={quiz.cover_image}
-                    transitionSlug={quiz.id}
-                    progress={routeProgress}
-                    formattedTime={formatTimer(remainingSeconds)}
-                    isLowTime={isLowTime}
-                    onSubmitClick={() => {
-                      playTapPop();
-                      setConfirmOpen(true);
-                    }}
-                    submitting={submitting}
-                    theme={theme}
-                    soundOn={soundOn}
-                    compact={false}
-                    onToggleTheme={toggleTheme}
-                    onToggleSound={toggleSound}
-                  />
-                </div>
+                <PracticeCoverBanner
+                  title={quiz.title}
+                  illustration={coverIllustration}
+                  formattedTime={formatTimer(remainingSeconds)}
+                  isLowTime={isLowTime}
+                  onSubmitClick={() => {
+                    playTapPop();
+                    setConfirmOpen(true);
+                  }}
+                  submitting={submitting}
+                  theme={theme}
+                  soundOn={soundOn}
+                  onToggleTheme={toggleTheme}
+                  onToggleSound={toggleSound}
+                />
 
                 {/* Unified Question Progress Header & Segmented Bar (Fixed at top on Desktop) */}
                 <div className="shrink-0 px-5 pt-5 lg:px-[var(--quiz-panel-pad)] lg:pt-[var(--quiz-panel-pad)] lg:pb-4">
