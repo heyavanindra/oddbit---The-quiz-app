@@ -1,11 +1,4 @@
-export interface CoverIllustration {
-  id: string;
-  label: string;
-  src: string;
-  /** Optional 2:3 or 3:4 portrait composition for tall desktop sidebars */
-  portraitSrc?: string;
-  skyColor: string;
-}
+import type { CoverIllustration } from "@/schema/quiz/types";
 
 export const COVER_ILLUSTRATIONS: readonly CoverIllustration[] = [
   {

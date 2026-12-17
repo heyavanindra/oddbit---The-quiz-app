@@ -1,9 +1,5 @@
-import { createAuthClient } from "better-auth/react";
-import { adminClient } from "better-auth/client/plugins";
-import { ac, roles } from "@/features/auth/permissions";
+"use client";
 
-export const authClient = createAuthClient({
-  plugins: [adminClient({ ac, roles })],
-});
+import { createAuthClient } from "@neon/auth/next";
 
-export const { signIn, signUp, signOut, useSession, getSession } = authClient;
+export const authClient = createAuthClient();

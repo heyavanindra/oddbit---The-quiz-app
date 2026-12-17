@@ -35,7 +35,7 @@
   - Skipped / unanswered: **`0`** marks.
   - Keep exact values during summation and **round only the final total to two decimal places**.
 - **Timer**:
-  - Each set has a time limit configured in the admin dashboard and stored in the database.
+  - Each set has a time limit. The admin dashboard previews this setting.
   - Auto-submits when the timer reaches `00:00`.
 - **Navigation & Persistence**:
   - Users can move freely between questions (`Previous`, `Next`, and clickable question number list), skip questions, clear a selection, and mark questions for review.
@@ -46,31 +46,21 @@
 ## Set Settings & Visibility
 
 - Free or paid status is set **once per set**, never on individual questions.
-- The database stores each set's:
+- Each set has the following fields.
   - `slug`: unique key used in the quiz URL
   - `name`: set display name (from the CSV `test` column)
   - `access`: `"free" | "paid" | null`
   - `time_limit_minutes`: `number | null`
 - **Hidden by default**: The import form starts with Draft selected. Publishing requires an explicit visibility choice (`"free"` or `"paid"`) and a positive time limit.
-- **Paid/hidden isolation**: Only `"free"` sets are listed publicly. Paid and hidden sets are never listed, and their questions or answers are never sent to the browser.
+- The public catalog shows the bundled free example. The admin preview uses sample data and session-local edits.
 
 ## CSV Import
 
 - Each set of questions comes as its own CSV file with these columns:
   `id, test, type, topic, static_or_news, news_month, question, statements_or_pairs, latitude, longitude, option_a, option_b, option_c, option_d, correct_option, explanation, source_url`
 - The `quiz` or `test` column gives the set name.
-- Upload through `/admin`. A matching slug replaces that set's questions and settings in one transaction.
-- Validation rules (atomic — nothing is saved if any row fails):
+- Open the dashboard preview at `/admin` to check a CSV and see its quiz settings. A matching slug replaces the catalog entry for the current preview.
+- The preview rejects the CSV if any row fails validation.
   - Rejects missing columns, missing/inconsistent `test` set name, invalid `type` (`map`, `statement`, `match`), invalid `static_or_news` (`static`, `news`).
   - Stops and names the exact CSV row if `id` is missing or repeated, `question` or any option (`option_a`–`option_d`) is missing, `correct_option` is missing or does not name exactly one available option, a `map` row lacks valid numeric `latitude`/`longitude`, or a `statement`/`match` row lacks valid `statements_or_pairs`.
   - `news_month` and `source_url` may be empty (`null`).
-
-## Future Architecture & Security Rules (Not Built Yet, Leave Room For)
-
-Planned next stages: Supabase database, login, wrong-answer revision, accuracy by topic, and paid packs via Razorpay.
-
-- **No answer leakage**: Paid/hidden sets and `correct_option` / answer keys must never be sent to users who have not paid or before submission.
-- **Server-side scoring**: All test grading runs on the server through `/api/quiz/submit`.
-- **Database security**: Row Level Security (RLS) must be enabled on all Supabase tables.
-- **Payment verification**: Razorpay payments must be confirmed on the server (signature/webhook verification) before unlocking paid packs.
-- **Secrets**: No secret keys (`SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_SECRET`, webhook secrets) may exist in front-end code or `NEXT_PUBLIC_*` variables.

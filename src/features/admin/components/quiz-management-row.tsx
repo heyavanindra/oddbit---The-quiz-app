@@ -5,43 +5,29 @@ import {
   COVER_ILLUSTRATIONS,
   resolveCoverIllustration,
 } from "@/features/quiz/covers";
-import type {
-  AdminQuizSetSummary,
-  QuizMutationProps,
-  QuizSettingsPatch,
-} from "../types";
-import type { SetAccess } from "@/features/quiz/types";
+import { previewQuiz } from "@/features/quiz/preview-quiz";
+import type { SetAccess } from "@/schema/quiz/types";
+import type { AdminQuizSetSummary } from "@/schema/admin/types";
 import {
-  QuizMutationError,
-  removeQuiz,
-  saveQuizSettings,
-} from "../client/quiz-api";
-import { quizTimeLimitInputSchema } from "../quiz-settings.schema";
-import {
-  formatAccessLabel,
   MAX_QUIZ_MINUTES,
-  PUBLISH_TIME_ERROR,
-} from "../quiz-settings";
+  quizTimeLimitInputSchema,
+} from "@/schema/admin/quiz-settings.schema";
+import { formatAccessLabel, PUBLISH_TIME_ERROR } from "../quiz-settings";
 
 export function QuizManagementRow({
   quiz,
   onUpdated,
   onDeleted,
-  quizMutationPending,
-  runQuizMutation,
-}: QuizMutationProps & {
+}: {
   quiz: AdminQuizSetSummary;
   onUpdated: (updated: AdminQuizSetSummary) => void;
-  onDeleted: (id: string) => void;
+  onDeleted: (slug: string) => void;
 }) {
   const [access, setAccess] = useState(quiz.access);
   const savedTime = quiz.time_limit_minutes?.toString() ?? "";
   const [timeLimit, setTimeLimit] = useState(savedTime);
   const savedCover = quiz.cover_image ?? COVER_ILLUSTRATIONS[0].src;
   const [coverImage, setCoverImage] = useState(savedCover);
-  const [pendingAction, setPendingAction] = useState<"save" | "delete" | null>(
-    null,
-  );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
 
@@ -55,57 +41,25 @@ export function QuizManagementRow({
 
   function handleSave() {
     setRowError(null);
-    const patch: QuizSettingsPatch = {};
-    if (access !== quiz.access) patch.access = access;
-    if (coverImage !== savedCover) patch.coverImage = coverImage;
-    if (isTimeChanged) {
-      if (!nextTime.success) {
-        setRowError(nextTime.error.issues[0].message);
-        return;
-      }
-      patch.timeLimitMinutes = nextTime.data;
+    if (!nextTime.success) {
+      setRowError(nextTime.error.issues[0].message);
+      return;
     }
-    const publishTime = isTimeChanged
-      ? patch.timeLimitMinutes
-      : quiz.time_limit_minutes;
-    if (access !== null && publishTime == null) {
+    if (access !== null && nextTime.data === null) {
       setRowError(PUBLISH_TIME_ERROR);
       return;
     }
 
-    return runQuizMutation(async () => {
-      setPendingAction("save");
-      try {
-        onUpdated(await saveQuizSettings(quiz.id, patch));
-      } catch (error) {
-        setRowError(
-          error instanceof QuizMutationError
-            ? error.message
-            : "Could not update quiz.",
-        );
-      } finally {
-        setPendingAction(null);
-      }
+    onUpdated({
+      ...quiz,
+      access,
+      cover_image: coverImage,
+      time_limit_minutes: nextTime.data,
     });
   }
 
   function handleDelete() {
-    return runQuizMutation(async () => {
-      setRowError(null);
-      setPendingAction("delete");
-      try {
-        await removeQuiz(quiz.id);
-        onDeleted(quiz.id);
-      } catch (error) {
-        setRowError(
-          error instanceof QuizMutationError
-            ? error.message
-            : "Could not delete quiz.",
-        );
-      } finally {
-        setPendingAction(null);
-      }
-    });
+    onDeleted(quiz.slug);
   }
 
   return (
@@ -148,10 +102,7 @@ export function QuizManagementRow({
           </div>
         </div>
 
-        <fieldset
-          disabled={quizMutationPending}
-          className="flex min-w-0 flex-wrap items-center gap-2"
-        >
+        <fieldset className="flex min-w-0 flex-wrap items-center gap-2">
           <select
             aria-label={`Cover for ${quiz.name}`}
             value={coverImage}
@@ -200,11 +151,11 @@ export function QuizManagementRow({
               onClick={handleSave}
               className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-foreground px-3.5 text-[13px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {pendingAction === "save" ? "Saving..." : "Save"}
+              Save
             </button>
           )}
 
-          {quiz.access !== null && (
+          {quiz.access !== null && quiz.slug === previewQuiz.id && (
             <Link
               href={`/quiz/${quiz.slug}`}
               aria-label={`Open ${quiz.name}`}
@@ -222,7 +173,7 @@ export function QuizManagementRow({
                 onClick={handleDelete}
                 className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-incorrect px-3 text-[12.5px] font-semibold text-white disabled:opacity-50"
               >
-                {pendingAction === "delete" ? "Deleting..." : "Confirm"}
+                Confirm
               </button>
               <button
                 type="button"

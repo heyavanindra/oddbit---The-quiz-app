@@ -1,4 +1,4 @@
-import type { QuestionPair } from "./types";
+import type { QuestionPair } from "@/schema/quiz/types";
 
 export function isPairList(
   value: string[] | QuestionPair[] | null,

@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
-  serverExternalPackages: ["@libsql/client"],
   turbopack: {
     rules: {
       "*.css": {

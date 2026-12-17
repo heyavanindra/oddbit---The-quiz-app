@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GoeistSans } from "goeist/font/sans";
+import { ThemeProvider } from "next-themes";
 import { HighlighterFilter } from "@/components/ui/highlighter-filter";
 import "@/styles/globals.css";
 
@@ -27,11 +28,22 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${GoeistSans.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${GoeistSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-full flex flex-col">
         <HighlighterFilter />
 
-        {children}
+        <ThemeProvider
+          attribute="class"
+          storageKey="oddbit:theme"
+          defaultTheme="system"
+          enableColorScheme={false}
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

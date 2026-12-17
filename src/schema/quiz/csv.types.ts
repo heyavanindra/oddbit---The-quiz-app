@@ -1,8 +1,4 @@
-import type {
-  PracticeQuestionType,
-  QuestionPair,
-  StaticOrNews,
-} from "../types";
+import type { PracticeQuestionType, QuestionPair, StaticOrNews } from "./types";
 
 interface ParsedCsvOption {
   key: string;

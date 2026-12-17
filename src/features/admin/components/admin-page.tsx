@@ -1,46 +1,29 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import { getOptionalSession } from "@/features/auth/session";
-import { AdminAuthGate } from "@/features/admin/components/admin-auth-gate";
-import { AdminDashboard } from "@/features/admin/components/admin-dashboard";
+"use client";
 
-async function AdminContent() {
-  await connection();
-  const session = await getOptionalSession(undefined, {
-    disableCookieCache: true,
-  });
+import { useState } from "react";
+import { previewQuizSummary } from "@/features/quiz/preview-quiz";
+import type { AdminQuizSetSummary } from "@/schema/admin/types";
+import { AdminAuthGate } from "./admin-auth-gate";
+import { AdminDashboard } from "./admin-dashboard";
 
-  if (!session) {
-    return <AdminAuthGate mode="login" />;
-  }
-
-  if (session.user.banned || session.user.role !== "admin") {
-    return <AdminAuthGate mode="forbidden" email={session.user.email} />;
-  }
-
-  const [{ listAllQuizzesForAdmin }, { listAdminUsers }] = await Promise.all([
-    import("@/features/admin/server/quiz-repository"),
-    import("@/features/admin/server/users-repository"),
-  ]);
-  const [initialQuizzes, initialUsers] = await Promise.all([
-    listAllQuizzesForAdmin(),
-    listAdminUsers(),
-  ]);
-
-  return (
-    <AdminDashboard
-      adminEmail={session.user.email}
-      currentAdminId={session.user.id}
-      initialQuizzes={initialQuizzes}
-      initialUsers={initialUsers}
-    />
-  );
-}
+const initialQuizzes: AdminQuizSetSummary[] = [
+  {
+    ...previewQuizSummary,
+    cover_image: previewQuizSummary.cover_image ?? null,
+    access: "free",
+  },
+];
 
 export default function AdminPage() {
-  return (
-    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
-      <AdminContent />
-    </Suspense>
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  return previewOpen ? (
+    <AdminDashboard
+      initialQuizzes={initialQuizzes}
+      initialUsers={[]}
+      onExit={() => setPreviewOpen(false)}
+    />
+  ) : (
+    <AdminAuthGate mode="login" onPreview={() => setPreviewOpen(true)} />
   );
 }

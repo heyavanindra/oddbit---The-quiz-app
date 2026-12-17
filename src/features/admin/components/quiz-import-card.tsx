@@ -8,17 +8,15 @@ import {
 } from "lucide-react";
 import { COVER_ILLUSTRATIONS } from "@/features/quiz/covers";
 import { slugifyQuizName } from "@/features/quiz/slug";
-import type { ParseQuizCsvResult } from "@/features/quiz/csv/types";
-import { CsvImportError, importCsv } from "../client/quiz-api";
+import type { ParseQuizCsvResult } from "@/schema/quiz/csv.types";
 import { previewCsv } from "../client/preview-csv";
-import type { AdminQuizSetSummary, QuizMutationProps } from "../types";
-import type { SetAccess } from "@/features/quiz/types";
-import { quizTimeLimitInputSchema } from "../quiz-settings.schema";
+import type { AdminQuizSetSummary } from "@/schema/admin/types";
+import type { SetAccess } from "@/schema/quiz/types";
 import {
-  formatAccessLabel,
   MAX_QUIZ_MINUTES,
-  PUBLISH_TIME_ERROR,
-} from "../quiz-settings";
+  quizTimeLimitInputSchema,
+} from "@/schema/admin/quiz-settings.schema";
+import { formatAccessLabel, PUBLISH_TIME_ERROR } from "../quiz-settings";
 
 const DEFAULT_TIME_LIMIT = "14";
 
@@ -29,9 +27,7 @@ interface CsvSelection {
 
 export function QuizImportCard({
   onImported,
-  quizMutationPending,
-  runQuizMutation,
-}: QuizMutationProps & {
+}: {
   onImported: (quiz: AdminQuizSetSummary) => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -43,7 +39,6 @@ export function QuizImportCard({
   const [coverImage, setCoverImage] = useState(COVER_ILLUSTRATIONS[0].src);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(DEFAULT_TIME_LIMIT);
   const [access, setAccess] = useState<SetAccess>(null);
-  const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{
     error: boolean;
     message: string;
@@ -54,7 +49,6 @@ export function QuizImportCard({
   const reading = selection !== null && parsedCsv === null;
 
   async function handleFilePicked(file: File) {
-    if (quizMutationPending) return;
     const readId = ++latestRead.current;
     setSelection({ file, result: null });
     setQuizName("");
@@ -87,43 +81,20 @@ export function QuizImportCard({
       return;
     }
 
-    const formData = new FormData();
-    formData.set("file", selectedFile);
-    formData.set("name", quizName.trim() || parsedCsv.name);
-    formData.set("coverImage", coverImage);
-    formData.set("access", access ?? "");
-    if (timeLimit.data !== null)
-      formData.set("timeLimitMinutes", String(timeLimit.data));
-
-    return runQuizMutation(async () => {
-      setFeedback(null);
-      setUploading(true);
-      try {
-        const quiz = await importCsv(formData);
-        onImported(quiz);
-        setSelection(null);
-        setQuizName("");
-        setFeedback({
-          error: false,
-          message: `Saved "${quiz.name}" as ${formatAccessLabel(quiz.access)}.`,
-        });
-      } catch (error) {
-        if (error instanceof CsvImportError && error.issues?.length) {
-          setSelection({
-            file: selectedFile,
-            result: { ok: false, errors: error.issues },
-          });
-        }
-        setFeedback({
-          error: true,
-          message:
-            error instanceof CsvImportError
-              ? error.message
-              : "Could not import CSV.",
-        });
-      } finally {
-        setUploading(false);
-      }
+    const name = quizName.trim() || parsedCsv.name;
+    onImported({
+      slug: slugifyQuizName(name) || parsedCsv.slug,
+      name,
+      cover_image: coverImage,
+      access,
+      time_limit_minutes: timeLimit.data,
+      questionCount: parsedCsv.questions.length,
+    });
+    setSelection(null);
+    setQuizName("");
+    setFeedback({
+      error: false,
+      message: `Saved "${name}" as ${formatAccessLabel(access)} in this preview.`,
     });
   }
 
@@ -139,7 +110,7 @@ export function QuizImportCard({
             Upload CSV
           </h1>
           <p className="mt-1 text-[13.5px] text-muted-foreground">
-            Preview questions and choose when to publish.
+            Preview questions and quiz settings.
           </p>
         </div>
 
@@ -174,7 +145,7 @@ export function QuizImportCard({
       <div
         onDragOver={(event) => {
           event.preventDefault();
-          if (!quizMutationPending) setDragging(true);
+          setDragging(true);
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
@@ -184,7 +155,6 @@ export function QuizImportCard({
           type="file"
           accept=".csv,text/csv"
           aria-label="Quiz CSV file"
-          disabled={quizMutationPending}
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = "";
@@ -194,7 +164,6 @@ export function QuizImportCard({
         />
         <button
           type="button"
-          disabled={quizMutationPending}
           onClick={() => fileInput.current?.click()}
           className={`mt-5 flex w-full cursor-pointer flex-col items-center justify-center rounded-[18px] border border-dashed px-6 py-8 text-center transition-colors disabled:cursor-default disabled:opacity-60 ${
             dragging
@@ -247,10 +216,7 @@ export function QuizImportCard({
       )}
 
       {parsedCsv && parsedCsv.ok && (
-        <fieldset
-          disabled={quizMutationPending}
-          className="mt-5 min-w-0 space-y-5 rounded-[18px] border border-border bg-background/60 p-5"
-        >
+        <fieldset className="mt-5 min-w-0 space-y-5 rounded-[18px] border border-border bg-background/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-emerald-700 dark:text-[#7CD992]">
               <CheckCircle2 className="size-4 shrink-0" />
@@ -384,11 +350,7 @@ export function QuizImportCard({
               onClick={handleImportSubmit}
               className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-foreground px-5 text-[14px] font-semibold text-background transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
             >
-              {uploading
-                ? "Saving..."
-                : access === null
-                  ? "Save draft"
-                  : "Publish quiz"}
+              Save preview
             </button>
           </div>
         </fieldset>

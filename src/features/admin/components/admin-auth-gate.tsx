@@ -1,53 +1,16 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { LogOut, ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { signIn, signOut } from "@/features/auth/client";
 
 export function AdminAuthGate({
   mode,
   email,
+  onPreview,
 }: {
   mode: "login" | "forbidden";
   email?: string;
+  onPreview: () => void;
 }) {
-  const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleGoogleSignIn = async () => {
-    if (googleLoading) return;
-    setGoogleLoading(true);
-    setError(null);
-    try {
-      const res = await signIn.social({
-        provider: "google",
-        callbackURL: "/admin",
-      });
-      if (res?.error) {
-        setError(res.error.message || "Could not sign in with Google.");
-        setGoogleLoading(false);
-      }
-    } catch {
-      setError("Could not sign in with Google.");
-      setGoogleLoading(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await signOut();
-      router.refresh();
-    } finally {
-      setSigningOut(false);
-    }
-  };
-
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <header className="border-b border-border bg-card/95 backdrop-blur-md">
@@ -83,8 +46,7 @@ export function AdminAuthGate({
               <div className="mt-6 flex w-full items-center gap-2.5">
                 <button
                   type="button"
-                  disabled={signingOut}
-                  onClick={handleSignOut}
+                  disabled
                   className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <LogOut className="size-4" />
@@ -109,8 +71,8 @@ export function AdminAuthGate({
 
               <button
                 type="button"
-                disabled={googleLoading}
-                onClick={handleGoogleSignIn}
+                disabled
+                aria-describedby="admin-sign-in-unavailable"
                 className="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-[14px] font-semibold text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary/60 active:scale-[0.98] disabled:opacity-50"
               >
                 <svg
@@ -135,16 +97,22 @@ export function AdminAuthGate({
                     d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                   />
                 </svg>
-                <span>
-                  {googleLoading ? "Signing in..." : "Continue with Google"}
-                </span>
+                <span>Continue with Google</span>
               </button>
 
-              {error && (
-                <p className="mt-3.5 text-center text-[13px] font-medium text-incorrect-foreground">
-                  {error}
-                </p>
-              )}
+              <p
+                id="admin-sign-in-unavailable"
+                className="mt-3.5 text-center text-[13px] text-muted-foreground"
+              >
+                Sign-in is unavailable in this preview.
+              </p>
+              <button
+                type="button"
+                onClick={onPreview}
+                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background"
+              >
+                Preview dashboard
+              </button>
             </div>
           )}
         </div>

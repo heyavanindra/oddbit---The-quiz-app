@@ -1,5 +1,5 @@
-import { quizSessionSchema } from "../session.schema";
-import type { QuizSession, VersionedQuiz } from "../types";
+import { quizSessionSchema } from "@/schema/quiz/session.schema";
+import type { QuizSession, VersionedQuiz } from "@/schema/quiz/types";
 
 const SESSION_PREFIX = "oddbit:practice-quiz:";
 

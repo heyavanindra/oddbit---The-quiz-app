@@ -34,14 +34,14 @@ import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeQuizResults } from "./practice-quiz-results";
 import { PracticeQuizSkeleton } from "./practice-quiz-skeleton";
 import { useTheme } from "@/lib/preferences/use-theme";
-import type { QuizSession, VersionedQuiz } from "../types";
+import type { PreviewQuiz, QuizSession } from "@/schema/quiz/types";
 import {
   createSession,
   loadSession,
   saveSession,
 } from "../client/session-storage";
 import { secondsLeft } from "../timing";
-import { useQuizSubmission } from "../client/use-quiz-submission";
+import { gradePreviewQuiz } from "../client/grade-preview-quiz";
 import { useQuizTimer } from "../client/use-quiz-timer";
 import { QuizDialogs } from "./quiz-dialogs";
 import { QuizQuestion } from "./quiz-question";
@@ -88,7 +88,7 @@ function formatTimer(seconds: number): string {
 
 const subscribe = () => () => {};
 
-export function PracticeQuizPlayer({ quiz }: { quiz: VersionedQuiz }) {
+export function PracticeQuizPlayer({ quiz }: { quiz: PreviewQuiz }) {
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -97,7 +97,7 @@ export function PracticeQuizPlayer({ quiz }: { quiz: VersionedQuiz }) {
   return hydrated ? <QuizAttempt quiz={quiz} /> : <PracticeQuizSkeleton />;
 }
 
-function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
+function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
   const [session, setSession] = useState(() => loadSession(quiz));
   const [theme, setTheme] = useTheme();
   const [soundOn, setSoundEnabled] = useSound();
@@ -114,17 +114,18 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
     setSession((prev) => ({ ...prev, ...patch }));
   }
 
-  const { submitting, submitError, stale, submitQuiz } = useQuizSubmission(
-    session,
-    (result) => update({ result }),
-  );
   function submit() {
     setConfirmOpen(false);
     setPaletteOpen(false);
-    void submitQuiz();
+    const now = Date.now();
+    setSession((previous) =>
+      previous.result
+        ? previous
+        : { ...previous, result: gradePreviewQuiz(quiz, previous, now) },
+    );
   }
   const remainingSeconds = useQuizTimer(session, submit);
-  const locked = submitting || stale || remainingSeconds === 0;
+  const locked = remainingSeconds === 0;
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     playTickSoft();
@@ -250,36 +251,11 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
 
   const coverIllustration = resolveCoverIllustration(quiz.cover_image, quiz.id);
 
-  if (!result && (stale || remainingSeconds === 0)) {
+  if (!result && locked) {
     return (
       <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
-        <h1 className="text-xl font-semibold">
-          {stale ? "This quiz has changed" : "Time’s up"}
-        </h1>
-        {stale ? (
-          <>
-            <p>Load the updated quiz to start a new attempt.</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="rounded-full bg-primary px-5 py-3 text-primary-foreground"
-            >
-              Load updated quiz
-            </button>
-          </>
-        ) : submitError ? (
-          <>
-            <p role="alert">{submitError} Your answers are locked.</p>
-            <button
-              onClick={submit}
-              disabled={submitting}
-              className="rounded-full bg-primary px-5 py-3 text-primary-foreground"
-            >
-              Retry submission
-            </button>
-          </>
-        ) : (
-          <p role="status">Submitting your answers…</p>
-        )}
+        <h1 className="text-xl font-semibold">Time’s up</h1>
+        <p role="status">Scoring your answers…</p>
       </main>
     );
   }
@@ -411,7 +387,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
 
                 <button
                   type="button"
-                  disabled={submitting}
                   onClick={() => {
                     playTapPop();
                     setConfirmOpen(true);
@@ -511,7 +486,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
                     playTapPop();
                     setConfirmOpen(true);
                   }}
-                  submitting={submitting}
                   theme={theme}
                   soundOn={soundOn}
                   onToggleTheme={toggleTheme}
@@ -640,14 +614,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
                           clearCurrent={clearCurrent}
                           handleSkip={handleSkip}
                         />
-                        {submitError && (
-                          <p
-                            role="alert"
-                            className="mt-3 text-[13px] font-semibold text-incorrect-foreground"
-                          >
-                            {submitError}
-                          </p>
-                        )}
                       </motion.div>
                     </AnimatePresence>
                   </div>
@@ -696,7 +662,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
                     ) : (
                       <button
                         type="button"
-                        disabled={submitting}
                         onClick={() => {
                           playTapPop();
                           setConfirmOpen(true);
@@ -734,7 +699,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
                     ) : (
                       <button
                         type="button"
-                        disabled={submitting}
                         onClick={() => {
                           playTapPop();
                           setConfirmOpen(true);
@@ -762,7 +726,6 @@ function QuizAttempt({ quiz }: { quiz: VersionedQuiz }) {
             setConfirmOpen={setConfirmOpen}
             goToIndex={goToIndex}
             submitQuiz={submit}
-            submitting={submitting}
           />
         )}
       </div>

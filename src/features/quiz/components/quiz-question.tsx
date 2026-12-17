@@ -1,6 +1,6 @@
 import { Flag } from "lucide-react";
 import { isPairList, isStatementList } from "../question-content";
-import type { PublicPracticeQuestion } from "../types";
+import type { PublicPracticeQuestion } from "@/schema/quiz/types";
 import { HighlighterOptionRow } from "./highlighter-option-row";
 import { PracticeMap } from "./practice-map";
 

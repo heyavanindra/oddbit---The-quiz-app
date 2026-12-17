@@ -3,18 +3,11 @@ import type { quizSessionSchema } from "./session.schema";
 import type {
   gradedQuestionSchema,
   gradedQuizResultSchema,
-  quizSubmissionErrorSchema,
-  quizSubmissionSchema,
-} from "./submission.schema";
+} from "./result.schema";
 
 export type PracticeQuestionType = "map" | "statements" | "pairs";
 export type StaticOrNews = "static" | "news";
 export type SetAccess = "free" | "paid" | null;
-
-export interface QuizAccessContext {
-  userId?: string | null;
-  hasPaidAccess?: boolean;
-}
 
 export interface QuestionOption {
   id: string;
@@ -26,10 +19,6 @@ export interface QuestionPair {
   right: string;
 }
 
-/**
- * Client-safe question payload served while taking a quiz.
- * Answer keys, explanations, and source links are returned after submission.
- */
 export interface PublicPracticeQuestion {
   id: string;
   type: PracticeQuestionType;
@@ -54,6 +43,15 @@ export interface PublicPracticeSetSummary {
   time_limit_minutes: number;
 }
 
+export interface CoverIllustration {
+  id: string;
+  label: string;
+  src: string;
+  /** Optional 2:3 or 3:4 portrait composition for tall desktop sidebars */
+  portraitSrc?: string;
+  skyColor: string;
+}
+
 export interface VersionedQuiz {
   id: string;
   revision: string;
@@ -63,8 +61,13 @@ export interface VersionedQuiz {
   questions: PublicPracticeQuestion[];
 }
 
-export type SubmitQuizRequest = z.infer<typeof quizSubmissionSchema>;
+export interface PreviewQuiz extends VersionedQuiz {
+  questions: (PublicPracticeQuestion & {
+    correct_option: string;
+    explanation: string;
+    source_url: string | null;
+  })[];
+}
 export type GradedQuestionResult = z.infer<typeof gradedQuestionSchema>;
 export type GradedQuizResult = z.infer<typeof gradedQuizResultSchema>;
-export type QuizSubmissionError = z.infer<typeof quizSubmissionErrorSchema>;
 export type QuizSession = z.infer<typeof quizSessionSchema>;

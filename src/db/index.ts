@@ -1,17 +1,28 @@
-import { createClient } from "@libsql/client/web";
-import { drizzle } from "drizzle-orm/libsql/web";
-import * as authSchema from "./auth-schema";
-import * as quizSchema from "./quiz-schema";
+import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { databaseUrlSchema } from "@/schema/db/env.schema";
 
-const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
-if (!tursoUrl) {
-  throw new Error("TURSO_DATABASE_URL is required.");
+function createDatabase() {
+  const connectionString = process.env.DATABASE_URL?.trim();
+  if (!connectionString) return null;
+
+  const parsed = databaseUrlSchema.safeParse(connectionString);
+  if (!parsed.success) {
+    throw new Error("DATABASE_URL must be a PostgreSQL URL with a hostname.");
+  }
+
+  const url = new URL(parsed.data);
+  url.searchParams.set("sslmode", "verify-full");
+  const pool = new Pool({
+    connectionString: url.toString(),
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 5000,
+    enableChannelBinding: true,
+  });
+  attachDatabasePool(pool);
+  return drizzle(pool);
 }
 
-export const tursoClient = createClient({
-  url: tursoUrl,
-  authToken: process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
-});
-
-export const schema = { ...authSchema, ...quizSchema };
-export const db = drizzle(tursoClient, { schema });
+export const db = createDatabase();

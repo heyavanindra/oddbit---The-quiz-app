@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Check, ExternalLink, Minus, RotateCcw, X } from "lucide-react";
 import { isPairList, isStatementList } from "../question-content";
-import type { GradedQuizResult } from "../types";
+import type { GradedQuizResult } from "@/schema/quiz/types";
 import { playTapPop } from "@/lib/sound-effects";
 import { buttonVariants } from "@/components/ui/button";
 

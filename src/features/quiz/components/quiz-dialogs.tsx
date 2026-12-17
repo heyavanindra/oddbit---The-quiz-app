@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Flag, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { playTapPop } from "@/lib/sound-effects";
-import type { QuizSession, VersionedQuiz } from "../types";
+import type { QuizSession, VersionedQuiz } from "@/schema/quiz/types";
 
 export function QuizDialogs({
   quiz,
@@ -14,7 +14,6 @@ export function QuizDialogs({
   setConfirmOpen,
   goToIndex,
   submitQuiz,
-  submitting,
 }: {
   quiz: VersionedQuiz;
   session: QuizSession;
@@ -25,7 +24,6 @@ export function QuizDialogs({
   setConfirmOpen: (open: boolean) => void;
   goToIndex: (index: number) => void;
   submitQuiz: () => void;
-  submitting: boolean;
 }) {
   const { answers, currentIndex, markedIds } = session;
   const totalQuestions = quiz.questions.length;
@@ -129,7 +127,6 @@ export function QuizDialogs({
 
               <button
                 type="button"
-                disabled={submitting}
                 onClick={() => {
                   playTapPop();
                   setPaletteOpen(false);
@@ -197,14 +194,13 @@ export function QuizDialogs({
               </button>
               <button
                 type="button"
-                disabled={submitting}
                 onClick={() => void submitQuiz()}
                 className={buttonVariants({
                   variant: "primary",
                   className: "h-11 flex-1 cursor-pointer text-[14px]",
                 })}
               >
-                {submitting ? "Submitting..." : "Submit"}
+                Submit
               </button>
             </div>
           </motion.div>

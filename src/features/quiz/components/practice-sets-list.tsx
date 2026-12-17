@@ -6,23 +6,22 @@ import { Clock, FileText, Lock, Play, X } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
-import { signIn } from "@/features/auth/client";
+import { authClient } from "@/features/auth/client";
 import { playTapPop } from "@/lib/sound-effects";
-import type { PublicPracticeSetSummary } from "@/features/quiz/types";
+import type { PublicPracticeSetSummary } from "@/schema/quiz/types";
 import { QuizCardCover } from "./quiz-card-cover";
 
 export function PracticeSetsList({
   sets,
-  isLoggedIn = false,
 }: {
   sets: PublicPracticeSetSummary[];
-  isLoggedIn?: boolean;
 }) {
   const [modalMounted, setModalMounted] = useState(false);
   const [modalStatus, setModalStatus] = useState<"closed" | "open" | "closing">(
     "closed",
   );
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const { data: session, isPending: loadingSession } = authClient.useSession();
+  const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -71,25 +70,34 @@ export function PracticeSetsList({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalMounted, closeLoginModal]);
 
-  const handleGoogleLogin = async () => {
-    if (googleLoading) return;
-    playTapPop();
-    setGoogleLoading(true);
+  async function signIn() {
+    setAuthBusy(true);
     setAuthError(null);
     try {
-      const res = await signIn.social({
+      const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/quizes",
+        callbackURL: new URL("/quizes", window.location.origin).href,
       });
-      if (res?.error) {
-        setAuthError(res.error.message || "Could not sign in with Google.");
-        setGoogleLoading(false);
-      }
+      if (error) setAuthError("Couldn’t sign in with Google. Try again.");
     } catch {
-      setAuthError("Could not sign in with Google.");
-      setGoogleLoading(false);
+      setAuthError("Couldn’t sign in with Google. Try again.");
+    } finally {
+      setAuthBusy(false);
     }
-  };
+  }
+
+  async function signOut() {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) setAuthError("Couldn’t sign out. Try again.");
+    } catch {
+      setAuthError("Couldn’t sign out. Try again.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
 
   return (
     <>
@@ -179,20 +187,34 @@ export function PracticeSetsList({
         </ul>
       )}
 
-      {!isLoggedIn && (
+      {session?.user ? (
+        <div className="mt-10 flex flex-col items-center gap-2 text-[13.5px] text-muted-foreground">
+          <p>Signed in as {session.user.email}</p>
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={authBusy}
+            className="rounded-full border border-border bg-card px-4 py-2.5 hover:text-foreground disabled:opacity-60"
+          >
+            Sign out
+          </button>
+          {authError && <p role="alert">{authError}</p>}
+        </div>
+      ) : (
         <div className="mt-10 flex justify-center">
           <button
             type="button"
             onClick={openLoginModal}
+            disabled={loadingSession}
             className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-[13.5px] font-medium text-muted-foreground transition-[color,border-color,transform] duration-150 hover:border-foreground/30 hover:text-foreground active:scale-[0.97]"
           >
             <Lock className="size-3.5 shrink-0" strokeWidth={2} />
-            <span>Log in to access more quizes</span>
+            <span>Log in</span>
           </button>
         </div>
       )}
 
-      {modalMounted && (
+      {modalMounted && !session?.user && (
         <div
           onClick={closeLoginModal}
           className={`t-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] ${
@@ -238,13 +260,13 @@ export function PracticeSetsList({
             </div>
 
             <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">
-              Sign in to access all quizes and save your progress.
+              Sign in to your Oddbit account.
             </p>
 
             <button
               type="button"
-              disabled={googleLoading}
-              onClick={handleGoogleLogin}
+              disabled={authBusy}
+              onClick={signIn}
               className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-[14.5px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-foreground/30 hover:bg-secondary/60 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <svg
@@ -269,13 +291,14 @@ export function PracticeSetsList({
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              <span>
-                {googleLoading ? "Signing in..." : "Continue with Google"}
-              </span>
+              <span>{authBusy ? "Signing in…" : "Continue with Google"}</span>
             </button>
 
             {authError && (
-              <p className="mt-3 text-center text-[13px] font-medium text-incorrect-foreground">
+              <p
+                role="alert"
+                className="mt-3 text-center text-[13px] text-incorrect-foreground"
+              >
                 {authError}
               </p>
             )}

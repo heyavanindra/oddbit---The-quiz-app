@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import type { CoverIllustration } from "@/features/quiz/covers";
+import type { CoverIllustration } from "@/schema/quiz/types";
 
 interface PracticeCoverBannerProps {
   title: string;
@@ -20,7 +20,6 @@ interface PracticeCoverBannerProps {
   formattedTime: string;
   isLowTime: boolean;
   onSubmitClick: () => void;
-  submitting: boolean;
   theme: "light" | "dark";
   soundOn: boolean;
   onToggleTheme: () => void;
@@ -33,7 +32,6 @@ export function PracticeCoverBanner({
   formattedTime,
   isLowTime,
   onSubmitClick,
-  submitting,
   theme,
   soundOn,
   onToggleTheme,
@@ -185,7 +183,6 @@ export function PracticeCoverBanner({
 
                   <button
                     type="button"
-                    disabled={submitting}
                     onClick={() => {
                       setMenuOpen(false);
                       onSubmitClick();

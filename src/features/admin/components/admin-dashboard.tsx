@@ -1,74 +1,50 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { signOut } from "@/features/auth/client";
 import { useTheme } from "@/lib/preferences/use-theme";
-import type { AdminQuizSetSummary, AdminUserSummary } from "../types";
+import type {
+  AdminQuizSetSummary,
+  AdminUserSummary,
+} from "@/schema/admin/types";
 import { AdminUsersPanel } from "./admin-users-panel";
 import { QuizImportCard } from "./quiz-import-card";
 import { QuizManagementRow } from "./quiz-management-row";
 
 export function AdminDashboard({
-  adminEmail,
-  currentAdminId,
   initialQuizzes,
   initialUsers,
+  onExit,
 }: {
-  adminEmail: string;
-  currentAdminId: string;
   initialQuizzes: AdminQuizSetSummary[];
   initialUsers: AdminUserSummary[];
+  onExit: () => void;
 }) {
-  const router = useRouter();
-
   const [theme, setTheme] = useTheme();
   const [activeTab, setActiveTab] = useState<"quizzes" | "users">("quizzes");
   const [quizzes, setQuizzes] = useState(initialQuizzes);
-  const [usersCount, setUsersCount] = useState(initialUsers.length);
-  const [quizMutationPending, setQuizMutationPending] = useState(false);
-  const mutationInProgress = useRef(false);
-
-  async function runQuizMutation(mutate: () => Promise<void>) {
-    if (mutationInProgress.current) return;
-    mutationInProgress.current = true;
-    setQuizMutationPending(true);
-    try {
-      await mutate();
-    } finally {
-      mutationInProgress.current = false;
-      setQuizMutationPending(false);
-    }
-  }
-
   function handleImported(imported: AdminQuizSetSummary) {
     setQuizzes((previous) => [
       imported,
-      ...previous.filter((quiz) => quiz.id !== imported.id),
+      ...previous.filter((quiz) => quiz.slug !== imported.slug),
     ]);
   }
 
   function handleUpdated(updated: AdminQuizSetSummary) {
     setQuizzes((previous) =>
-      previous.map((quiz) => (quiz.id === updated.id ? updated : quiz)),
+      previous.map((quiz) => (quiz.slug === updated.slug ? updated : quiz)),
     );
   }
 
-  function handleDeleted(id: string) {
-    setQuizzes((previous) => previous.filter((quiz) => quiz.id !== id));
+  function handleDeleted(slug: string) {
+    setQuizzes((previous) => previous.filter((quiz) => quiz.slug !== slug));
   }
 
   function toggleTheme() {
     setTheme(theme === "dark" ? "light" : "dark");
   }
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.refresh();
-  };
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -89,7 +65,7 @@ export function AdminDashboard({
 
           <div className="flex items-center gap-2">
             <span className="hidden text-[13px] text-muted-foreground sm:inline">
-              {adminEmail}
+              Preview
             </span>
 
             <Link
@@ -114,8 +90,8 @@ export function AdminDashboard({
 
             <button
               type="button"
-              onClick={handleSignOut}
-              aria-label="Sign out"
+              onClick={onExit}
+              aria-label="Exit preview"
               className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground active:scale-95"
             >
               <LogOut className="size-[15px]" strokeWidth={2} />
@@ -156,25 +132,20 @@ export function AdminDashboard({
           >
             <span>Users</span>
             <span className="text-[12px] opacity-75 tabular-nums">
-              {usersCount}
+              {initialUsers.length}
             </span>
           </button>
         </nav>
 
         <div hidden={activeTab !== "users"}>
-          <AdminUsersPanel
-            currentAdminId={currentAdminId}
-            initialUsers={initialUsers}
-            onUsersCountChange={setUsersCount}
-          />
+          <AdminUsersPanel initialUsers={initialUsers} />
         </div>
 
         <div hidden={activeTab !== "quizzes"} className="space-y-8">
-          <QuizImportCard
-            onImported={handleImported}
-            quizMutationPending={quizMutationPending}
-            runQuizMutation={runQuizMutation}
-          />
+          <p role="status" className="text-[13px] text-muted-foreground">
+            Changes in this preview reset when you leave the dashboard.
+          </p>
+          <QuizImportCard onImported={handleImported} />
 
           <section>
             <div className="flex items-baseline justify-between gap-2">
@@ -195,14 +166,12 @@ export function AdminDashboard({
                 {quizzes.map((quiz) => (
                   <QuizManagementRow
                     key={JSON.stringify([
-                      quiz.id,
+                      quiz.slug,
                       quiz.access,
                       quiz.time_limit_minutes,
                       quiz.cover_image,
                     ])}
                     quiz={quiz}
-                    quizMutationPending={quizMutationPending}
-                    runQuizMutation={runQuizMutation}
                     onUpdated={handleUpdated}
                     onDeleted={handleDeleted}
                   />

@@ -4,9 +4,8 @@ import {
   createSession,
   restoreSession,
 } from "@/features/quiz/client/session-storage";
-import { secondsLeft } from "@/features/quiz/timing";
-import { buildSubmission } from "@/features/quiz/client/submission-request";
-import type { VersionedQuiz } from "@/features/quiz/types";
+import { elapsedSeconds, secondsLeft } from "@/features/quiz/timing";
+import type { VersionedQuiz } from "@/schema/quiz/types";
 
 const quiz: VersionedQuiz = {
   id: "places",
@@ -54,13 +53,11 @@ test("rejects obsolete or malformed local attempts", () => {
     assert.equal(restoreSession(quiz, { ...attempt, ...patch }), null);
 });
 
-test("retry after expiry sends the same answers and capped duration", () => {
-  assert.equal(secondsLeft(attempt.deadlineMs, 60999), 1);
-  assert.equal(secondsLeft(attempt.deadlineMs, 61000), 0);
-  const expired = buildSubmission(attempt, 61000);
-  assert.equal(expired.elapsedSeconds, 60);
-  assert.deepEqual(expired.answers, { one: "A" });
-  assert.deepEqual(buildSubmission(attempt, 99000), expired);
+test("elapsed time stays capped after expiry", () => {
+  const { startedAtMs, deadlineMs } = attempt;
+  assert.equal(secondsLeft(deadlineMs, 60999), 1);
+  assert.equal(elapsedSeconds(startedAtMs, deadlineMs, 61000), 60);
+  assert.equal(elapsedSeconds(startedAtMs, deadlineMs, 99000), 60);
 });
 
 test("retake resets progress and grants the full duration", () => {

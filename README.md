@@ -1,52 +1,36 @@
 # Oddbit
 
-Oddbit is a timed practice quiz app with map, statement, and matching questions. Next.js serves the quiz player and admin dashboard. Turso stores quiz sets, questions, and Better Auth data.
+Oddbit is a timed practice quiz app with map, statement, and matching questions. The frontend includes a playable Biosphere Reserve example, the results screen, and an admin dashboard preview.
 
 ## Local setup
 
 Use Node.js 22.13 or later in the Node 22 series and the Bun version pinned in [package.json](package.json).
 
-1. Install dependencies with `bun install --frozen-lockfile`.
-2. Create `.env.local` in the project root and fill in the values for your development environment.
+1. Run `bun install --frozen-lockfile`.
+2. Run `bun run dev` and open [Oddbit](http://localhost:3000).
 
-   ```dotenv
-   TURSO_DATABASE_URL=
-   TURSO_AUTH_TOKEN=
-   BETTER_AUTH_URL=http://localhost:3000
-   BETTER_AUTH_SECRET=
-   GOOGLE_CLIENT_ID=
-   GOOGLE_CLIENT_SECRET=
-   ADMIN_EMAIL=
-   ```
+Open [/quizes](http://localhost:3000/quizes) to play the example. The browser scores the answers and saves your attempt locally. Open [/admin](http://localhost:3000/admin) and select **Preview dashboard** to try CSV import and quiz settings. You can use the [Biosphere Reserve example CSV](examples/biosphere-reserve.csv). Preview changes reset when you exit the dashboard.
 
-   Use the Google OAuth callback `http://localhost:3000/api/auth/callback/google`. Set `ADMIN_EMAIL` to the Google account you will use to manage quizzes.
+## Neon
 
-3. Apply the schema to your development Turso database with `bun --env-file=.env.local run drizzle-kit push`.
-4. Run `bun run dev` and open [Oddbit](http://localhost:3000).
+[neon.ts](neon.ts) declares Managed Better Auth alongside Lakebase Postgres. Run `neon deploy` from the linked project to pull the branch settings into your local environment file. The app uses the pooled `DATABASE_URL` for server-side SQL and `NEON_AUTH_BASE_URL` for sign-in. Set `NEON_AUTH_COOKIE_SECRET` in the same environment using a secret generated with `openssl rand -base64 32`.
 
-## Import a quiz
+The quiz catalog's login dialog uses Managed Better Auth through the same-origin `/api/auth` route. Configure your app's HTTPS origin in Neon's trusted domains and use your production Google OAuth credentials there. Set the same Neon environment variables in your hosting environment when deploying the app.
 
-1. Sign in with your admin account at [/admin](http://localhost:3000/admin).
-2. Upload a CSV. The [Biosphere Reserve example](examples/biosphere-reserve.csv) contains 12 questions and can be imported as-is.
-3. Review the preview and save a draft, or select visibility and enter a time limit of 1–300 whole minutes to publish. To reproduce the sample's original settings, choose Free visibility, the Wetlands cover, and a 14-minute limit.
-
-Each question needs one correct option. An invalid row rejects the whole CSV. Importing a title whose slug already exists replaces that set's questions and applies the selected settings.
-
-The former `bun run import:csv` command wrote JSON files that the app no longer reads. Upload the original CSV through the dashboard to add it to Turso.
+`GET /api/auth/get-session` returns the current session or `null`. With a signed-in session, `GET /api/health` runs a read-only Postgres query and returns `{"status":"ok","database":"ok"}`. The bundled quiz and admin dashboard preview are local to the app.
 
 ## Project structure
 
-| Path                        | What belongs there                                                                |
-| --------------------------- | --------------------------------------------------------------------------------- |
-| `src/app`                   | Next.js route entry files and route metadata                                      |
-| `src/features/quiz`         | Quiz UI, CSV parsing, submission and session schemas, quiz types, and scoring     |
-| `src/features/admin`        | Admin UI, settings validation, browser requests, and database writes              |
-| `src/features/auth`         | Better Auth setup, sessions, permission definitions, and administrator protection |
-| `src/db`                    | The database connection and Drizzle table definitions                             |
-| `src/styles`                | Global styles imported by the root layout                                         |
-| `src/components`, `src/lib` | Shared UI, landing components, and browser utilities                              |
+| Path                        | What belongs there                                         |
+| --------------------------- | ---------------------------------------------------------- |
+| `src/app`                   | Next.js route entry files and route metadata               |
+| `src/features/quiz`         | Quiz UI, CSV parsing, browser scoring, and saved attempts  |
+| `src/features/admin`        | Admin UI, CSV preview, and quiz settings validation        |
+| `src/schema`                | Shared TypeScript types and Zod schemas grouped by feature |
+| `src/styles`                | Global styles imported by the root layout                  |
+| `src/components`, `src/lib` | Shared UI, landing components, and browser utilities       |
 
-Keep UI components, helpers, schemas, and styles outside `src/app`. Within a feature, keep shared types in `types.ts`, runtime validation in `*.schema.ts`, browser logic in `client/`, and database queries in `server/`. Infer API types from their Zod schemas so they stay in sync. Keep one-component helpers with their component.
+Keep UI components, helpers, schemas, and styles outside `src/app`. Keep shared types and runtime validation under `src/schema/<feature>/`, using `*.types.ts` or `types.ts` for types and `*.schema.ts` for Zod schemas. Keep browser logic in each feature’s `client/` folder. Infer types from their Zod schemas where a runtime schema exists. Keep one-component helpers with their component.
 
 ## Checks
 
@@ -58,4 +42,4 @@ Husky uses lint-staged to check formatting and lint staged files before each com
 bun run check
 ```
 
-Use this command for full verification locally and in CI. It checks Prettier formatting, runs ESLint with zero warnings allowed, generates Next.js route types and checks TypeScript, then runs the Bun tests. The test suite uses disposable fixtures and works without `.env.local`, Turso credentials, or Google OAuth credentials.
+Use this command for full verification locally and in CI. It checks Prettier formatting, runs ESLint with zero warnings allowed, generates Next.js route types and checks TypeScript, then runs the Bun tests. The app and test suite run without environment variables.

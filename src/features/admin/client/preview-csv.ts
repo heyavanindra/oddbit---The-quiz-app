@@ -1,6 +1,6 @@
 import { MAX_CSV_BYTES } from "@/features/quiz/csv/constants";
 import { parseQuizCsv } from "@/features/quiz/csv/parse";
-import type { ParseQuizCsvResult } from "@/features/quiz/csv/types";
+import type { ParseQuizCsvResult } from "@/schema/quiz/csv.types";
 
 export async function previewCsv(file: File): Promise<ParseQuizCsvResult> {
   if (file.size > MAX_CSV_BYTES) {

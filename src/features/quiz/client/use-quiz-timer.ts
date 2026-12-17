@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { secondsLeft } from "../timing";
-import type { QuizSession } from "../types";
+import type { QuizSession } from "@/schema/quiz/types";
 
 export function useQuizTimer(session: QuizSession, onExpire: () => void) {
   const { deadlineMs, result } = session;

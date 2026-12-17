@@ -1,17 +1,23 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
+import { databaseUrlSchema } from "./src/schema/db/env.schema";
 
-const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+loadEnvConfig(process.cwd());
 
-if (!tursoUrl) {
-  throw new Error("TURSO_DATABASE_URL is required.");
+const connectionString = process.env.DATABASE_URL_UNPOOLED?.trim();
+const databaseUrl = connectionString
+  ? databaseUrlSchema.safeParse(connectionString)
+  : undefined;
+
+if (databaseUrl && !databaseUrl.success) {
+  throw new Error(
+    "DATABASE_URL_UNPOOLED must be a PostgreSQL URL with a hostname.",
+  );
 }
 
 export default defineConfig({
-  schema: ["./src/db/auth-schema.ts", "./src/db/quiz-schema.ts"],
+  dialect: "postgresql",
+  schema: "./src/schema/**/*.table.ts",
   out: "./drizzle",
-  dialect: "turso",
-  dbCredentials: {
-    url: tursoUrl,
-    authToken: process.env.TURSO_AUTH_TOKEN?.trim(),
-  },
+  dbCredentials: databaseUrl ? { url: databaseUrl.data } : undefined,
 });

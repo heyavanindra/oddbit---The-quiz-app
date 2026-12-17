@@ -2,10 +2,13 @@ import type {
   PracticeQuestionType,
   QuestionPair,
   StaticOrNews,
-} from "../types";
+} from "@/schema/quiz/types";
 import { slugifyQuizName } from "../slug";
 import { REQUIRED_CSV_COLUMNS } from "./constants";
-import type { ParsedCsvQuestion, ParseQuizCsvResult } from "./types";
+import type {
+  ParsedCsvQuestion,
+  ParseQuizCsvResult,
+} from "@/schema/quiz/csv.types";
 
 const CSV_TYPE_MAP: Record<string, PracticeQuestionType> = {
   map: "map",
