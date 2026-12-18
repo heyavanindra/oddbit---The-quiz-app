@@ -10,8 +10,6 @@ import { playTapPop } from "@/lib/sound-effects";
 import { useTheme } from "@/lib/preferences/use-theme";
 import { TopNav } from "./top-nav";
 import { HeroSection } from "./hero-section";
-import { PracticeQuizStage } from "./practice-quiz-stage";
-import { PracticeFeaturesBento } from "./practice-features-bento";
 
 export function LandingPage() {
   const [theme, setTheme] = useTheme();
@@ -54,11 +52,8 @@ export function LandingPage() {
           </section>
 
           <div className="border-t border-border/60">
-            <PracticeQuizStage />
-            <PracticeFeaturesBento />
-
             {/* Clean closing CTA */}
-            <section className="mx-auto w-full max-w-[1040px] px-4 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-24">
+            <section className="mx-auto w-full max-w-[1040px] px-4 py-12 sm:px-8 sm:py-16">
               <div
                 style={{ boxShadow: "var(--shadow-capsule)" }}
                 className="flex flex-col items-center justify-between gap-5 rounded-[24px] border border-border bg-card p-6 text-center sm:flex-row sm:p-8 sm:text-left"

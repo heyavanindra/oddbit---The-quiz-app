@@ -91,7 +91,7 @@ export function OddbitPhoneDemo({
       script={script}
       theme={theme}
       cursor={{ at: REST, style: "touch" }}
-      className="look-oddbit ob-demo"
+      className="look-oddbit ob-demo ss-fade-b"
     >
       {(s, rect, layout) => {
         const top = TOPS[PICK];

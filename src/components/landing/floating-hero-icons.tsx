@@ -1,28 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import Link from "next/link";
 import { motion, useAnimationFrame, useReducedMotion } from "motion/react";
 import {
-  Compass,
   Clock,
+  Compass,
   Globe2,
   ListChecks,
   MapPin,
   type LucideIcon,
 } from "lucide-react";
-import { playTapPop } from "@/lib/sound-effects";
-import {
-  HatchedQuizSquircle,
-  InkArrow,
-  type InkArrowDirection,
-} from "./stickers";
-import {
-  buildSmoothRopePath,
-  createRopeState,
-  stepRopePhysics,
-  type RopeState,
-} from "./verlet-thread";
+import { HatchedQuizSquircle } from "./stickers";
 
 type ViewportTier = "base" | "md" | "lg";
 
@@ -32,209 +20,267 @@ const TIER_RANK: Record<ViewportTier, number> = {
   lg: 2,
 };
 
-interface HangingPointer {
-  text: string;
-  direction: InkArrowDirection;
-  offsetClass: string;
-  textClass: string;
-  arrowClass: string;
-  arrowFirst?: boolean;
-  delay: number;
-}
-
-interface HangingBase {
+interface FloatingBase {
   id: string;
-  label: string;
-  href: string;
-  ariaLabel: string;
-  /** Minimum viewport tier where this charm mounts & simulates (avoids off-breakpoint mobile work) */
   minTier: ViewportTier;
-  /** Distinct horizontal lane so threads never cross tiles or pointers */
-  laneClass: string;
-  /** Resting thread length in px from the top gallery rail to the eyelet */
-  threadLength: number;
+  positionClass: string;
   sizeClass: string;
   restTilt: number;
-  gravity: number;
+  mass: number;
+  stiffness: number;
   damping: number;
-  breezeAmp: number;
-  breezeSpeed: number;
-  breezePhase: number;
-  initialSwingDir: 1 | -1;
+  rotStiffness: number;
+  rotDamping: number;
+  ampX: number;
+  ampY: number;
+  freqX: number;
+  freqY: number;
+  phaseX: number;
+  phaseY: number;
+  bankFactor: number;
+  initialVx: number;
   entryDelay: number;
-  pointer?: HangingPointer;
 }
 
-interface HangingIconTile extends HangingBase {
+interface FloatingIconTile extends FloatingBase {
   kind: "tile";
   Icon: LucideIcon;
   surfaceClass: string;
 }
 
-interface HangingSquircle extends HangingBase {
+interface FloatingSquircle extends FloatingBase {
   kind: "squircle";
 }
 
-type HangingCharmItem = HangingIconTile | HangingSquircle;
+type FloatingIconItem = FloatingIconTile | FloatingSquircle;
 
-const HANGING_CHARMS: HangingCharmItem[] = [
-  // Left Lane 1 (outermost) — Medium length (md+)
+const FLOATING_ICONS: FloatingIconItem[] = [
+  // Upper-left primary anchor (mobile & desktop)
+  {
+    kind: "tile",
+    id: "map-places",
+    minTier: "base",
+    Icon: MapPin,
+    surfaceClass: "bg-[#EA363F] text-white",
+    positionClass:
+      "left-[12%] top-[24px] sm:left-[15%] sm:top-[42px] lg:left-[17%] lg:top-[76px]",
+    sizeClass: "size-[52px] sm:size-[58px] lg:size-[62px]",
+    restTilt: -5,
+    mass: 1.05,
+    stiffness: 6.4,
+    damping: 2.8,
+    rotStiffness: 12,
+    rotDamping: 4.2,
+    ampX: 6.5,
+    ampY: 8.5,
+    freqX: 0.72,
+    freqY: 0.88,
+    phaseX: 0.4,
+    phaseY: 1.2,
+    bankFactor: 0.75,
+    initialVx: -8,
+    entryDelay: 0.08,
+  },
+  // Upper-right centerpiece (mobile & desktop)
+  {
+    kind: "squircle",
+    id: "start-quiz",
+    minTier: "base",
+    positionClass:
+      "right-[12%] top-[18px] sm:right-[15%] sm:top-[36px] lg:right-[17%] lg:top-[64px]",
+    sizeClass: "size-[62px] sm:size-[70px] lg:size-[76px]",
+    restTilt: 3,
+    mass: 1.25,
+    stiffness: 5.8,
+    damping: 2.9,
+    rotStiffness: 11,
+    rotDamping: 4.0,
+    ampX: 7.0,
+    ampY: 9.0,
+    freqX: 0.64,
+    freqY: 0.79,
+    phaseX: 2.2,
+    phaseY: 0.5,
+    bankFactor: 0.7,
+    initialVx: 9,
+    entryDelay: 0.14,
+  },
+  // Mid-left outer accent (md+)
   {
     kind: "tile",
     id: "statements",
-    label: "Statements",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
     minTier: "md",
     Icon: Globe2,
     surfaceClass:
       "bg-[#F4F8FC] text-[#141210] dark:bg-[#2B2D38] dark:text-[#F7F6F2]",
-    laneClass: "left-[6%] xl:left-[5.5%]",
-    threadLength: 315,
+    positionClass: "left-[4%] top-[44%] xl:left-[5%]",
     sizeClass: "size-[54px] xl:size-[58px]",
     restTilt: -4,
-    gravity: 2150,
-    damping: 0.9935,
-    breezeAmp: 1.05,
-    breezeSpeed: 0.85,
-    breezePhase: 1.1,
-    initialSwingDir: 1,
-    entryDelay: 0.22,
+    mass: 1.0,
+    stiffness: 6.0,
+    damping: 2.7,
+    rotStiffness: 12.5,
+    rotDamping: 4.3,
+    ampX: 6.0,
+    ampY: 8.0,
+    freqX: 0.68,
+    freqY: 0.84,
+    phaseX: 1.3,
+    phaseY: 2.8,
+    bankFactor: 0.8,
+    initialVx: 6,
+    entryDelay: 0.2,
   },
-  // Left Lane 3 (inner) — Upper-left short charm (mobile & desktop)
-  {
-    kind: "tile",
-    id: "map-places",
-    label: "Map",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
-    minTier: "base",
-    Icon: MapPin,
-    surfaceClass: "bg-[#EA363F] text-white",
-    laneClass: "left-[15%] sm:left-[15%] lg:left-[19%] xl:left-[19.5%]",
-    threadLength: 102,
-    sizeClass: "size-[52px] sm:size-[58px] lg:size-[62px]",
-    restTilt: -5,
-    gravity: 2350,
-    damping: 0.9928,
-    breezeAmp: 1.25,
-    breezeSpeed: 1.15,
-    breezePhase: 0.2,
-    initialSwingDir: -1,
-    entryDelay: 0.08,
-    pointer: {
-      text: "map places",
-      direction: "left-down",
-      offsetClass: "hidden md:block -top-3 left-[44px] lg:left-[46px]",
-      textClass: "w-[96px] text-left rotate-[3deg]",
-      arrowClass: "h-[22px] w-[30px] translate-y-2.5",
-      arrowFirst: true,
-      delay: 0.85,
-    },
-  },
-  // Left Lane 2 (middle) — Deep lower-left long charm (lg+)
-  {
-    kind: "tile",
-    id: "atlas",
-    label: "Atlas",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
-    minTier: "lg",
-    Icon: Compass,
-    surfaceClass: "bg-[#141210] text-[#C5BDFF] dark:bg-[#111217]",
-    laneClass: "left-[12%] xl:left-[12.5%]",
-    threadLength: 495,
-    sizeClass: "size-[58px] xl:size-[62px]",
-    restTilt: 4,
-    gravity: 2050,
-    damping: 0.9942,
-    breezeAmp: 0.95,
-    breezeSpeed: 0.68,
-    breezePhase: 2.5,
-    initialSwingDir: 1,
-    entryDelay: 0.28,
-  },
-  // Right Lane 2 (middle) — Deep lower-right long charm (lg+)
-  {
-    kind: "tile",
-    id: "timed",
-    label: "Timer",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
-    minTier: "lg",
-    Icon: Clock,
-    surfaceClass: "bg-[#FE9514] text-white",
-    laneClass: "right-[11.5%] xl:right-[12.5%]",
-    threadLength: 475,
-    sizeClass: "size-[58px] xl:size-[62px]",
-    restTilt: -4,
-    gravity: 2080,
-    damping: 0.994,
-    breezeAmp: 0.98,
-    breezeSpeed: 0.72,
-    breezePhase: 4.1,
-    initialSwingDir: -1,
-    entryDelay: 0.34,
-    pointer: {
-      text: "timed quiz",
-      direction: "up-right",
-      offsetClass: "top-[32px] -left-[144px]",
-      textClass: "w-[84px] text-right -rotate-[3deg]",
-      arrowClass: "h-[20px] w-[24px] -translate-y-1.5",
-      delay: 1.08,
-    },
-  },
-  // Right Lane 3 (inner) — Upper-right centerpiece (mobile & desktop)
-  {
-    kind: "squircle",
-    id: "start-quiz",
-    label: "Start quiz",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
-    minTier: "base",
-    laneClass: "right-[15%] sm:right-[15%] lg:right-[18.5%] xl:right-[19.5%]",
-    threadLength: 82,
-    sizeClass: "size-[62px] sm:size-[70px] lg:size-[76px]",
-    restTilt: 3,
-    gravity: 2400,
-    damping: 0.9925,
-    breezeAmp: 1.3,
-    breezeSpeed: 1.2,
-    breezePhase: 3.0,
-    initialSwingDir: 1,
-    entryDelay: 0.14,
-    pointer: {
-      text: "start quiz",
-      direction: "right-down",
-      offsetClass: "-top-3 -left-[132px] sm:-left-[150px]",
-      textClass: "w-[76px] sm:w-[84px] text-right -rotate-[4deg]",
-      arrowClass: "h-[22px] w-[30px] translate-y-2.5",
-      delay: 0.94,
-    },
-  },
-  // Right Lane 1 (outermost) — Medium length (md+)
+  // Mid-right outer accent (md+)
   {
     kind: "tile",
     id: "pairs",
-    label: "Pairs",
-    href: "/quizes",
-    ariaLabel: "Start quiz",
     minTier: "md",
     Icon: ListChecks,
     surfaceClass: "bg-[#C5BDFF] text-[#141210]",
-    laneClass: "right-[6%] xl:right-[5.5%]",
-    threadLength: 280,
+    positionClass: "right-[4%] top-[40%] xl:right-[5%]",
     sizeClass: "size-[54px] xl:size-[58px]",
     restTilt: 4,
-    gravity: 2200,
-    damping: 0.9935,
-    breezeAmp: 1.1,
-    breezeSpeed: 0.9,
-    breezePhase: 5.2,
-    initialSwingDir: -1,
-    entryDelay: 0.19,
+    mass: 1.0,
+    stiffness: 6.2,
+    damping: 2.75,
+    rotStiffness: 12.5,
+    rotDamping: 4.3,
+    ampX: 6.2,
+    ampY: 7.8,
+    freqX: 0.74,
+    freqY: 0.82,
+    phaseX: 4.1,
+    phaseY: 1.9,
+    bankFactor: 0.8,
+    initialVx: -7,
+    entryDelay: 0.18,
+  },
+  // Lower-left deep accent (lg+)
+  {
+    kind: "tile",
+    id: "atlas",
+    minTier: "lg",
+    Icon: Compass,
+    surfaceClass: "bg-[#141210] text-[#C5BDFF] dark:bg-[#111217]",
+    positionClass: "left-[11%] bottom-[72px] xl:left-[12%] xl:bottom-[84px]",
+    sizeClass: "size-[58px] xl:size-[62px]",
+    restTilt: 4,
+    mass: 1.15,
+    stiffness: 5.6,
+    damping: 2.85,
+    rotStiffness: 11.5,
+    rotDamping: 4.1,
+    ampX: 7.2,
+    ampY: 8.6,
+    freqX: 0.58,
+    freqY: 0.76,
+    phaseX: 3.1,
+    phaseY: 4.4,
+    bankFactor: 0.75,
+    initialVx: 7,
+    entryDelay: 0.24,
+  },
+  // Lower-right deep accent (lg+)
+  {
+    kind: "tile",
+    id: "timed",
+    minTier: "lg",
+    Icon: Clock,
+    surfaceClass: "bg-[#FE9514] text-white",
+    positionClass: "right-[11%] bottom-[82px] xl:right-[12%] xl:bottom-[94px]",
+    sizeClass: "size-[58px] xl:size-[62px]",
+    restTilt: -4,
+    mass: 1.15,
+    stiffness: 5.7,
+    damping: 2.85,
+    rotStiffness: 11.5,
+    rotDamping: 4.1,
+    ampX: 7.0,
+    ampY: 8.4,
+    freqX: 0.61,
+    freqY: 0.73,
+    phaseX: 5.2,
+    phaseY: 3.6,
+    bankFactor: 0.75,
+    initialVx: -7,
+    entryDelay: 0.28,
   },
 ];
+
+interface FloatState {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  vAngle: number;
+  started: boolean;
+}
+
+function createFloatState(
+  item: FloatingIconItem,
+  reducedMotion: boolean,
+): FloatState {
+  if (reducedMotion) {
+    return {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      angle: item.restTilt,
+      vAngle: 0,
+      started: true,
+    };
+  }
+
+  return {
+    x: 0,
+    y: 12,
+    vx: item.initialVx,
+    vy: -18,
+    angle: item.restTilt,
+    vAngle: 0,
+    started: false,
+  };
+}
+
+function stepFloatPhysics(
+  state: FloatState,
+  item: FloatingIconItem,
+  dtSec: number,
+  timeSec: number,
+) {
+  const dt = Math.min(dtSec, 0.05);
+  if (dt <= 0) return;
+
+  const waveX =
+    Math.sin(timeSec * item.freqX + item.phaseX) +
+    0.45 * Math.sin(timeSec * item.freqX * 1.618 + item.phaseX * 1.7);
+  const waveY =
+    Math.cos(timeSec * item.freqY + item.phaseY) +
+    0.45 * Math.cos(timeSec * item.freqY * 1.618 + item.phaseY * 1.3);
+
+  const forceX = item.stiffness * item.ampX * waveX;
+  const forceY = item.stiffness * item.ampY * waveY;
+
+  const ax =
+    (-item.stiffness * state.x - item.damping * state.vx + forceX) / item.mass;
+  const ay =
+    (-item.stiffness * state.y - item.damping * state.vy + forceY) / item.mass;
+
+  state.vx += ax * dt;
+  state.vy += ay * dt;
+  state.x += state.vx * dt;
+  state.y += state.vy * dt;
+
+  const angAcc =
+    -item.rotStiffness * (state.angle - item.restTilt) -
+    item.rotDamping * state.vAngle +
+    state.vx * item.bankFactor;
+  state.vAngle += angAcc * dt;
+  state.angle += state.vAngle * dt;
+}
 
 function useViewportTier(): ViewportTier {
   const [tier, setTier] = useState<ViewportTier>("base");
@@ -261,112 +307,35 @@ function useViewportTier(): ViewportTier {
   return tier;
 }
 
-function HangingPointerCallout({
-  pointer,
-  threadLength,
-  reducedMotion,
-}: {
-  pointer: HangingPointer;
-  threadLength: number;
-  reducedMotion: boolean;
-}) {
-  const arrow = (
-    <InkArrow
-      direction={pointer.direction}
-      delay={pointer.delay}
-      className={pointer.arrowClass}
-    />
-  );
-
-  const label = (
-    <span
-      className={`inline-block text-[11.5px] leading-[1.22] font-semibold tracking-[-0.015em] text-foreground/80 sm:text-[12.5px] ${pointer.textClass}`}
-    >
-      {pointer.text}
-    </span>
-  );
-
-  return (
-    <div
-      style={{ top: threadLength }}
-      className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2"
-    >
-      <motion.span
-        aria-hidden
-        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.3,
-          delay: pointer.delay - 0.08,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className={`pointer-events-none absolute w-max select-none ${pointer.offsetClass}`}
-      >
-        <span className="flex items-start gap-1">
-          {pointer.arrowFirst ? (
-            <>
-              {arrow}
-              {label}
-            </>
-          ) : (
-            <>
-              {label}
-              {arrow}
-            </>
-          )}
-        </span>
-      </motion.span>
-    </div>
-  );
-}
-
-interface CharmRegistryEntry {
-  item: HangingCharmItem;
-  state: RopeState;
+interface FloatRegistryEntry {
+  item: FloatingIconItem;
+  state: FloatState;
   syncDom: () => void;
 }
 
-function HangingCharm({
+function FloatingIcon({
   item,
   reducedMotion,
   registryRef,
 }: {
-  item: HangingCharmItem;
+  item: FloatingIconItem;
   reducedMotion: boolean;
-  registryRef: RefObject<Map<string, CharmRegistryEntry>>;
+  registryRef: RefObject<Map<string, FloatRegistryEntry>>;
 }) {
-  const pathRef = useRef<SVGPathElement>(null);
-  const charmHostRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const state = createRopeState(item, reducedMotion);
-    let lastPath = "";
+    const state = createFloatState(item, reducedMotion);
 
     function syncDom() {
-      const d = buildSmoothRopePath(state.nodes);
-      const tip = state.nodes[state.nodes.length - 1];
+      const host = hostRef.current;
+      if (!host) return;
 
-      if (d !== lastPath) {
-        lastPath = d;
-        if (pathRef.current) pathRef.current.setAttribute("d", d);
-      }
+      const tx = Math.round(state.x * 10) / 10;
+      const ty = Math.round(state.y * 10) / 10;
+      const rot = Math.round(state.angle * 10) / 10;
 
-      const host = charmHostRef.current;
-      if (host) {
-        const tx = Math.round(tip.x * 10) / 10;
-        const ty = Math.round(tip.y * 10) / 10;
-        const rot = Math.round(state.charmAngle * 10) / 10;
-        const twist = Math.round(state.twistY * 10) / 10;
-
-        // Skip 3D perspective re-projection when twist is near zero
-        host.style.transform =
-          Math.abs(twist) > 0.35
-            ? `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg) perspective(680px) rotateY(${twist}deg)`
-            : `translate3d(${tx}px,${ty}px,0) translateX(-50%) rotate(${rot}deg)`;
-
-        if (!host.hasAttribute("data-ready"))
-          host.setAttribute("data-ready", "true");
-      }
+      host.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg)`;
     }
 
     syncDom();
@@ -375,7 +344,7 @@ function HangingCharm({
     const registry = registryRef.current;
     registry.set(item.id, { item, state, syncDom });
     const timer = window.setTimeout(() => {
-      state.dropped = true;
+      state.started = true;
     }, item.entryDelay * 1000);
 
     return () => {
@@ -386,92 +355,38 @@ function HangingCharm({
 
   return (
     <motion.div
-      initial={reducedMotion ? { opacity: 0 } : false}
+      initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={
-        reducedMotion ? { duration: 0.25, delay: item.entryDelay } : undefined
+        reducedMotion
+          ? undefined
+          : {
+              duration: 0.35,
+              delay: item.entryDelay,
+              ease: [0.22, 1, 0.36, 1],
+            }
       }
-      className={`pointer-events-none absolute top-0 z-20 ${item.laneClass}`}
+      className={`pointer-events-none absolute z-0 ${item.positionClass}`}
     >
-      {/* Crisp ceiling ink anchor right under the top hairline rail */}
-      <span
-        aria-hidden
-        className="absolute top-0 left-1/2 z-30 h-[5px] w-[9px] -translate-x-1/2 rounded-b-full bg-foreground"
-      />
-
-      {/* Steady hand-drawn ink pointer (stays calm while charm swings/drags) */}
-      {item.pointer && (
-        <HangingPointerCallout
-          pointer={item.pointer}
-          threadLength={item.threadLength}
-          reducedMotion={reducedMotion}
-        />
-      )}
-
-      {/* Hanging charm pivoted at (0, 0) — exact center of its half-embedded eyelet ring */}
       <div
-        ref={charmHostRef}
-        style={{ transformOrigin: "50% 0px" }}
-        className="pointer-events-auto absolute top-0 left-1/2 z-10 flex flex-col items-center opacity-0 select-none will-change-transform data-[ready=true]:opacity-100"
+        ref={hostRef}
+        className={`pointer-events-none select-none will-change-transform ${item.sizeClass}`}
       >
-        {/* Half-embedded eyelet ring centered right on the tile's top edge (y = 0) */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-0 left-1/2 z-20 size-[14px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.6px] border-foreground bg-background"
-        />
-
-        <div
-          className={`transition-transform duration-150 ease-out active:scale-[0.96] ${
-            item.kind === "squircle" ? "-mt-[10px]" : ""
-          } ${item.sizeClass}`}
-        >
-          {item.kind === "squircle" ? (
-            <Link
-              href={item.href}
-              draggable={false}
-              aria-label={item.ariaLabel}
-              onClick={() => playTapPop()}
-              className="block size-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            >
-              <HatchedQuizSquircle className="size-full" />
-            </Link>
-          ) : (
+        {item.kind === "squircle" ? (
+          <HatchedQuizSquircle className="size-full" />
+        ) : (
+          <div
+            style={{ boxShadow: "var(--shadow-tile)" }}
+            className="size-full rounded-[15px] border border-black/[0.06] bg-white p-[3.5px] sm:rounded-[17px] sm:p-[4px] dark:border-white/[0.12] dark:bg-[#23252E]"
+          >
             <div
-              style={{ boxShadow: "var(--shadow-tile)" }}
-              className="size-full rounded-[15px] border border-black/[0.06] bg-white p-[3.5px] sm:rounded-[17px] sm:p-[4px] dark:border-white/[0.12] dark:bg-[#23252E]"
+              className={`flex size-full items-center justify-center rounded-[11px] sm:rounded-[13px] ${item.surfaceClass}`}
             >
-              <Link
-                href={item.href}
-                draggable={false}
-                aria-label={item.ariaLabel}
-                onClick={() => playTapPop()}
-                className={`flex size-full items-center justify-center rounded-[11px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:rounded-[13px] ${item.surfaceClass}`}
-              >
-                <item.Icon className="size-[44%]" strokeWidth={2} />
-              </Link>
+              <item.Icon className="size-[44%]" strokeWidth={2} />
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-
-      {/* Bold sketchbook ink rope drawn ON TOP (z-20) so it threads cleanly into the eyelet center */}
-      <svg
-        width="1"
-        height="1"
-        viewBox="0 0 1 1"
-        aria-hidden
-        className="pointer-events-none absolute top-0 left-1/2 z-20 overflow-visible text-foreground"
-      >
-        <path
-          ref={pathRef}
-          d={`M0 0L0 ${item.threadLength}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
     </motion.div>
   );
 }
@@ -480,13 +395,13 @@ export function FloatingHeroIcons() {
   const reducedMotion = Boolean(useReducedMotion());
   const tier = useViewportTier();
 
-  const navRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const inViewRef = useRef(true);
-  const registryRef = useRef<Map<string, CharmRegistryEntry>>(new Map());
+  const registryRef = useRef<Map<string, FloatRegistryEntry>>(new Map());
 
-  // Pause Verlet simulation automatically when the hero scrolls out of view
+  // Pause physics simulation automatically when the hero scrolls out of view
   useEffect(() => {
-    const el = navRef.current;
+    const el = containerRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
@@ -499,37 +414,37 @@ export function FloatingHeroIcons() {
     return () => observer.disconnect();
   }, []);
 
-  // Single shared rAF loop stepping ONLY currently visible charms while in viewport
+  // Single shared rAF loop stepping only currently visible floating icons
   useAnimationFrame((timeMs, deltaMs) => {
     if (reducedMotion || !inViewRef.current) return;
     const dtSec = deltaMs / 1000;
     const timeSec = timeMs / 1000;
 
     registryRef.current.forEach(({ item, state, syncDom }) => {
-      if (!state.dropped) return;
-      stepRopePhysics(state, item, dtSec, timeSec, 0);
+      if (!state.started) return;
+      stepFloatPhysics(state, item, dtSec, timeSec);
       syncDom();
     });
   });
 
-  const visibleCharms = HANGING_CHARMS.filter(
+  const visibleIcons = FLOATING_ICONS.filter(
     (item) => TIER_RANK[item.minTier] <= TIER_RANK[tier],
   );
 
   return (
-    <nav
-      ref={navRef}
-      aria-label="Featured quizzes"
+    <div
+      ref={containerRef}
+      aria-hidden="true"
       className="pointer-events-none absolute inset-0"
     >
-      {visibleCharms.map((item) => (
-        <HangingCharm
+      {visibleIcons.map((item) => (
+        <FloatingIcon
           key={item.id}
           item={item}
           reducedMotion={reducedMotion}
           registryRef={registryRef}
         />
       ))}
-    </nav>
+    </div>
   );
 }
