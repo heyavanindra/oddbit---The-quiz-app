@@ -9,26 +9,28 @@ Use Node.js 22.13 or later in the Node 22 series and the Bun version pinned in [
 1. Run `bun install --frozen-lockfile`.
 2. Run `bun run dev` and open [Oddbit](http://localhost:3000).
 
-Open [/quizes](http://localhost:3000/quizes) to play the example. The browser scores the answers and saves your attempt locally. Open [/admin](http://localhost:3000/admin) and select **Preview dashboard** to try CSV import and quiz settings. You can use the [Biosphere Reserve example CSV](examples/biosphere-reserve.csv). Preview changes reset when you exit the dashboard.
+Open [/quizes](http://localhost:3000/quizes) to play the example. The browser scores the answers and saves your attempt locally. Open [/admin](http://localhost:3000/admin) to sign in as a Neon Auth admin and import quizzes, or select **Preview dashboard** to try the form locally. You can use the [Biosphere Reserve example JSON](examples/biosphere-reserve.json). Preview changes reset when you exit the dashboard.
 
 ## Neon
 
-[neon.ts](neon.ts) declares Managed Better Auth alongside Lakebase Postgres. Run `neon deploy` from the linked project to pull the branch settings into your local environment file. The app uses the pooled `DATABASE_URL` for server-side SQL and `NEON_AUTH_BASE_URL` for sign-in. Set `NEON_AUTH_COOKIE_SECRET` in the same environment using a secret generated with `openssl rand -base64 32`.
+[neon.ts](neon.ts) declares Managed Better Auth alongside Lakebase Postgres. Run `neon deploy` from the linked project to pull the branch settings into your local environment file. The app uses the Neon HTTP driver and `DATABASE_URL` for reads and batched transactions. Drizzle migrations use `DATABASE_URL_UNPOOLED`. Sign-in uses `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Generate the cookie secret with `openssl rand -base64 32`.
 
 The quiz catalog's login dialog uses Managed Better Auth through the same-origin `/api/auth` route. Configure your app's HTTPS origin in Neon's trusted domains and use your production Google OAuth credentials there. Set the same Neon environment variables in your hosting environment when deploying the app.
 
-`GET /api/auth/get-session` returns the current session or `null`. With a signed-in session, `GET /api/health` runs a read-only Postgres query and returns `{"status":"ok","database":"ok"}`. The bundled quiz and admin dashboard preview are local to the app.
+`GET /api/auth/get-session` returns the current session or `null`. With a signed-in session, `GET /api/health` runs a read-only Postgres query and returns `{"status":"ok","database":"ok"}`. Signed-in admins can see saved drafts, scheduled quizzes, and published quizzes in the dashboard.
+
+The `quizzes.create` tRPC mutation accepts the contents of a quiz JSON file from a signed-in Neon Auth admin. To call it from an API client, send `POST /api/trpc/quizzes.create` with the file contents as `application/json`. It creates the quiz, its questions, and their options in one transaction. The `isCorrect` flag on each option stores the answer key. Omit `publishedAt` to save a draft. To publish, supply an ISO timestamp, `access` of `"free"` or `"paid"`, and `timeLimitMinutes`.
 
 ## Project structure
 
-| Path                        | What belongs there                                         |
-| --------------------------- | ---------------------------------------------------------- |
-| `src/app`                   | Next.js route entry files and route metadata               |
-| `src/features/quiz`         | Quiz UI, CSV parsing, browser scoring, and saved attempts  |
-| `src/features/admin`        | Admin UI, CSV preview, and quiz settings validation        |
-| `src/schema`                | Shared TypeScript types and Zod schemas grouped by feature |
-| `src/styles`                | Global styles imported by the root layout                  |
-| `src/components`, `src/lib` | Shared UI, landing components, and browser utilities       |
+| Path                        | What belongs there                                          |
+| --------------------------- | ----------------------------------------------------------- |
+| `src/app`                   | Next.js route entry files and route metadata                |
+| `src/features/quiz`         | Quiz UI, quiz creation, browser scoring, and saved attempts |
+| `src/features/admin`        | Admin UI, JSON preview, and quiz settings validation        |
+| `src/schema`                | Shared TypeScript types and Zod schemas grouped by feature  |
+| `src/styles`                | Global styles imported by the root layout                   |
+| `src/components`, `src/lib` | Shared UI, landing components, and browser utilities        |
 
 Keep UI components, helpers, schemas, and styles outside `src/app`. Keep shared types and runtime validation under `src/schema/<feature>/`, using `*.types.ts` or `types.ts` for types and `*.schema.ts` for Zod schemas. Keep browser logic in each feature’s `client/` folder. Infer types from their Zod schemas where a runtime schema exists. Keep one-component helpers with their component.
 

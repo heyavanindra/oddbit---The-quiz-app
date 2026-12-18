@@ -1,8 +1,10 @@
 import { z } from "zod";
 
 export const MAX_QUIZ_MINUTES = 300;
+export const DEFAULT_QUIZ_MINUTES = 14;
+export const quizVisibilitySchema = z.enum(["draft", "free", "paid"]);
 
-const quizTimeLimitSchema = z
+export const quizTimeLimitSchema = z
   .int({
     error: "Time limit must be a whole number of minutes.",
   })
@@ -13,8 +15,8 @@ const quizTimeLimitSchema = z
   )
   .nullable();
 
-export const quizTimeLimitInputSchema = z.preprocess(
-  (value) =>
-    typeof value === "string" ? (value.trim() ? Number(value) : null) : value,
-  quizTimeLimitSchema,
-);
+export const quizTimeLimitInputSchema = z
+  .string()
+  .trim()
+  .transform((value) => (value ? Number(value) : null))
+  .pipe(quizTimeLimitSchema);

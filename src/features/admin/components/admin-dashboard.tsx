@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -9,6 +9,7 @@ import type {
   AdminQuizSetSummary,
   AdminUserSummary,
 } from "@/schema/admin/types";
+import type { QuizImport } from "@/schema/quiz/quiz-import.schema";
 import { AdminUsersPanel } from "./admin-users-panel";
 import { QuizImportCard } from "./quiz-import-card";
 import { QuizManagementRow } from "./quiz-management-row";
@@ -22,10 +23,17 @@ export function AdminDashboard({
   initialUsers: AdminUserSummary[];
   onExit: () => void;
 }) {
-  const [theme, setTheme] = useTheme();
   const [activeTab, setActiveTab] = useState<"quizzes" | "users">("quizzes");
   const [quizzes, setQuizzes] = useState(initialQuizzes);
-  function handleImported(imported: AdminQuizSetSummary) {
+  function handleImported(quiz: QuizImport) {
+    const imported = {
+      slug: quiz.slug,
+      name: quiz.name,
+      cover_image: quiz.coverImage ?? null,
+      access: quiz.access ?? null,
+      time_limit_minutes: quiz.timeLimitMinutes ?? null,
+      questionCount: quiz.questions.length,
+    };
     setQuizzes((previous) => [
       imported,
       ...previous.filter((quiz) => quiz.slug !== imported.slug),
@@ -41,6 +49,104 @@ export function AdminDashboard({
   function handleDeleted(slug: string) {
     setQuizzes((previous) => previous.filter((quiz) => quiz.slug !== slug));
   }
+
+  return (
+    <AdminDashboardFrame preview onExit={onExit}>
+      <nav
+        aria-label="Admin sections"
+        className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
+      >
+        <button
+          type="button"
+          aria-pressed={activeTab === "quizzes"}
+          onClick={() => setActiveTab("quizzes")}
+          className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors ${
+            activeTab === "quizzes"
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <span>Quizzes</span>
+          <span className="text-[12px] opacity-75 tabular-nums">
+            {quizzes.length}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={activeTab === "users"}
+          onClick={() => setActiveTab("users")}
+          className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors ${
+            activeTab === "users"
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <span>Users</span>
+          <span className="text-[12px] opacity-75 tabular-nums">
+            {initialUsers.length}
+          </span>
+        </button>
+      </nav>
+
+      <div hidden={activeTab !== "users"}>
+        <AdminUsersPanel initialUsers={initialUsers} />
+      </div>
+
+      <div hidden={activeTab !== "quizzes"} className="space-y-8">
+        <p role="status" className="text-[13px] text-muted-foreground">
+          Changes in this preview reset when you leave the dashboard.
+        </p>
+        <QuizImportCard preview onSave={handleImported} />
+
+        <section>
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-[20px] font-bold tracking-[-0.02em]">
+              Quizzes
+            </h2>
+            <span className="text-[13px] text-muted-foreground tabular-nums">
+              {quizzes.length} total
+            </span>
+          </div>
+
+          {quizzes.length === 0 ? (
+            <div className="mt-4 rounded-[20px] border border-border bg-card p-6 text-[14px] text-muted-foreground">
+              No quizzes yet. Upload a JSON file to create one.
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {quizzes.map((quiz) => (
+                <QuizManagementRow
+                  key={JSON.stringify([
+                    quiz.slug,
+                    quiz.access,
+                    quiz.time_limit_minutes,
+                    quiz.cover_image,
+                  ])}
+                  quiz={quiz}
+                  onUpdated={handleUpdated}
+                  onDeleted={handleDeleted}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </AdminDashboardFrame>
+  );
+}
+
+export function AdminDashboardFrame({
+  children,
+  preview = false,
+  onExit,
+  exitPending = false,
+}: {
+  children: ReactNode;
+  preview?: boolean;
+  onExit: () => void;
+  exitPending?: boolean;
+}) {
+  const [theme, setTheme] = useTheme();
 
   function toggleTheme() {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -64,9 +170,11 @@ export function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-[13px] text-muted-foreground sm:inline">
-              Preview
-            </span>
+            {preview && (
+              <span className="hidden text-[13px] text-muted-foreground sm:inline">
+                Preview
+              </span>
+            )}
 
             <Link
               href="/quizes"
@@ -91,8 +199,9 @@ export function AdminDashboard({
             <button
               type="button"
               onClick={onExit}
-              aria-label="Exit preview"
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+              disabled={exitPending}
+              aria-label={preview ? "Exit preview" : "Sign out"}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground active:scale-95 disabled:opacity-50"
             >
               <LogOut className="size-[15px]" strokeWidth={2} />
             </button>
@@ -101,85 +210,7 @@ export function AdminDashboard({
       </header>
 
       <main className="mx-auto w-full max-w-[1040px] flex-1 space-y-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
-        <nav
-          aria-label="Admin sections"
-          className="inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
-        >
-          <button
-            type="button"
-            aria-pressed={activeTab === "quizzes"}
-            onClick={() => setActiveTab("quizzes")}
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors ${
-              activeTab === "quizzes"
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <span>Quizzes</span>
-            <span className="text-[12px] opacity-75 tabular-nums">
-              {quizzes.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeTab === "users"}
-            onClick={() => setActiveTab("users")}
-            className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-[13.5px] font-medium transition-colors ${
-              activeTab === "users"
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <span>Users</span>
-            <span className="text-[12px] opacity-75 tabular-nums">
-              {initialUsers.length}
-            </span>
-          </button>
-        </nav>
-
-        <div hidden={activeTab !== "users"}>
-          <AdminUsersPanel initialUsers={initialUsers} />
-        </div>
-
-        <div hidden={activeTab !== "quizzes"} className="space-y-8">
-          <p role="status" className="text-[13px] text-muted-foreground">
-            Changes in this preview reset when you leave the dashboard.
-          </p>
-          <QuizImportCard onImported={handleImported} />
-
-          <section>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-[20px] font-bold tracking-[-0.02em]">
-                Quizzes
-              </h2>
-              <span className="text-[13px] text-muted-foreground tabular-nums">
-                {quizzes.length} total
-              </span>
-            </div>
-
-            {quizzes.length === 0 ? (
-              <div className="mt-4 rounded-[20px] border border-border bg-card p-6 text-[14px] text-muted-foreground">
-                No quizzes yet. Upload a CSV to create one.
-              </div>
-            ) : (
-              <div className="mt-4 space-y-3">
-                {quizzes.map((quiz) => (
-                  <QuizManagementRow
-                    key={JSON.stringify([
-                      quiz.slug,
-                      quiz.access,
-                      quiz.time_limit_minutes,
-                      quiz.cover_image,
-                    ])}
-                    quiz={quiz}
-                    onUpdated={handleUpdated}
-                    onDeleted={handleDeleted}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+        {children}
       </main>
     </div>
   );

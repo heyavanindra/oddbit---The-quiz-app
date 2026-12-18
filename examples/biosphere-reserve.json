@@ -1,0 +1,432 @@
+{
+  "name": "Biosphere Reserve",
+  "slug": "biosphere-reserve",
+  "timeLimitMinutes": 14,
+  "coverImage": "/illustrations/wetlands.webp",
+  "questions": [
+    {
+      "question": "Consider the following statements. Which of them is/are correct?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "India has 18 notified reserves, of which 13 are in the World Network. Cold Desert joined in September 2025.",
+      "sourceUrl": "https://pib.gov.in/PressReleasePage.aspx?PRID=2331747",
+      "options": [
+        {
+          "label": "1 only",
+          "isCorrect": false
+        },
+        {
+          "label": "2 only",
+          "isCorrect": true
+        },
+        {
+          "label": "Both 1 and 2",
+          "isCorrect": false
+        },
+        {
+          "label": "Neither 1 nor 2",
+          "isCorrect": false
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        "All notified Biosphere Reserves of India are in UNESCO's World Network.",
+        "Cold Desert was added to the World Network in 2025."
+      ]
+    },
+    {
+      "question": "Which of the following are in UNESCO's World Network of Biosphere Reserves?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Nokrek and Similipal are in the World Network. Manas and Dibru-Saikhowa are not.",
+      "sourceUrl": "https://pib.gov.in/PressReleasePage.aspx?PRID=2331747",
+      "options": [
+        {
+          "label": "1 and 2 only",
+          "isCorrect": false
+        },
+        {
+          "label": "2 and 3 only",
+          "isCorrect": true
+        },
+        {
+          "label": "3 and 4 only",
+          "isCorrect": false
+        },
+        {
+          "label": "1, 2 and 3",
+          "isCorrect": false
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": ["Manas", "Nokrek", "Similipal", "Dibru-Saikhowa"]
+    },
+    {
+      "question": "How many of the following pairs (Biosphere Reserve : State) are correctly matched?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Dibru-Saikhowa is in Assam. The other three pairs are correct.",
+      "sourceUrl": "https://pib.gov.in/PressReleasePage.aspx?PRID=2331747",
+      "options": [
+        {
+          "label": "Only one",
+          "isCorrect": false
+        },
+        {
+          "label": "Only two",
+          "isCorrect": false
+        },
+        {
+          "label": "Only three",
+          "isCorrect": true
+        },
+        {
+          "label": "All four",
+          "isCorrect": false
+        }
+      ],
+      "type": "pairs",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        {
+          "left": "Nokrek",
+          "right": "Meghalaya"
+        },
+        {
+          "left": "Pachmarhi",
+          "right": "Madhya Pradesh"
+        },
+        {
+          "left": "Dibru-Saikhowa",
+          "right": "Arunachal Pradesh"
+        },
+        {
+          "left": "Seshachalam",
+          "right": "Andhra Pradesh"
+        }
+      ]
+    },
+    {
+      "question": "Consider the following statements about the zones of a Biosphere Reserve. Which of them are correct?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "The order from the centre outwards is core, buffer, transition.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "1 and 2 only",
+          "isCorrect": true
+        },
+        {
+          "label": "2 and 3 only",
+          "isCorrect": false
+        },
+        {
+          "label": "1 and 3 only",
+          "isCorrect": false
+        },
+        {
+          "label": "1, 2 and 3",
+          "isCorrect": false
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        "The core area is strictly protected.",
+        "The transition area allows human settlements and sustainable economic activity.",
+        "The buffer zone surrounds the transition area."
+      ]
+    },
+    {
+      "question": "How many of the following pairs (Biosphere Reserve : Protected area within it) are correctly matched?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Periyar is not part of the Agasthyamalai reserve. The other three pairs are correct.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "Only one",
+          "isCorrect": false
+        },
+        {
+          "label": "Only three",
+          "isCorrect": true
+        },
+        {
+          "label": "Only two",
+          "isCorrect": false
+        },
+        {
+          "label": "All four",
+          "isCorrect": false
+        }
+      ],
+      "type": "pairs",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        {
+          "left": "Nilgiri",
+          "right": "Silent Valley"
+        },
+        {
+          "left": "Nanda Devi",
+          "right": "Valley of Flowers"
+        },
+        {
+          "left": "Great Nicobar",
+          "right": "Campbell Bay"
+        },
+        {
+          "left": "Agasthyamalai",
+          "right": "Periyar"
+        }
+      ]
+    },
+    {
+      "question": "Consider the following statements. Which of them is/are correct?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Panna is in Madhya Pradesh.",
+      "sourceUrl": "https://pib.gov.in/PressReleasePage.aspx?PRID=2331747",
+      "options": [
+        {
+          "label": "1 only",
+          "isCorrect": true
+        },
+        {
+          "label": "2 only",
+          "isCorrect": false
+        },
+        {
+          "label": "Both 1 and 2",
+          "isCorrect": false
+        },
+        {
+          "label": "Neither 1 nor 2",
+          "isCorrect": false
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        "Great Rann of Kutch is the largest Biosphere Reserve in India by area.",
+        "Panna Biosphere Reserve is in Rajasthan."
+      ]
+    },
+    {
+      "question": "Consider the following statements. Which of them is/are correct?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Both are correct. Khangchendzonga was inscribed as a mixed World Heritage Site in 2016.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "1 only",
+          "isCorrect": false
+        },
+        {
+          "label": "2 only",
+          "isCorrect": false
+        },
+        {
+          "label": "Both 1 and 2",
+          "isCorrect": true
+        },
+        {
+          "label": "Neither 1 nor 2",
+          "isCorrect": false
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        "Achanakmar-Amarkantak Biosphere Reserve spreads over Madhya Pradesh and Chhattisgarh.",
+        "Khangchendzonga National Park is a UNESCO World Heritage Site."
+      ]
+    },
+    {
+      "question": "Which of the following Biosphere Reserves lie in the Western Ghats?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Seshachalam is in the Eastern Ghats and Pachmarhi is in the Satpura range.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "3 and 4 only",
+          "isCorrect": false
+        },
+        {
+          "label": "1 and 4 only",
+          "isCorrect": false
+        },
+        {
+          "label": "2 and 3 only",
+          "isCorrect": false
+        },
+        {
+          "label": "1 and 2 only",
+          "isCorrect": true
+        }
+      ],
+      "type": "statements",
+      "latitude": null,
+      "longitude": null,
+      "statementsOrPairs": [
+        "Nilgiri",
+        "Agasthyamalai",
+        "Seshachalam",
+        "Pachmarhi"
+      ]
+    },
+    {
+      "question": "Which Biosphere Reserve is marked on the map?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Similipal is in Mayurbhanj district of Odisha.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "Similipal",
+          "isCorrect": true
+        },
+        {
+          "label": "Achanakmar-Amarkantak",
+          "isCorrect": false
+        },
+        {
+          "label": "Pachmarhi",
+          "isCorrect": false
+        },
+        {
+          "label": "Sundarbans",
+          "isCorrect": false
+        }
+      ],
+      "type": "map",
+      "latitude": 21.85,
+      "longitude": 86.35,
+      "statementsOrPairs": null
+    },
+    {
+      "question": "Which Biosphere Reserve is marked on the map?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Nokrek is in the Garo Hills of Meghalaya.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "Manas",
+          "isCorrect": false
+        },
+        {
+          "label": "Nokrek",
+          "isCorrect": true
+        },
+        {
+          "label": "Dibru-Saikhowa",
+          "isCorrect": false
+        },
+        {
+          "label": "Dihang-Dibang",
+          "isCorrect": false
+        }
+      ],
+      "type": "map",
+      "latitude": 25.47,
+      "longitude": 90.32,
+      "statementsOrPairs": null
+    },
+    {
+      "question": "Which Biosphere Reserve is marked on the map?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "Nanda Devi is in Uttarakhand.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "Cold Desert",
+          "isCorrect": false
+        },
+        {
+          "label": "Khangchendzonga",
+          "isCorrect": false
+        },
+        {
+          "label": "Nanda Devi",
+          "isCorrect": true
+        },
+        {
+          "label": "Panna",
+          "isCorrect": false
+        }
+      ],
+      "type": "map",
+      "latitude": 30.38,
+      "longitude": 79.97,
+      "statementsOrPairs": null
+    },
+    {
+      "question": "Which Biosphere Reserve is marked on the map?",
+      "topic": "Biosphere Reserves",
+      "staticOrNews": "static",
+      "newsMonth": null,
+      "selectionMode": "single",
+      "explanation": "The Gulf of Mannar reserve lies off the coast of Tamil Nadu.",
+      "sourceUrl": null,
+      "options": [
+        {
+          "label": "Great Nicobar",
+          "isCorrect": false
+        },
+        {
+          "label": "Agasthyamalai",
+          "isCorrect": false
+        },
+        {
+          "label": "Sundarbans",
+          "isCorrect": false
+        },
+        {
+          "label": "Gulf of Mannar",
+          "isCorrect": true
+        }
+      ],
+      "type": "map",
+      "latitude": 9.1,
+      "longitude": 79,
+      "statementsOrPairs": null
+    }
+  ]
+}

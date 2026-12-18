@@ -1,7 +1,6 @@
 import "server-only";
-import { attachDatabasePool } from "@vercel/functions";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 import { databaseUrlSchema } from "@/schema/db/env.schema";
 
 function createDatabase() {
@@ -13,16 +12,8 @@ function createDatabase() {
     throw new Error("DATABASE_URL must be a PostgreSQL URL with a hostname.");
   }
 
-  const url = new URL(parsed.data);
-  url.searchParams.set("sslmode", "verify-full");
-  const pool = new Pool({
-    connectionString: url.toString(),
-    connectionTimeoutMillis: 5000,
-    idleTimeoutMillis: 5000,
-    enableChannelBinding: true,
-  });
-  attachDatabasePool(pool);
-  return drizzle(pool);
+  const query = neon(parsed.data, { fetchOptions: { cache: "no-store" } });
+  return drizzle(query);
 }
 
 export const db = createDatabase();

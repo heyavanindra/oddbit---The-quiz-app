@@ -6,10 +6,18 @@ export function AdminAuthGate({
   mode,
   email,
   onPreview,
+  onSignIn,
+  onSignOut,
+  pending,
+  error,
 }: {
-  mode: "login" | "forbidden";
+  mode: "loading" | "login" | "forbidden";
   email?: string;
   onPreview: () => void;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  pending: boolean;
+  error: string | null;
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -29,7 +37,12 @@ export function AdminAuthGate({
 
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-[400px] rounded-[24px] border border-border bg-card p-6 shadow-[var(--shadow-popover)]">
-          {mode === "forbidden" ? (
+          {mode === "loading" && (
+            <p role="status" className="text-[14px] text-muted-foreground">
+              Checking your session…
+            </p>
+          )}
+          {mode === "forbidden" && (
             <div className="flex flex-col items-start">
               <div className="inline-flex size-10 items-center justify-center rounded-full bg-incorrect/15 text-incorrect-foreground">
                 <ShieldAlert className="size-5" />
@@ -46,7 +59,8 @@ export function AdminAuthGate({
               <div className="mt-6 flex w-full items-center gap-2.5">
                 <button
                   type="button"
-                  disabled
+                  onClick={onSignOut}
+                  disabled={pending}
                   className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   <LogOut className="size-4" />
@@ -60,7 +74,8 @@ export function AdminAuthGate({
                 </Link>
               </div>
             </div>
-          ) : (
+          )}
+          {mode === "login" && (
             <div>
               <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                 Admin
@@ -71,8 +86,8 @@ export function AdminAuthGate({
 
               <button
                 type="button"
-                disabled
-                aria-describedby="admin-sign-in-unavailable"
+                onClick={onSignIn}
+                disabled={pending}
                 className="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-[14px] font-semibold text-foreground transition-colors hover:border-foreground/30 hover:bg-secondary/60 active:scale-[0.98] disabled:opacity-50"
               >
                 <svg
@@ -99,22 +114,23 @@ export function AdminAuthGate({
                 </svg>
                 <span>Continue with Google</span>
               </button>
-
-              <p
-                id="admin-sign-in-unavailable"
-                className="mt-3.5 text-center text-[13px] text-muted-foreground"
-              >
-                Sign-in is unavailable in this preview.
-              </p>
-              <button
-                type="button"
-                onClick={onPreview}
-                className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background"
-              >
-                Preview dashboard
-              </button>
             </div>
           )}
+          {error && (
+            <p
+              role="alert"
+              className="mt-3.5 text-[13px] text-incorrect-foreground"
+            >
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={onPreview}
+            className="mt-4 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background"
+          >
+            Preview dashboard
+          </button>
         </div>
       </main>
     </div>
