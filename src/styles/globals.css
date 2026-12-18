@@ -305,6 +305,7 @@
   html {
     @apply font-sans;
     -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none;
     text-size-adjust: 100%;
   }
 

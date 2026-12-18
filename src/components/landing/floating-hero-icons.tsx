@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion, useAnimationFrame, useReducedMotion } from "motion/react";
-import {
-  Clock,
-  Compass,
-  Globe2,
-  ListChecks,
-  MapPin,
-  type LucideIcon,
-} from "lucide-react";
+import { HeroSticker, type HeroStickerKind } from "./hero-sticker";
 import { HatchedQuizSquircle } from "./stickers";
 
 type ViewportTier = "base" | "md" | "lg";
@@ -20,7 +13,8 @@ const TIER_RANK: Record<ViewportTier, number> = {
   lg: 2,
 };
 
-interface FloatingBase {
+interface FloatingIconItem {
+  kind: HeroStickerKind | "quiz";
   id: string;
   minTier: ViewportTier;
   positionClass: string;
@@ -42,29 +36,15 @@ interface FloatingBase {
   entryDelay: number;
 }
 
-interface FloatingIconTile extends FloatingBase {
-  kind: "tile";
-  Icon: LucideIcon;
-  surfaceClass: string;
-}
-
-interface FloatingSquircle extends FloatingBase {
-  kind: "squircle";
-}
-
-type FloatingIconItem = FloatingIconTile | FloatingSquircle;
-
 const FLOATING_ICONS: FloatingIconItem[] = [
   // Upper-left primary anchor (mobile & desktop)
   {
-    kind: "tile",
+    kind: "places",
     id: "map-places",
     minTier: "base",
-    Icon: MapPin,
-    surfaceClass: "bg-[#EA363F] text-white",
     positionClass:
       "left-[12%] top-[24px] sm:left-[15%] sm:top-[42px] lg:left-[17%] lg:top-[76px]",
-    sizeClass: "size-[52px] sm:size-[58px] lg:size-[62px]",
+    sizeClass: "size-[60px] sm:size-[67px] lg:size-[72px]",
     restTilt: -5,
     mass: 1.05,
     stiffness: 6.4,
@@ -83,7 +63,7 @@ const FLOATING_ICONS: FloatingIconItem[] = [
   },
   // Upper-right centerpiece (mobile & desktop)
   {
-    kind: "squircle",
+    kind: "quiz",
     id: "start-quiz",
     minTier: "base",
     positionClass:
@@ -107,14 +87,12 @@ const FLOATING_ICONS: FloatingIconItem[] = [
   },
   // Mid-left outer accent (md+)
   {
-    kind: "tile",
+    kind: "globe",
     id: "statements",
     minTier: "md",
-    Icon: Globe2,
-    surfaceClass:
-      "bg-[#F4F8FC] text-[#141210] dark:bg-[#2B2D38] dark:text-[#F7F6F2]",
-    positionClass: "left-[4%] top-[44%] xl:left-[5%]",
-    sizeClass: "size-[54px] xl:size-[58px]",
+    positionClass:
+      "bottom-[10%] left-[5%] lg:top-[44%] lg:bottom-auto lg:left-[4%] xl:left-[5%]",
+    sizeClass: "size-[63px] xl:size-[68px]",
     restTilt: -4,
     mass: 1.0,
     stiffness: 6.0,
@@ -133,13 +111,12 @@ const FLOATING_ICONS: FloatingIconItem[] = [
   },
   // Mid-right outer accent (md+)
   {
-    kind: "tile",
+    kind: "pairs",
     id: "pairs",
     minTier: "md",
-    Icon: ListChecks,
-    surfaceClass: "bg-[#C5BDFF] text-[#141210]",
-    positionClass: "right-[4%] top-[40%] xl:right-[5%]",
-    sizeClass: "size-[54px] xl:size-[58px]",
+    positionClass:
+      "right-[5%] bottom-[12%] lg:top-[40%] lg:right-[4%] lg:bottom-auto xl:right-[5%]",
+    sizeClass: "size-[63px] xl:size-[68px]",
     restTilt: 4,
     mass: 1.0,
     stiffness: 6.2,
@@ -158,13 +135,11 @@ const FLOATING_ICONS: FloatingIconItem[] = [
   },
   // Lower-left deep accent (lg+)
   {
-    kind: "tile",
+    kind: "atlas",
     id: "atlas",
     minTier: "lg",
-    Icon: Compass,
-    surfaceClass: "bg-[#141210] text-[#C5BDFF] dark:bg-[#111217]",
     positionClass: "left-[11%] bottom-[72px] xl:left-[12%] xl:bottom-[84px]",
-    sizeClass: "size-[58px] xl:size-[62px]",
+    sizeClass: "size-[66px] xl:size-[72px]",
     restTilt: 4,
     mass: 1.15,
     stiffness: 5.6,
@@ -183,13 +158,11 @@ const FLOATING_ICONS: FloatingIconItem[] = [
   },
   // Lower-right deep accent (lg+)
   {
-    kind: "tile",
+    kind: "timed",
     id: "timed",
     minTier: "lg",
-    Icon: Clock,
-    surfaceClass: "bg-[#FE9514] text-white",
     positionClass: "right-[11%] bottom-[82px] xl:right-[12%] xl:bottom-[94px]",
-    sizeClass: "size-[58px] xl:size-[62px]",
+    sizeClass: "size-[66px] xl:size-[72px]",
     restTilt: -4,
     mass: 1.15,
     stiffness: 5.7,
@@ -372,19 +345,10 @@ function FloatingIcon({
         ref={hostRef}
         className={`pointer-events-none select-none will-change-transform ${item.sizeClass}`}
       >
-        {item.kind === "squircle" ? (
+        {item.kind === "quiz" ? (
           <HatchedQuizSquircle className="size-full" />
         ) : (
-          <div
-            style={{ boxShadow: "var(--shadow-tile)" }}
-            className="size-full rounded-[15px] border border-black/[0.06] bg-white p-[3.5px] sm:rounded-[17px] sm:p-[4px] dark:border-white/[0.12] dark:bg-[#23252E]"
-          >
-            <div
-              className={`flex size-full items-center justify-center rounded-[11px] sm:rounded-[13px] ${item.surfaceClass}`}
-            >
-              <item.Icon className="size-[44%]" strokeWidth={2} />
-            </div>
-          </div>
+          <HeroSticker kind={item.kind} />
         )}
       </div>
     </motion.div>
