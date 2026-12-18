@@ -14,6 +14,7 @@ import { elapsedSeconds } from "../timing";
 import { toPracticeQuestion } from "../to-practice-question";
 import PracticeQuizLoading from "./practice-quiz-loading";
 import { PracticeQuizPlayer } from "./practice-quiz-player";
+import { QuizLoadingReveal } from "./quiz-loading-reveal";
 
 type QuizContent = inferRouterOutputs<AppRouter>["quizzes"]["getContent"];
 
@@ -29,7 +30,7 @@ function QuizSignInGate({
 
   return (
     <>
-      <PracticeQuizLoading />
+      <PracticeQuizLoading label="" />
       <GoogleSignInModal
         isOpen={open}
         onOpenChange={(next) => {
@@ -80,10 +81,9 @@ export function LiveQuizPlayer({
     }),
   );
 
-  if (!hasInitialContent && query.isPending) return <PracticeQuizLoading />;
-
+  const loadingContent = !hasInitialContent && query.isPending;
   const content = hasInitialContent ? initialContent : query.data;
-  if (!content || content.questions.length === 0) {
+  if (!loadingContent && (!content || content.questions.length === 0)) {
     const unavailable =
       initialContent === null ||
       query.error?.data?.code === "NOT_FOUND" ||
@@ -110,39 +110,40 @@ export function LiveQuizPlayer({
     );
   }
 
-  if (!sessionResolved || loadingSession) {
-    return <PracticeQuizLoading />;
-  }
-
-  if (!session?.user) {
-    return <QuizSignInGate quizId={quizId} quizTitle={content.name} />;
-  }
+  const loading = loadingContent || !sessionResolved || loadingSession;
 
   return (
-    <PracticeQuizPlayer
-      key={`${session.user.id}:${content.id}`}
-      quiz={{
-        id: content.id,
-        revision: content.id,
-        title: content.name,
-        cover_image: content.coverImage,
-        time_limit_minutes: content.timeLimitMinutes,
-        questions: content.questions.map(toPracticeQuestion),
-      }}
-      gradeAttempt={async (attemptSession) => {
-        const { submissionId } = await grade.mutateAsync({
-          id: content.id,
-          attemptId: attemptSession.attemptId,
-          answers: attemptSession.answers,
-          elapsedSeconds: elapsedSeconds(
-            attemptSession.startedAtMs,
-            attemptSession.deadlineMs,
-            Date.now(),
-          ),
-        });
-        router.replace(`/submissions/${submissionId}`);
-        return null;
-      }}
-    />
+    <QuizLoadingReveal loading={loading} skeleton={<PracticeQuizLoading />}>
+      {content &&
+        (session?.user ? (
+          <PracticeQuizPlayer
+            key={`${session.user.id}:${content.id}`}
+            quiz={{
+              id: content.id,
+              revision: content.id,
+              title: content.name,
+              cover_image: content.coverImage,
+              time_limit_minutes: content.timeLimitMinutes,
+              questions: content.questions.map(toPracticeQuestion),
+            }}
+            gradeAttempt={async (attemptSession) => {
+              const { submissionId } = await grade.mutateAsync({
+                id: content.id,
+                attemptId: attemptSession.attemptId,
+                answers: attemptSession.answers,
+                elapsedSeconds: elapsedSeconds(
+                  attemptSession.startedAtMs,
+                  attemptSession.deadlineMs,
+                  Date.now(),
+                ),
+              });
+              router.replace(`/submissions/${submissionId}`);
+              return null;
+            }}
+          />
+        ) : (
+          <QuizSignInGate quizId={quizId} quizTitle={content.name} />
+        ))}
+    </QuizLoadingReveal>
   );
 }

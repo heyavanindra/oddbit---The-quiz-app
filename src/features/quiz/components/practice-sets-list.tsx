@@ -15,6 +15,8 @@ import { useTRPC } from "@/trpc/client";
 import type { AppRouter } from "@/trpc/router";
 import { MoreQuizzesCard } from "./more-quizzes-card";
 import { QuizCardCover } from "./quiz-card-cover";
+import { QuizLoadingReveal } from "./quiz-loading-reveal";
+import styles from "./quiz-loading.module.css";
 
 export function PracticeSetsList({
   previewSet,
@@ -42,10 +44,39 @@ type CatalogCardProps = (
 const catalogNoticeClass =
   "mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground";
 
-function catalogGridClass(count: number) {
-  if (count === 1) return "mt-6 w-full max-w-[360px]";
-  if (count === 2) return "mt-6 grid max-w-[744px] gap-6 sm:grid-cols-2";
-  return "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const catalogGridClass = "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const catalogCardSize = "min-h-[404px] sm:min-h-[420px]";
+
+function CatalogSkeleton() {
+  return (
+    <div className={catalogGridClass}>
+      {["block", "hidden sm:block", "hidden lg:block"].map(
+        (visibility, index) => (
+          <div
+            key={visibility}
+            className={`relative rounded-[30px] border border-border bg-card p-5 ${catalogCardSize} ${visibility}`}
+          >
+            {index === 0 && (
+              <p
+                role="status"
+                className="text-sm font-medium text-muted-foreground"
+              >
+                Loading quizzes…
+              </p>
+            )}
+            <div
+              aria-hidden="true"
+              className={`absolute inset-x-5 top-[76px] bottom-5 flex flex-col ${styles.pulse}`}
+            >
+              <div className="h-7 w-3/4 rounded-lg bg-secondary" />
+              <div className="mt-3 h-4 w-1/2 rounded-lg bg-secondary" />
+              <div className="mt-auto h-12 rounded-full bg-secondary" />
+            </div>
+          </div>
+        ),
+      )}
+    </div>
+  );
 }
 
 function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
@@ -72,106 +103,109 @@ function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
   const requireSignIn = sessionResolved && !session?.user;
   const showSignInCard = sessionResolved && !session?.user && !sessionError;
 
-  if (query.data) {
-    if (query.data.length === 0) {
-      return <p className={catalogNoticeClass}>No published quizzes yet.</p>;
+  function renderCatalog() {
+    if (query.data) {
+      if (query.data.length === 0) {
+        return <p className={catalogNoticeClass}>No published quizzes yet.</p>;
+      }
+
+      return (
+        <>
+          <ul className={catalogGridClass}>
+            {query.data.map((quiz) => (
+              <li key={quiz.slug}>
+                <CatalogCard
+                  kind="published"
+                  {...quiz}
+                  onRequireSignIn={
+                    requireSignIn
+                      ? () =>
+                          setSignInTarget({
+                            quizId: quiz.id,
+                            quizName: quiz.name,
+                          })
+                      : undefined
+                  }
+                />
+              </li>
+            ))}
+            {showSignInCard && (
+              <li>
+                <MoreQuizzesCard />
+              </li>
+            )}
+          </ul>
+
+          <GoogleSignInModal
+            isOpen={signInTarget !== null}
+            onOpenChange={(open) => {
+              if (!open) setSignInTarget(null);
+            }}
+            callbackPath={signInTarget ? `/${signInTarget.quizId}` : "/quizes"}
+            heading="Sign in to start"
+            description={
+              signInTarget
+                ? `Continue with Google to take ${signInTarget.quizName} and save your submission.`
+                : undefined
+            }
+          />
+        </>
+      );
     }
 
-    const totalCards = query.data.length + (showSignInCard ? 1 : 0);
-
-    return (
-      <>
-        <ul className={catalogGridClass(totalCards)}>
-          {query.data.map((quiz) => (
-            <li key={quiz.slug}>
-              <CatalogCard
-                kind="published"
-                {...quiz}
-                onRequireSignIn={
-                  requireSignIn
-                    ? () =>
-                        setSignInTarget({
-                          quizId: quiz.id,
-                          quizName: quiz.name,
-                        })
-                    : undefined
-                }
-              />
-            </li>
-          ))}
+    if (query.error?.data?.code === "SERVICE_UNAVAILABLE") {
+      return (
+        <ul className={catalogGridClass}>
+          <li>
+            <CatalogCard
+              kind="preview"
+              slug={previewSet.slug}
+              name={previewSet.name}
+              coverImage={previewSet.cover_image ?? null}
+              timeLimitMinutes={previewSet.time_limit_minutes}
+              questionCount={previewSet.questionCount}
+            />
+          </li>
           {showSignInCard && (
             <li>
               <MoreQuizzesCard />
             </li>
           )}
         </ul>
+      );
+    }
 
-        <GoogleSignInModal
-          isOpen={signInTarget !== null}
-          onOpenChange={(open) => {
-            if (!open) setSignInTarget(null);
-          }}
-          callbackPath={signInTarget ? `/${signInTarget.quizId}` : "/quizes"}
-          heading="Sign in to start"
-          description={
-            signInTarget
-              ? `Continue with Google to take ${signInTarget.quizName} and save your submission.`
-              : undefined
-          }
-        />
-      </>
-    );
-  }
+    if (query.isError) {
+      return (
+        <div className={catalogNoticeClass}>
+          <p role="alert">Couldn’t load quizzes.</p>
+          <button
+            type="button"
+            onClick={() => void query.refetch()}
+            disabled={query.isFetching}
+            className={buttonVariants({
+              variant: "outline",
+              className: "mt-3",
+            })}
+          >
+            {query.isFetching ? "Retrying…" : "Try again"}
+          </button>
+        </div>
+      );
+    }
 
-  if (query.error?.data?.code === "SERVICE_UNAVAILABLE") {
-    const totalCards = 1 + (showSignInCard ? 1 : 0);
-
-    return (
-      <ul className={catalogGridClass(totalCards)}>
-        <li>
-          <CatalogCard
-            kind="preview"
-            slug={previewSet.slug}
-            name={previewSet.name}
-            coverImage={previewSet.cover_image ?? null}
-            timeLimitMinutes={previewSet.time_limit_minutes}
-            questionCount={previewSet.questionCount}
-          />
-        </li>
-        {showSignInCard && (
-          <li>
-            <MoreQuizzesCard />
-          </li>
-        )}
-      </ul>
-    );
-  }
-
-  if (query.isError) {
-    return (
-      <div className={catalogNoticeClass}>
-        <p role="alert">Couldn’t load quizzes.</p>
-        <button
-          type="button"
-          onClick={() => void query.refetch()}
-          disabled={query.isFetching}
-          className={buttonVariants({ variant: "outline", className: "mt-3" })}
-        >
-          {query.isFetching ? "Retrying…" : "Try again"}
-        </button>
-      </div>
-    );
+    return null;
   }
 
   return (
-    <p role="status" className={catalogNoticeClass}>
-      Loading quizzes…
-    </p>
+    <QuizLoadingReveal loading={query.isPending} skeleton={<CatalogSkeleton />}>
+      {renderCatalog()}
+    </QuizLoadingReveal>
   );
 }
 
 const cardClass =
-  "group relative flex min-h-[404px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-white/20 ring-inset sm:min-h-[420px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10";
+  "group relative flex flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-white/20 ring-inset dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10";
 const pillClass =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md";
 
@@ -189,7 +223,7 @@ function CatalogCard({ onRequireSignIn, ...quiz }: CatalogCardProps) {
   });
 
   return (
-    <article className={`${cardClass} h-full`}>
+    <article className={`${cardClass} ${catalogCardSize} h-full`}>
       <div className="absolute inset-0 overflow-hidden rounded-[30px]">
         <QuizCardCover slug={quiz.slug} coverImage={quiz.coverImage} />
       </div>

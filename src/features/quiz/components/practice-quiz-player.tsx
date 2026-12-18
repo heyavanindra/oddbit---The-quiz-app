@@ -8,11 +8,14 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
+  type Ref,
 } from "react";
 import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useIsPresent,
   useReducedMotion,
 } from "motion/react";
 import {
@@ -32,7 +35,11 @@ import { playTapPop, playTickSoft } from "@/lib/sound-effects";
 import { useSound } from "@/lib/preferences/sound";
 import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeQuizResults } from "./practice-quiz-results";
-import { PracticeQuizSkeleton } from "./practice-quiz-skeleton";
+import {
+  activeQuizLayout,
+  PracticeQuizSkeleton,
+} from "./practice-quiz-skeleton";
+import { QuizLoadingReveal } from "./quiz-loading-reveal";
 import { useTheme } from "@/lib/preferences/use-theme";
 import type {
   GradedQuizResult,
@@ -44,8 +51,11 @@ import { secondsLeft } from "../timing";
 import { useQuizTimer } from "../client/use-quiz-timer";
 import { QuizDialogs } from "./quiz-dialogs";
 import { QuizQuestion } from "./quiz-question";
+import { SubmissionStatus } from "./submission-status";
 
-const QUESTION_EASE = [0.23, 1, 0.32, 1] as const;
+const QUESTION_EASE = [0.22, 1, 0.36, 1] as const;
+
+const QUESTION_TRANSITION = { duration: 0.25, ease: QUESTION_EASE };
 
 interface QuestionTransitionCustom {
   dir: 1 | -1;
@@ -54,29 +64,50 @@ interface QuestionTransitionCustom {
 
 const QUESTION_STEP_VARIANTS = {
   initial: ({ dir, reduced }: QuestionTransitionCustom) => ({
-    opacity: 0,
-    x: reduced ? 0 : dir * 10,
-    filter: reduced ? "blur(0px)" : "blur(2px)",
+    opacity: reduced ? 1 : 0,
+    x: reduced ? 0 : dir * 8,
+    filter: reduced ? "blur(0px)" : "blur(3px)",
   }),
-  animate: {
+  animate: ({ reduced }: QuestionTransitionCustom) => ({
     opacity: 1,
     x: 0,
     filter: "blur(0px)",
-    transition: {
-      duration: 0.2,
-      ease: QUESTION_EASE,
-    },
-  },
+    transition: reduced ? { duration: 0 } : QUESTION_TRANSITION,
+  }),
   exit: ({ dir, reduced }: QuestionTransitionCustom) => ({
     opacity: 0,
-    x: reduced ? 0 : dir * -10,
-    filter: reduced ? "blur(0px)" : "blur(2px)",
-    transition: {
-      duration: 0.14,
-      ease: QUESTION_EASE,
-    },
+    x: reduced ? 0 : dir * -8,
+    filter: reduced ? "blur(0px)" : "blur(3px)",
+    transition: reduced ? { duration: 0 } : QUESTION_TRANSITION,
   }),
 };
+
+function QuestionPane({
+  children,
+  ref,
+  transitionContext,
+}: {
+  children: ReactNode;
+  ref?: Ref<HTMLDivElement>;
+  transitionContext: QuestionTransitionCustom;
+}) {
+  const isPresent = useIsPresent();
+
+  return (
+    <motion.div
+      ref={ref}
+      inert={!isPresent}
+      custom={transitionContext}
+      variants={QUESTION_STEP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      className="flex flex-col"
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 function formatTimer(seconds: number): string {
   const safe = Math.max(0, seconds);
@@ -100,7 +131,11 @@ export function PracticeQuizPlayer(props: QuizPlayerProps) {
     () => true,
     () => false,
   );
-  return hydrated ? <QuizAttempt {...props} /> : <PracticeQuizSkeleton />;
+  return (
+    <QuizLoadingReveal loading={!hydrated} skeleton={<PracticeQuizSkeleton />}>
+      {hydrated && <QuizAttempt {...props} />}
+    </QuizLoadingReveal>
+  );
 }
 
 function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
@@ -314,10 +349,8 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
               Try again
             </button>
           </>
-        ) : gradeStatus === "redirecting" ? (
-          <p role="status">Opening submission…</p>
         ) : (
-          <p role="status">Scoring your answers…</p>
+          <SubmissionStatus opening={gradeStatus === "redirecting"} />
         )}
       </main>
     );
@@ -326,9 +359,7 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
     <MotionConfig reducedMotion="user">
       <div
         className={`relative flex min-h-dvh flex-col text-foreground ${
-          isActiveQuiz
-            ? "bg-card md:bg-background lg:h-dvh lg:overflow-hidden"
-            : "bg-background"
+          isActiveQuiz ? activeQuizLayout.page : "bg-background"
         }`}
       >
         {/* Subtle ambient periwinkle wash behind the centered desktop card */}
@@ -466,9 +497,7 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
         {/* Main Content */}
         <main
           className={`relative z-10 flex flex-1 flex-col ${
-            isActiveQuiz
-              ? "md:items-center md:justify-center md:px-6 md:py-8 lg:min-h-0 lg:flex-1 lg:items-stretch lg:justify-start lg:overflow-hidden lg:p-[var(--quiz-outer-pad)]"
-              : ""
+            isActiveQuiz ? activeQuizLayout.main : ""
           }`}
         >
           {/* Result Page (Shown Only After Submission) */}
@@ -478,10 +507,7 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
 
           {/* Active Practice Test — Full-Bleed Screen on Mobile, Centered Card on Tablet, Viewport-Contained 2-Column App on Desktop */}
           {isActiveQuiz && quiz && question && (
-            <section
-              aria-label={quiz.title}
-              className="flex w-full flex-1 flex-col bg-card md:flex-none md:max-w-[560px] md:overflow-x-clip md:rounded-[30px] md:border md:border-border/90 md:shadow-[0_18px_48px_-14px_rgba(20,18,16,0.11),0_2px_8px_rgba(20,18,16,0.04)] dark:md:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.58)] lg:mx-auto lg:grid lg:h-full lg:min-h-0 lg:w-full lg:max-w-[1200px] lg:grid-cols-[30%_1fr] lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-border/80 lg:bg-card lg:shadow-[0_20px_50px_-16px_rgba(10,10,20,0.28)] dark:lg:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.62)]"
-            >
+            <section aria-label={quiz.title} className={activeQuizLayout.panel}>
               {/* Desktop Left Column: Full-Height Editorial Illustration Panel */}
               <aside
                 aria-label="Quiz overview"
@@ -652,20 +678,18 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
                   ref={questionScrollRef}
                   className="flex-1 px-5 pt-5 pb-6 md:flex-none md:px-6 md:pt-5 md:pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-[var(--quiz-panel-pad)] lg:pt-2 lg:pb-5"
                 >
-                  <div className="lg:max-w-[800px]">
+                  <div className="relative lg:max-w-[800px]">
                     <AnimatePresence
-                      mode="wait"
+                      mode="popLayout"
                       initial={false}
                       custom={{ dir: navDirection, reduced: reducedMotion }}
                     >
-                      <motion.div
+                      <QuestionPane
                         key={question.id}
-                        custom={{ dir: navDirection, reduced: reducedMotion }}
-                        variants={QUESTION_STEP_VARIANTS}
-                        initial="initial"
-                        animate="animate"
-                        exit="exit"
-                        className="flex flex-col will-change-[transform,opacity,filter]"
+                        transitionContext={{
+                          dir: navDirection,
+                          reduced: reducedMotion,
+                        }}
                       >
                         <QuizQuestion
                           question={question}
@@ -677,7 +701,7 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
                           clearCurrent={clearCurrent}
                           handleSkip={handleSkip}
                         />
-                      </motion.div>
+                      </QuestionPane>
                     </AnimatePresence>
                   </div>
                 </div>
