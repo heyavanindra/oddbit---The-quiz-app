@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, lte, sql } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { quizSets } from "@/db/schema/quiz-set.table";
@@ -20,16 +20,20 @@ async function readPublishedQuizzes() {
   cacheTag(PUBLISHED_QUIZZES_TAG);
   cacheLife({ revalidate: 30, expire: 60 });
 
-  return db
-    .select({
-      slug: quizSets.slug,
-      name: quizSets.name,
-      access: quizSets.access,
-      timeLimitMinutes: quizSets.timeLimitMinutes,
-      coverImage: quizSets.coverImage,
-      topic: quizSets.topic,
-    })
-    .from(quizSets)
-    .where(lte(quizSets.publishedAt, sql`now()`))
-    .orderBy(desc(quizSets.publishedAt), asc(quizSets.slug));
+  return (
+    db
+      .select({
+        id: quizSets.id,
+        slug: quizSets.slug,
+        name: quizSets.name,
+        access: quizSets.access,
+        timeLimitMinutes: quizSets.timeLimitMinutes,
+        coverImage: quizSets.coverImage,
+        topic: quizSets.topic,
+        isPublished: sql<boolean>`coalesce(${quizSets.publishedAt} <= now(), false)`,
+      })
+      .from(quizSets)
+      // .where(lte(quizSets.publishedAt, sql`now()`))
+      .orderBy(desc(quizSets.publishedAt), asc(quizSets.slug))
+  );
 }

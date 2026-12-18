@@ -1,5 +1,7 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import type { inferRouterOutputs } from "@trpc/server";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Clock, FileText, Lock, Play, X } from "lucide-react";
@@ -9,12 +11,14 @@ import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
 import { authClient } from "@/features/auth/client";
 import { playTapPop } from "@/lib/sound-effects";
 import type { PublicPracticeSetSummary } from "@/schema/quiz/types";
+import { useTRPC } from "@/trpc/client";
+import type { AppRouter } from "@/trpc/router";
 import { QuizCardCover } from "./quiz-card-cover";
 
 export function PracticeSetsList({
-  sets,
+  previewSet,
 }: {
-  sets: PublicPracticeSetSummary[];
+  previewSet: PublicPracticeSetSummary;
 }) {
   const [modalMounted, setModalMounted] = useState(false);
   const [modalStatus, setModalStatus] = useState<"closed" | "open" | "closing">(
@@ -101,91 +105,7 @@ export function PracticeSetsList({
 
   return (
     <>
-      {sets.length === 0 ? (
-        <div className="mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground">
-          No quizes yet.
-        </div>
-      ) : (
-        <ul
-          className={`mt-6 ${
-            sets.length === 1
-              ? "w-full max-w-[360px]"
-              : sets.length === 2
-                ? "grid max-w-[744px] gap-6 sm:grid-cols-2"
-                : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          }`}
-        >
-          {sets.map((set) => (
-            <li key={set.slug}>
-              <Link
-                href={`/quiz/${set.slug}`}
-                prefetch={true}
-                onClick={() => playTapPop()}
-                className="group relative flex min-h-[404px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white select-none shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-inset ring-white/20 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:min-h-[420px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10 motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                {/* Full-bleed cover artwork */}
-                <div className="absolute inset-0 overflow-hidden rounded-[30px]">
-                  <QuizCardCover slug={set.slug} coverImage={set.cover_image} />
-                </div>
-
-                {/* Upper sky zone: metadata pills + title & factual scoring */}
-                <div className="relative z-10 flex flex-col">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
-                      <Clock
-                        className="size-3.5 shrink-0 text-[#FFD08A]"
-                        strokeWidth={2.3}
-                      />
-                      {set.time_limit_minutes} min
-                    </span>
-
-                    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md">
-                      <FileText
-                        className="size-3.5 shrink-0 text-white/85"
-                        strokeWidth={2.1}
-                      />
-                      {set.questionCount}{" "}
-                      {set.questionCount === 1 ? "question" : "questions"}
-                    </span>
-                  </div>
-
-                  <div className="mt-6 text-left">
-                    <h2 className="max-w-full text-balance text-[27px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(12,10,36,0.22)] sm:text-[29px]">
-                      {set.name}
-                    </h2>
-                    <p className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/78 tabular-nums">
-                      <span>{set.questionCount * 2} marks</span>
-                      <span aria-hidden className="text-white/45">
-                        ·
-                      </span>
-                      <span>+2 / −0.67</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bottom full-width Start pill CTA */}
-                <div className="relative z-10">
-                  <span
-                    className={buttonVariants({
-                      variant: "cta",
-                      className:
-                        "btn-wipe-dark flex h-12 w-full gap-2 bg-[#FDFCFA] px-6 text-[15px] tracking-[-0.01em] text-[#141210] shadow-[0_8px_20px_-6px_rgba(10,8,28,0.38)] group-active:scale-[0.97]",
-                    })}
-                  >
-                    <ButtonWipeContent>
-                      <Play
-                        className="size-3.5 fill-current"
-                        strokeWidth={2.2}
-                      />
-                      <span>Start</span>
-                    </ButtonWipeContent>
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <QuizCatalog previewSet={previewSet} />
 
       {session?.user ? (
         <div className="mt-10 flex flex-col items-center gap-2 text-[13.5px] text-muted-foreground">
@@ -306,5 +226,186 @@ export function PracticeSetsList({
         </div>
       )}
     </>
+  );
+}
+
+type PublishedQuiz =
+  inferRouterOutputs<AppRouter>["quizzes"]["listPublished"][number];
+
+type CatalogCardProps =
+  | ({ kind: "published" } & PublishedQuiz)
+  | {
+      kind: "preview";
+      slug: string;
+      name: string;
+      coverImage: string | null;
+      timeLimitMinutes: number;
+      questionCount: number;
+    };
+
+const catalogNoticeClass =
+  "mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground";
+
+function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
+  const trpc = useTRPC();
+  const query = useQuery({
+    ...trpc.quizzes.listPublished.queryOptions(),
+    retry: false,
+  });
+
+  if (query.data) {
+    if (query.data.length === 0) {
+      return <p className={catalogNoticeClass}>No published quizzes yet.</p>;
+    }
+
+    return (
+      <ul
+        className={`mt-6 ${
+          query.data.length === 1
+            ? "w-full max-w-[360px]"
+            : query.data.length === 2
+              ? "grid max-w-[744px] gap-6 sm:grid-cols-2"
+              : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        }`}
+      >
+        {query.data.map((quiz) => (
+          <li key={quiz.slug}>
+            <CatalogCard kind="published" {...quiz} />
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (query.error?.data?.code === "SERVICE_UNAVAILABLE") {
+    return (
+      <div className="mt-6 w-full max-w-[360px]">
+        <CatalogCard
+          kind="preview"
+          slug={previewSet.slug}
+          name={previewSet.name}
+          coverImage={previewSet.cover_image ?? null}
+          timeLimitMinutes={previewSet.time_limit_minutes}
+          questionCount={previewSet.questionCount}
+        />
+      </div>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <div className={catalogNoticeClass}>
+        <p role="alert">Couldn’t load quizzes.</p>
+        <button
+          type="button"
+          onClick={() => void query.refetch()}
+          disabled={query.isFetching}
+          className={buttonVariants({ variant: "outline", className: "mt-3" })}
+        >
+          {query.isFetching ? "Retrying…" : "Try again"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <p role="status" className={catalogNoticeClass}>
+      Loading quizzes…
+    </p>
+  );
+}
+
+const cardClass =
+  "group relative flex min-h-[404px] flex-col justify-between overflow-hidden rounded-[30px] border border-black/[0.08] p-5 text-white shadow-[0_14px_36px_-12px_rgba(20,18,16,0.22),0_2px_6px_rgba(20,18,16,0.08)] ring-1 ring-white/20 ring-inset sm:min-h-[420px] dark:border-white/[0.10] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.62)] dark:ring-white/10";
+const pillClass =
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md";
+
+function CatalogCard(quiz: CatalogCardProps) {
+  const startHref =
+    quiz.kind === "preview"
+      ? `/quiz/${quiz.slug}`
+      : quiz.isPublished && quiz.access === "free"
+        ? `/${quiz.id}`
+        : null;
+
+  return (
+    <article className={`${cardClass} h-full`}>
+      <div className="absolute inset-0 overflow-hidden rounded-[30px]">
+        <QuizCardCover slug={quiz.slug} coverImage={quiz.coverImage} />
+      </div>
+      <div className="relative z-10 flex flex-col">
+        <div className="flex items-center justify-between gap-2">
+          {quiz.timeLimitMinutes !== null && (
+            <span className={pillClass}>
+              <Clock
+                className="size-3.5 shrink-0 text-[#FFD08A]"
+                strokeWidth={2.3}
+              />
+              {quiz.timeLimitMinutes} min
+            </span>
+          )}
+          {quiz.kind === "preview" ? (
+            <span className={pillClass}>
+              <FileText
+                className="size-3.5 shrink-0 text-white/85"
+                strokeWidth={2.1}
+              />
+              {quiz.questionCount}{" "}
+              {quiz.questionCount === 1 ? "question" : "questions"}
+            </span>
+          ) : (
+            quiz.access && (
+              <span className={`${pillClass} capitalize`}>{quiz.access}</span>
+            )
+          )}
+        </div>
+
+        <div className="mt-6 text-left">
+          <h2 className="max-w-full text-balance text-[27px] leading-[1.12] font-bold tracking-[-0.03em] text-white drop-shadow-[0_2px_10px_rgba(12,10,36,0.22)] sm:text-[29px]">
+            {quiz.name}
+          </h2>
+          {quiz.kind === "preview" ? (
+            <p className="mt-2 flex items-center gap-2 text-[13px] font-medium text-white/78 tabular-nums">
+              <span>Demo quiz</span>
+              <span aria-hidden className="text-white/45">
+                ·
+              </span>
+              <span>{quiz.questionCount * 2} marks</span>
+              <span aria-hidden className="text-white/45">
+                ·
+              </span>
+              <span>+2 / −0.67</span>
+            </p>
+          ) : (
+            quiz.topic && (
+              <p className="mt-2 text-[13px] font-medium text-white/78">
+                {quiz.topic}
+              </p>
+            )
+          )}
+        </div>
+      </div>
+      {startHref && (
+        <Link
+          href={startHref}
+          aria-label={`Start now: ${quiz.name}`}
+          onClick={() => playTapPop()}
+          className={buttonVariants({
+            variant: "cta",
+            className:
+              "btn-wipe-dark relative z-10 flex h-12 w-full gap-2 bg-[#FDFCFA] px-6 text-[15px] tracking-[-0.01em] text-[#141210] shadow-[0_8px_20px_-6px_rgba(10,8,28,0.38)] active:scale-[0.97]",
+          })}
+        >
+          <ButtonWipeContent>
+            <Play
+              aria-hidden
+              className="size-3.5 fill-current"
+              strokeWidth={2.2}
+            />
+            <span>Start now</span>
+          </ButtonWipeContent>
+        </Link>
+      )}
+    </article>
   );
 }

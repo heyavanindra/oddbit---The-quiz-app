@@ -7,11 +7,18 @@ const answerId = z
   .string("Use a non-blank ID.")
   .regex(/\S/, "Use a non-blank ID.");
 const answerEntries = z.array(
-  z.tuple([answerId, answerId.nullable()]),
+  z.tuple([
+    answerId,
+    z
+      .union([z.array(answerId), answerId.nullable()])
+      .transform((answer) =>
+        Array.isArray(answer) ? answer : answer === null ? [] : [answer],
+      ),
+  ]),
   "Answers must be an object.",
 );
 
-const submittedAnswersSchema = z
+export const submittedAnswersSchema = z
   .preprocess((value) => {
     if (!value || typeof value !== "object" || Array.isArray(value))
       return null;
@@ -19,7 +26,9 @@ const submittedAnswersSchema = z
     // Validate every key, including "__proto__", which Zod records discard.
     return Object.entries(value);
   }, answerEntries)
-  .transform((entries) => Object.fromEntries(entries));
+  .transform((entries) =>
+    Object.fromEntries(entries.filter(([, answer]) => answer.length > 0)),
+  );
 
 export const quizSessionSchema = z.strictObject({
   quizId: z

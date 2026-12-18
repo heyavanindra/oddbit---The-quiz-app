@@ -34,14 +34,17 @@ import { PracticeCoverBanner } from "./practice-cover-banner";
 import { PracticeQuizResults } from "./practice-quiz-results";
 import { PracticeQuizSkeleton } from "./practice-quiz-skeleton";
 import { useTheme } from "@/lib/preferences/use-theme";
-import type { PreviewQuiz, QuizSession } from "@/schema/quiz/types";
+import type {
+  GradedQuizResult,
+  QuizSession,
+  VersionedQuiz,
+} from "@/schema/quiz/types";
 import {
   createSession,
   loadSession,
   saveSession,
 } from "../client/session-storage";
 import { secondsLeft } from "../timing";
-import { gradePreviewQuiz } from "../client/grade-preview-quiz";
 import { useQuizTimer } from "../client/use-quiz-timer";
 import { QuizDialogs } from "./quiz-dialogs";
 import { QuizQuestion } from "./quiz-question";
@@ -88,17 +91,28 @@ function formatTimer(seconds: number): string {
 
 const subscribe = () => () => {};
 
-export function PracticeQuizPlayer({ quiz }: { quiz: PreviewQuiz }) {
+type QuizPlayerProps = {
+  quiz: VersionedQuiz;
+  gradeAttempt: (
+    session: QuizSession,
+  ) => GradedQuizResult | Promise<GradedQuizResult>;
+};
+
+export function PracticeQuizPlayer(props: QuizPlayerProps) {
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
-  return hydrated ? <QuizAttempt quiz={quiz} /> : <PracticeQuizSkeleton />;
+  return hydrated ? <QuizAttempt {...props} /> : <PracticeQuizSkeleton />;
 }
 
-function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
+function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
   const [session, setSession] = useState(() => loadSession(quiz));
+  const [gradeStatus, setGradeStatus] = useState<"idle" | "pending" | "failed">(
+    "idle",
+  );
+  const submitting = useRef(false);
   const [theme, setTheme] = useTheme();
   const [soundOn, setSoundEnabled] = useSound();
   const reducedMotion = Boolean(useReducedMotion());
@@ -114,15 +128,21 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
     setSession((prev) => ({ ...prev, ...patch }));
   }
 
-  function submit() {
+  async function submit() {
+    if (submitting.current || result) return;
+    submitting.current = true;
+    setGradeStatus("pending");
     setConfirmOpen(false);
     setPaletteOpen(false);
-    const now = Date.now();
-    setSession((previous) =>
-      previous.result
-        ? previous
-        : { ...previous, result: gradePreviewQuiz(quiz, previous, now) },
-    );
+    try {
+      const gradedResult = await gradeAttempt(session);
+      setSession((previous) => ({ ...previous, result: gradedResult }));
+      setGradeStatus("idle");
+    } catch {
+      setGradeStatus("failed");
+    } finally {
+      submitting.current = false;
+    }
   }
   const remainingSeconds = useQuizTimer(session, submit);
   const locked = remainingSeconds === 0;
@@ -148,7 +168,14 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
 
   const selectOption = useCallback(
     (optionId: string) => {
-      if (!question || result || locked || !secondsLeft(deadlineMs)) return;
+      if (
+        !question ||
+        result ||
+        locked ||
+        submitting.current ||
+        !secondsLeft(deadlineMs)
+      )
+        return;
       playTickSoft();
       try {
         navigator.vibrate?.(10);
@@ -156,10 +183,20 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
         // ignore haptic errors on unsupported browsers
       }
 
-      setSession((prev) => ({
-        ...prev,
-        answers: { ...prev.answers, [question.id]: optionId },
-      }));
+      setSession((prev) => {
+        const answers = { ...prev.answers };
+        const picked = answers[question.id] ?? [];
+        if (question.selectionMode !== "multiple") {
+          answers[question.id] = [optionId];
+        } else if (!picked.includes(optionId)) {
+          answers[question.id] = [...picked, optionId];
+        } else if (picked.length === 1) {
+          delete answers[question.id];
+        } else {
+          answers[question.id] = picked.filter((id) => id !== optionId);
+        }
+        return { ...prev, answers };
+      });
     },
     [question, result, locked, deadlineMs],
   );
@@ -233,7 +270,9 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
         return;
       }
 
-      const byLetter = question.options.find((o) => o.id.toUpperCase() === key);
+      const byLetter = /^[A-Z]$/.test(key)
+        ? question.options[key.charCodeAt(0) - 65]
+        : null;
       if (byLetter) {
         e.preventDefault();
         selectOption(byLetter.id);
@@ -251,11 +290,26 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
 
   const coverIllustration = resolveCoverIllustration(quiz.cover_image, quiz.id);
 
-  if (!result && locked) {
+  if (!result && (locked || gradeStatus !== "idle")) {
     return (
       <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
-        <h1 className="text-xl font-semibold">Time’s up</h1>
-        <p role="status">Scoring your answers…</p>
+        <h1 className="text-xl font-semibold">
+          {locked ? "Time’s up" : "Quiz submission"}
+        </h1>
+        {gradeStatus === "failed" ? (
+          <>
+            <p role="alert">Couldn’t score your answers.</p>
+            <button
+              type="button"
+              onClick={() => void submit()}
+              className="rounded-lg border border-border px-4 py-2 font-semibold"
+            >
+              Try again
+            </button>
+          </>
+        ) : (
+          <p role="status">Scoring your answers…</p>
+        )}
       </main>
     );
   }
@@ -607,7 +661,7 @@ function QuizAttempt({ quiz }: { quiz: PreviewQuiz }) {
                         <QuizQuestion
                           question={question}
                           theme={theme}
-                          answer={answers[question.id]}
+                          answer={answers[question.id] ?? []}
                           marked={markedSet.has(question.id)}
                           selectOption={selectOption}
                           toggleMark={toggleMark}

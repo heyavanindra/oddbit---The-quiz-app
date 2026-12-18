@@ -13,7 +13,7 @@ const text = z
     error: "Text cannot contain a null character.",
   });
 const nonBlank = text.min(1);
-const slug = z
+export const quizSlugSchema = z
   .string()
   .trim()
   .min(1)
@@ -80,7 +80,7 @@ const questionImportSchema = z
 export const quizImportSchema = z
   .object({
     name: nonBlank,
-    slug,
+    slug: quizSlugSchema,
     access: quizVisibilitySchema.exclude(["draft"]).nullable().default(null),
     publishedAt: z.iso.datetime({ offset: true }).nullable().default(null),
     timeLimitMinutes: quizTimeLimitSchema.optional(),

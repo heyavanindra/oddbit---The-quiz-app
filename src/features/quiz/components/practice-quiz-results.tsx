@@ -132,12 +132,14 @@ export function PracticeQuizResults({
 
         <ul className="space-y-3">
           {result.results.map((item, idx) => {
-            const selectedOption = item.options.find(
-              (o) => o.id === item.selected_option,
-            );
-            const correctOption = item.options.find(
-              (o) => o.id === item.correct_option,
-            );
+            const selectedOptions = item.options
+              .filter((option) => item.selectedOptionIds.includes(option.id))
+              .map((option) => option.label)
+              .join("; ");
+            const correctOptions = item.options
+              .filter((option) => item.correctOptionIds.includes(option.id))
+              .map((option) => option.label)
+              .join("; ");
 
             return (
               <li
@@ -229,10 +231,9 @@ export function PracticeQuizResults({
                     </p>
 
                     <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
-                      {item.outcome === "wrong" && selectedOption && (
+                      {item.outcome === "wrong" && selectedOptions && (
                         <span className="text-incorrect-foreground line-through">
-                          Your answer: {selectedOption.id}.{" "}
-                          {selectedOption.label}
+                          Your answer: {selectedOptions}
                         </span>
                       )}
                       {item.outcome === "skipped" && (
@@ -240,9 +241,9 @@ export function PracticeQuizResults({
                           Your answer: Skipped
                         </span>
                       )}
-                      {correctOption && (
+                      {correctOptions && (
                         <span className="font-semibold text-correct-foreground">
-                          Answer: {correctOption.id}. {correctOption.label}
+                          Answer: {correctOptions}
                         </span>
                       )}
                     </div>

@@ -21,6 +21,7 @@ export interface QuestionPair {
 
 export interface PublicPracticeQuestion {
   id: string;
+  selectionMode?: "single" | "multiple";
   type: PracticeQuestionType;
   topic: string;
   static_or_news: StaticOrNews;

@@ -16,13 +16,14 @@ export function QuizQuestion({
 }: {
   question: PublicPracticeQuestion;
   theme: "light" | "dark";
-  answer: string | null | undefined;
+  answer: string[];
   marked: boolean;
   selectOption: (id: string) => void;
   toggleMark: () => void;
   clearCurrent: () => void;
   handleSkip: () => void;
 }) {
+  const multiple = question.selectionMode === "multiple";
   return (
     <>
       <h2 className="text-[19px] leading-[1.34] font-semibold tracking-[-0.02em] text-foreground sm:text-[21px] lg:text-[22px] lg:leading-[1.35]">
@@ -76,11 +77,15 @@ export function QuizQuestion({
         )}
 
       <p className="mt-5 mb-2 text-[13px] text-muted-foreground lg:mt-5">
-        Select one answer
+        {multiple ? "Select all correct answers" : "Select one answer"}
       </p>
-      <div role="radiogroup" aria-label="Options" className="space-y-2">
+      <div
+        role={multiple ? "group" : "radiogroup"}
+        aria-label="Options"
+        className="space-y-2"
+      >
         {question.options.map((opt, idx) => {
-          const isPicked = answer === opt.id;
+          const isPicked = answer.includes(opt.id);
           return (
             <div
               key={opt.id}
@@ -94,6 +99,7 @@ export function QuizQuestion({
                 index={idx}
                 label={opt.label}
                 state={isPicked ? "selected" : "idle"}
+                multiple={multiple}
                 compact
                 onSelect={() => selectOption(opt.id)}
               />
@@ -121,7 +127,7 @@ export function QuizQuestion({
         </button>
 
         <div className="flex items-center gap-3">
-          {Boolean(answer) && (
+          {answer.length > 0 && (
             <button
               type="button"
               onClick={clearCurrent}

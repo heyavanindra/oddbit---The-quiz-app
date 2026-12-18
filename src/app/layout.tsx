@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { GoeistSans } from "goeist/font/sans";
 import { ThemeProvider } from "next-themes";
 import { HighlighterFilter } from "@/components/ui/highlighter-filter";
@@ -33,6 +34,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${GoeistSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {process.env.NODE_ENV === "development" && (
+          <Script
+            src="https://unpkg.com/react-grab@0.2.0/dist/index.global.js"
+            crossOrigin="anonymous"
+            strategy="beforeInteractive"
+          />
+        )}
+      </head>
       <body className="min-h-full flex flex-col">
         <HighlighterFilter />
 

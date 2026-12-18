@@ -1,7 +1,39 @@
+import { z } from "zod";
+import {
+  gradedQuestionSchema,
+  gradedQuizResultSchema,
+} from "@/schema/quiz/result.schema";
 import { quizSessionSchema } from "@/schema/quiz/session.schema";
 import type { QuizSession, VersionedQuiz } from "@/schema/quiz/types";
 
 const SESSION_PREFIX = "oddbit:practice-quiz:";
+
+const storedOptionIdsSchema = z.union([
+  z.array(z.string()),
+  z.string().transform((optionId) => [optionId]),
+]);
+
+const legacyStoredQuestionSchema = gradedQuestionSchema
+  .omit({ selectedOptionIds: true, correctOptionIds: true })
+  .extend({
+    selected_option: storedOptionIdsSchema.or(z.null().transform(() => [])),
+    correct_option: storedOptionIdsSchema,
+  })
+  .transform(({ selected_option, correct_option, ...question }) => ({
+    ...question,
+    selectedOptionIds: selected_option,
+    correctOptionIds: correct_option,
+  }));
+
+const storedSessionSchema = quizSessionSchema.extend({
+  result: gradedQuizResultSchema
+    .or(
+      gradedQuizResultSchema.extend({
+        results: z.array(legacyStoredQuestionSchema),
+      }),
+    )
+    .nullable(),
+});
 
 export function createSession(
   quiz: VersionedQuiz,
@@ -20,7 +52,7 @@ export function createSession(
 }
 
 export function restoreSession(quiz: VersionedQuiz, value: unknown) {
-  const parsed = quizSessionSchema.safeParse(value);
+  const parsed = storedSessionSchema.safeParse(value);
   if (!parsed.success) return null;
   const session = parsed.data;
   if (session.quizId !== quiz.id || session.revision !== quiz.revision)
@@ -39,7 +71,9 @@ export function restoreSession(quiz: VersionedQuiz, value: unknown) {
     const question = questions.get(id);
     if (
       !question ||
-      (answer !== null && !question.options.some((o) => o.id === answer))
+      (question.selectionMode !== "multiple" && answer.length > 1) ||
+      new Set(answer).size !== answer.length ||
+      answer.some((id) => !question.options.some((option) => option.id === id))
     )
       return null;
   }

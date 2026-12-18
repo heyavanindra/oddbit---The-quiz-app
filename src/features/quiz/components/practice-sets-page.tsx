@@ -11,7 +11,7 @@ export default function QuizesPage() {
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.03em] text-foreground sm:text-[34px]">
           Quizes
         </h1>
-        <PracticeSetsList sets={[previewQuizSummary]} />
+        <PracticeSetsList previewSet={previewQuizSummary} />
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PracticeQuizPlayer } from "@/features/quiz/components/practice-quiz-player";
+import { PreviewQuizPlayer } from "@/features/quiz/components/preview-quiz-player";
 import { previewQuiz } from "@/features/quiz/preview-quiz";
 
 export const metadata: Metadata = {
@@ -19,5 +19,5 @@ export default async function PracticeQuizDetailPage({
   const { slug } = await params;
   if (slug !== previewQuiz.id) notFound();
 
-  return <PracticeQuizPlayer key={previewQuiz.revision} quiz={previewQuiz} />;
+  return <PreviewQuizPlayer key={previewQuiz.revision} quiz={previewQuiz} />;
 }

@@ -37,6 +37,7 @@ export function HighlighterOptionRow({
   state,
   disabled = false,
   compact = false,
+  multiple = false,
   onSelect,
 }: {
   index: number;
@@ -44,6 +45,7 @@ export function HighlighterOptionRow({
   state: OptionVisualState;
   disabled?: boolean;
   compact?: boolean;
+  multiple?: boolean;
   onSelect: () => void;
 }) {
   const reducedMotion = Boolean(useReducedMotion());
@@ -69,7 +71,7 @@ export function HighlighterOptionRow({
   return (
     <motion.button
       type="button"
-      role="radio"
+      role={multiple ? "checkbox" : "radio"}
       aria-checked={isSelected || isWrong || (isCorrect && disabled)}
       disabled={disabled}
       onClick={onSelect}
