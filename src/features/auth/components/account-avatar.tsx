@@ -2,7 +2,7 @@
 
 import { Avatar } from "@base-ui/react/avatar";
 import { Menu } from "@base-ui/react/menu";
-import { LogOut, Shield, User, X } from "lucide-react";
+import { History, LogOut, Shield, User, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -182,6 +182,18 @@ export function AccountAvatar({
               </div>
 
               <Menu.Separator className="my-1 h-px bg-border" />
+
+              <Menu.LinkItem
+                render={<Link href="/submissions" />}
+                closeOnClick
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13.5px] font-medium text-foreground outline-none transition-colors data-[highlighted]:bg-secondary"
+              >
+                <History
+                  className="size-4 shrink-0 text-muted-foreground"
+                  strokeWidth={2}
+                />
+                <span>Submissions</span>
+              </Menu.LinkItem>
 
               {hasAdminAccess(user) && (
                 <Menu.LinkItem

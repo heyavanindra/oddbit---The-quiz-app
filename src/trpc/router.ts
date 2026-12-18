@@ -14,6 +14,7 @@ import {
 } from "@/features/quiz/server/list-published-quizzes";
 import {
   listQuizContent,
+  quizContentTag,
   readQuizContent,
 } from "@/features/quiz/server/list-quiz-content";
 import { toPracticeQuestion } from "@/features/quiz/to-practice-question";
@@ -80,14 +81,13 @@ export const appRouter = t.router({
     getContent: t.procedure
       .input(quizContentInputSchema)
       .query(async ({ input }) => {
-        if (!db) {
+        const quiz = await listQuizContent(input);
+        if (quiz === undefined) {
           throw new TRPCError({
             code: "SERVICE_UNAVAILABLE",
             message: "Quiz content is unavailable.",
           });
         }
-
-        const quiz = await listQuizContent(db, input);
         if (!quiz) {
           throw new TRPCError({
             code: "NOT_FOUND",
@@ -167,6 +167,8 @@ export const appRouter = t.router({
         }
         if (input.publishedAt && Date.parse(input.publishedAt) <= Date.now()) {
           revalidateTag(PUBLISHED_QUIZZES_TAG, { expire: 0 });
+          revalidateTag(quizContentTag(quiz.id), { expire: 0 });
+          revalidateTag(quizContentTag(quiz.slug), { expire: 0 });
         }
 
         return quiz;

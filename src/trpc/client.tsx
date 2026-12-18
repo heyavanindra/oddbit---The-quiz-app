@@ -14,10 +14,20 @@ export { useTRPC };
 
 let browserQueryClient: QueryClient | undefined;
 
-function getQueryClient() {
-  if (typeof window === "undefined") return new QueryClient();
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30 * 1000,
+      },
+    },
+  });
+}
 
-  browserQueryClient ??= new QueryClient();
+function getQueryClient() {
+  if (typeof window === "undefined") return makeQueryClient();
+
+  browserQueryClient ??= makeQueryClient();
   return browserQueryClient;
 }
 

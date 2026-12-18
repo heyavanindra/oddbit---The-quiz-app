@@ -19,7 +19,11 @@ export function LiveAdminDashboard({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const quizzes = useQuery(
-    trpc.quizzes.listAdmin.queryOptions(undefined, { gcTime: 0, retry: false }),
+    trpc.quizzes.listAdmin.queryOptions(undefined, {
+      gcTime: 0,
+      retry: false,
+      staleTime: 0,
+    }),
   );
   const createQuiz = useMutation(
     trpc.quizzes.create.mutationOptions({

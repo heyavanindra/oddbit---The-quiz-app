@@ -1,28 +1,43 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import type { inferRouterOutputs } from "@trpc/server";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { useTRPC } from "@/trpc/client";
+import type { AppRouter } from "@/trpc/router";
 import { elapsedSeconds } from "../timing";
 import { toPracticeQuestion } from "../to-practice-question";
 import PracticeQuizLoading from "./practice-quiz-loading";
 import { PracticeQuizPlayer } from "./practice-quiz-player";
 
-export function LiveQuizPlayer({ quizId }: { quizId: string }) {
+type QuizContent = inferRouterOutputs<AppRouter>["quizzes"]["getContent"];
+
+export function LiveQuizPlayer({
+  quizId,
+  initialContent,
+}: {
+  quizId: string;
+  initialContent?: QuizContent | null;
+}) {
   const trpc = useTRPC();
+  const hasInitialContent = initialContent !== undefined;
   const query = useQuery({
     ...trpc.quizzes.getContent.queryOptions({ id: quizId }),
+    enabled: !hasInitialContent,
     retry: false,
+    staleTime: 5 * 60 * 1000,
   });
   const grade = useMutation(trpc.quizzes.grade.mutationOptions());
 
-  if (query.isPending) return <PracticeQuizLoading />;
+  if (!hasInitialContent && query.isPending) return <PracticeQuizLoading />;
 
-  const content = query.data;
+  const content = hasInitialContent ? initialContent : query.data;
   if (!content || content.questions.length === 0) {
     const unavailable =
-      query.error?.data?.code === "NOT_FOUND" || Boolean(content);
+      initialContent === null ||
+      query.error?.data?.code === "NOT_FOUND" ||
+      Boolean(content);
     return (
       <main className="mx-auto grid min-h-dvh max-w-md place-content-center gap-4 px-6 text-center">
         <h1 className="text-xl font-semibold">

@@ -208,6 +208,7 @@ function CatalogCard(quiz: CatalogCardProps) {
       {startHref && (
         <Link
           href={startHref}
+          prefetch={true}
           aria-label={`Start now: ${quiz.name}`}
           onClick={() => playTapPop()}
           className={buttonVariants({
