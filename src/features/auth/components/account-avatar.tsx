@@ -2,15 +2,12 @@
 
 import { Avatar } from "@base-ui/react/avatar";
 import { Menu } from "@base-ui/react/menu";
-import { History, LogOut, Shield, User, X } from "lucide-react";
+import { History, LogOut, Shield, User } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { LogoMark } from "@/components/brand/logo";
+import { useState } from "react";
 import { hasAdminAccess } from "@/features/auth/admin-access";
 import { authClient } from "@/features/auth/client";
-import { GoogleIcon } from "@/features/auth/components/google-icon";
-import { clearQuizSessions } from "@/features/quiz/client/session-storage";
+import { GoogleSignInModal } from "@/features/auth/components/google-sign-in-modal";
 import { playTapPop, playTickSoft } from "@/lib/sound-effects";
 
 function getInitials(
@@ -46,74 +43,9 @@ export function AccountAvatar({
   const user = session?.user;
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [modalMounted, setModalMounted] = useState(false);
-  const [modalStatus, setModalStatus] = useState<"closed" | "open" | "closing">(
-    "closed",
-  );
+  const [loginOpen, setLoginOpen] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
-
-  const openLoginModal = useCallback(() => {
-    playTapPop();
-    setAuthError(null);
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-    setModalMounted(true);
-    setModalStatus("closed");
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setModalStatus("open");
-      });
-    });
-  }, []);
-
-  const closeLoginModal = useCallback(() => {
-    setModalStatus("closing");
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-    }
-    closeTimerRef.current = window.setTimeout(() => {
-      setModalMounted(false);
-      setModalStatus("closed");
-      closeTimerRef.current = null;
-    }, 150);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!modalMounted || user) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeLoginModal();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalMounted, user, closeLoginModal]);
-
-  async function signIn() {
-    setAuthBusy(true);
-    setAuthError(null);
-    try {
-      const { error } = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: new URL(callbackPath, window.location.origin).href,
-      });
-      if (error) setAuthError("Couldn’t sign in with Google. Try again.");
-    } catch {
-      setAuthError("Couldn’t sign in with Google. Try again.");
-    } finally {
-      setAuthBusy(false);
-    }
-  }
 
   async function handleSignOut() {
     setAuthBusy(true);
@@ -124,10 +56,8 @@ export function AccountAvatar({
         setAuthError("Couldn’t sign out. Try again.");
         return;
       }
-      clearQuizSessions();
       setMenuOpen(false);
-      setModalMounted(false);
-      setModalStatus("closed");
+      setLoginOpen(false);
     } catch {
       setAuthError("Couldn’t sign out. Try again.");
     } finally {
@@ -241,7 +171,10 @@ export function AccountAvatar({
     <>
       <button
         type="button"
-        onClick={openLoginModal}
+        onClick={() => {
+          playTapPop();
+          setLoginOpen(true);
+        }}
         disabled={loadingSession}
         aria-label="Log in"
         className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:opacity-85 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-70"
@@ -252,79 +185,11 @@ export function AccountAvatar({
         />
       </button>
 
-      {modalMounted &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            onClick={closeLoginModal}
-            className={`t-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px] ${
-              modalStatus === "open"
-                ? "is-open"
-                : modalStatus === "closing"
-                  ? "is-closing"
-                  : ""
-            }`}
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="login-modal-title"
-              onClick={(e) => e.stopPropagation()}
-              className={`t-modal w-full max-w-[380px] rounded-[24px] border border-border bg-card p-6 text-foreground shadow-[var(--shadow-popover)] ${
-                modalStatus === "open"
-                  ? "is-open"
-                  : modalStatus === "closing"
-                    ? "is-closing"
-                    : ""
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <LogoMark className="size-6 text-foreground" />
-                  <h2
-                    id="login-modal-title"
-                    className="text-[18px] font-bold tracking-[-0.02em]"
-                  >
-                    Log in
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={closeLoginModal}
-                  aria-label="Close"
-                  className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground active:scale-95"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-
-              <p className="mt-2.5 text-[14px] leading-relaxed text-muted-foreground">
-                Sign in to your Oddbit account.
-              </p>
-
-              <button
-                type="button"
-                disabled={authBusy}
-                onClick={() => void signIn()}
-                className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-border bg-background px-4 text-[14.5px] font-semibold text-foreground transition-[background-color,border-color,transform] duration-150 hover:border-foreground/30 hover:bg-secondary/60 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <GoogleIcon className="size-4.5 shrink-0" />
-                <span>{authBusy ? "Signing in…" : "Continue with Google"}</span>
-              </button>
-
-              {authError && (
-                <p
-                  role="alert"
-                  className="mt-3 text-center text-[13px] text-incorrect-foreground"
-                >
-                  {authError}
-                </p>
-              )}
-            </div>
-          </div>,
-          document.body,
-        )}
+      <GoogleSignInModal
+        isOpen={loginOpen}
+        onOpenChange={setLoginOpen}
+        callbackPath={callbackPath}
+      />
     </>
   );
 }

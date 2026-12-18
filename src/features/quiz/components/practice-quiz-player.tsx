@@ -27,7 +27,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
-import { authClient } from "@/features/auth/client";
 import { resolveCoverIllustration } from "@/features/quiz/covers";
 import { playTapPop, playTickSoft } from "@/lib/sound-effects";
 import { useSound } from "@/lib/preferences/sound";
@@ -40,13 +39,7 @@ import type {
   QuizSession,
   VersionedQuiz,
 } from "@/schema/quiz/types";
-import {
-  createSession,
-  loadSession,
-  quizSessionScope,
-  saveSession,
-  type QuizSessionScope,
-} from "../client/session-storage";
+import { createSession } from "../client/create-session";
 import { secondsLeft } from "../timing";
 import { useQuizTimer } from "../client/use-quiz-timer";
 import { QuizDialogs } from "./quiz-dialogs";
@@ -98,7 +91,7 @@ type QuizPlayerProps = {
   quiz: VersionedQuiz;
   gradeAttempt: (
     session: QuizSession,
-  ) => GradedQuizResult | Promise<GradedQuizResult>;
+  ) => GradedQuizResult | null | Promise<GradedQuizResult | null>;
 };
 
 export function PracticeQuizPlayer(props: QuizPlayerProps) {
@@ -107,40 +100,14 @@ export function PracticeQuizPlayer(props: QuizPlayerProps) {
     () => true,
     () => false,
   );
-  const { data: authSession, isPending: authPending } = authClient.useSession();
-  const [resolvedScope, setResolvedScope] = useState<QuizSessionScope | null>(
-    null,
-  );
-  const liveScope = authPending
-    ? null
-    : quizSessionScope(authSession?.user?.id);
-  if (liveScope !== null && liveScope !== resolvedScope) {
-    setResolvedScope(liveScope);
-  }
-  const storageScope = liveScope ?? resolvedScope;
-
-  if (!hydrated || storageScope === null) {
-    return <PracticeQuizSkeleton />;
-  }
-
-  return (
-    <QuizAttempt
-      key={`${props.quiz.id}:${storageScope}`}
-      {...props}
-      storageScope={storageScope}
-    />
-  );
+  return hydrated ? <QuizAttempt {...props} /> : <PracticeQuizSkeleton />;
 }
 
-function QuizAttempt({
-  quiz,
-  gradeAttempt,
-  storageScope,
-}: QuizPlayerProps & { storageScope: QuizSessionScope }) {
-  const [session, setSession] = useState(() => loadSession(quiz, storageScope));
-  const [gradeStatus, setGradeStatus] = useState<"idle" | "pending" | "failed">(
-    "idle",
-  );
+function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
+  const [session, setSession] = useState(() => createSession(quiz));
+  const [gradeStatus, setGradeStatus] = useState<
+    "idle" | "pending" | "redirecting" | "failed"
+  >("idle");
   const submitting = useRef(false);
   const [theme, setTheme] = useTheme();
   const [soundOn, setSoundEnabled] = useSound();
@@ -152,28 +119,35 @@ function QuizAttempt({
   const questionScrollRef = useRef<HTMLDivElement>(null);
 
   const { currentIndex, answers, markedIds, result, deadlineMs } = session;
-  useEffect(() => saveSession(session, storageScope), [session, storageScope]);
   function update(patch: Partial<QuizSession>) {
     setSession((prev) => ({ ...prev, ...patch }));
   }
 
   async function submit() {
-    if (submitting.current || result) return;
+    if (submitting.current || result || gradeStatus === "redirecting") return;
     submitting.current = true;
     setGradeStatus("pending");
     setConfirmOpen(false);
     setPaletteOpen(false);
     try {
       const gradedResult = await gradeAttempt(session);
-      setSession((previous) => ({ ...previous, result: gradedResult }));
-      setGradeStatus("idle");
+      if (gradedResult) {
+        setSession((previous) => ({ ...previous, result: gradedResult }));
+        setGradeStatus("idle");
+        submitting.current = false;
+      } else {
+        setGradeStatus("redirecting");
+      }
     } catch {
       setGradeStatus("failed");
-    } finally {
       submitting.current = false;
     }
   }
-  const remainingSeconds = useQuizTimer(session, submit);
+  const remainingSeconds = useQuizTimer(
+    session,
+    submit,
+    gradeStatus === "redirecting",
+  );
   const locked = remainingSeconds === 0;
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
@@ -323,7 +297,11 @@ function QuizAttempt({
     return (
       <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
         <h1 className="text-xl font-semibold">
-          {locked ? "Time’s up" : "Quiz submission"}
+          {gradeStatus === "redirecting"
+            ? "Quiz submitted"
+            : locked
+              ? "Time’s up"
+              : "Quiz submission"}
         </h1>
         {gradeStatus === "failed" ? (
           <>
@@ -336,6 +314,8 @@ function QuizAttempt({
               Try again
             </button>
           </>
+        ) : gradeStatus === "redirecting" ? (
+          <p role="status">Opening submission…</p>
         ) : (
           <p role="status">Scoring your answers…</p>
         )}

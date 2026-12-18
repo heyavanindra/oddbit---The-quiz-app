@@ -2,7 +2,11 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { secondsLeft } from "../timing";
 import type { QuizSession } from "@/schema/quiz/types";
 
-export function useQuizTimer(session: QuizSession, onExpire: () => void) {
+export function useQuizTimer(
+  session: QuizSession,
+  onExpire: () => void,
+  stopped = false,
+) {
   const { deadlineMs, result } = session;
   const [clock, setClock] = useState(() => ({
     deadlineMs,
@@ -11,7 +15,7 @@ export function useQuizTimer(session: QuizSession, onExpire: () => void) {
   const expire = useEffectEvent(onExpire);
 
   useEffect(() => {
-    if (result) return;
+    if (result || stopped) return;
     function tick() {
       const left = secondsLeft(deadlineMs);
       setClock((prev) =>
@@ -25,7 +29,7 @@ export function useQuizTimer(session: QuizSession, onExpire: () => void) {
     }
     const timer = window.setInterval(tick, 250);
     return () => window.clearInterval(timer);
-  }, [deadlineMs, result]);
+  }, [deadlineMs, result, stopped]);
 
   return clock.deadlineMs === deadlineMs
     ? clock.left

@@ -8,7 +8,11 @@ import { playTickSoft } from "@/lib/sound-effects";
 import { useSound } from "@/lib/preferences/sound";
 import { useTheme } from "@/lib/preferences/use-theme";
 
-export function PracticeSetsHeader() {
+export function PracticeSetsHeader({
+  callbackPath = "/quizes",
+}: {
+  callbackPath?: string;
+} = {}) {
   const [theme, setTheme] = useTheme();
   const [soundOn, setSoundEnabled] = useSound();
 
@@ -64,7 +68,7 @@ export function PracticeSetsHeader() {
             )}
           </button>
 
-          <AccountAvatar />
+          <AccountAvatar callbackPath={callbackPath} />
         </div>
       </div>
     </header>

@@ -1,16 +1,11 @@
 "use client";
 
+import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { Volume2, VolumeX } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { playTickSoft } from "@/lib/sound-effects";
+import { AccountAvatar } from "@/features/auth/components/account-avatar";
 import { useSound } from "@/lib/preferences/sound";
-
-const THEME_OPTIONS = [
-  { id: "light", label: "Day" },
-  { id: "dark", label: "Night" },
-] as const;
+import { playTickSoft } from "@/lib/sound-effects";
 
 export function TopNav({
   theme,
@@ -21,98 +16,60 @@ export function TopNav({
 }) {
   const [soundOn, setSoundEnabled] = useSound();
 
-  function handleTheme(next: "light" | "dark") {
-    if (next === theme) return;
+  function toggleTheme() {
     playTickSoft();
-    onThemeChange(next);
+    onThemeChange(theme === "dark" ? "light" : "dark");
   }
 
-  function handleSound() {
-    setSoundEnabled(!soundOn);
-    if (!soundOn) playTickSoft();
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    if (next) playTickSoft();
   }
 
   return (
-    <header className="w-full">
-      <div className="mx-auto flex h-16 w-full max-w-[1040px] items-center justify-between px-4 sm:px-8">
-        {/* Real Oddbit brand lockup */}
+    <header className="pointer-events-none sticky top-0 z-30 w-full px-3 py-3 sm:px-6 sm:py-4">
+      <div className="pointer-events-auto mx-auto flex h-[56px] w-full max-w-[1040px] items-center justify-between gap-2 rounded-[20px] border border-border bg-card/90 px-3 shadow-[var(--shadow-capsule)] backdrop-blur-md sm:h-[60px] sm:rounded-[22px] sm:px-4 dark:bg-card/88 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.65)]">
         <Link
           href="/"
-          className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           aria-label="Oddbit home"
+          className="inline-flex shrink-0 items-center rounded-xl pl-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <Logo aria-hidden />
         </Link>
 
-        {/* Navigation links + tactile controls */}
-        <div className="flex items-center gap-3 sm:gap-6">
-          <nav
-            aria-label="Primary"
-            className="flex items-center gap-5 sm:gap-6"
-          >
-            <Link
-              href="/quizes"
-              className="text-[14px] font-semibold text-foreground transition-colors duration-150 hover:text-ink-accent"
-            >
-              Start quiz
-            </Link>
-          </nav>
-
-          {/* Segmented Day / Night pill powered by motion layoutId spring */}
-          <div
-            role="group"
-            aria-label="Color theme"
-            className="inline-flex h-[34px] items-center rounded-full bg-secondary p-[3px]"
-          >
-            {THEME_OPTIONS.map((opt) => {
-              const active = theme === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => handleTheme(opt.id)}
-                  aria-pressed={active}
-                  className={`relative w-[52px] cursor-pointer rounded-full py-1 text-center text-[12.5px] leading-none transition-colors duration-150 ${
-                    active
-                      ? "font-semibold text-foreground"
-                      : "font-medium text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="oddbit-theme-thumb"
-                      transition={{
-                        type: "spring",
-                        stiffness: 520,
-                        damping: 36,
-                      }}
-                      style={{ boxShadow: "var(--shadow-thumb)" }}
-                      className="absolute inset-0 rounded-full bg-card"
-                    />
-                  )}
-                  <span className="relative z-10">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Circular sound toggle (Tailwind press feedback) */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={handleSound}
-            aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:opacity-85 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {theme === "dark" ? (
+              <Sun className="size-[15px]" strokeWidth={2} />
+            ) : (
+              <Moon className="size-[15px]" strokeWidth={2} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute" : "Unmute"}
             aria-pressed={soundOn}
-            className="inline-flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-transform duration-150 hover:opacity-85 active:scale-95"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-transform hover:opacity-85 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {soundOn ? (
-              <Volume2 className="size-[16px]" strokeWidth={1.9} />
+              <Volume2 className="size-[15px]" strokeWidth={2} />
             ) : (
               <VolumeX
-                className="size-[16px] text-muted-foreground"
-                strokeWidth={1.9}
+                className="size-[15px] text-muted-foreground"
+                strokeWidth={2}
               />
             )}
           </button>
+
+          <AccountAvatar callbackPath="/" />
         </div>
       </div>
     </header>

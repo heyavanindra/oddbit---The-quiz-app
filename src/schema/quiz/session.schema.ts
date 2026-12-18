@@ -31,6 +31,7 @@ export const submittedAnswersSchema = z
   );
 
 export const quizSessionSchema = z.strictObject({
+  attemptId: z.uuid(),
   quizId: z
     .string("Enter a valid quiz ID.")
     .trim()

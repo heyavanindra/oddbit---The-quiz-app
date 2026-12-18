@@ -9,7 +9,7 @@ import type { GradedQuizResult } from "@/schema/quiz/types";
 
 interface SubmittedQuizAttempt {
   attemptId: string;
-  userId: string | null;
+  userId: string;
   startedAt: Date;
   result: GradedQuizResult;
 }
