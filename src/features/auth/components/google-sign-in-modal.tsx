@@ -55,7 +55,7 @@ export function GoogleSignInModal({
       isOpen={trigger ? undefined : isOpen}
       onOpenChange={trigger ? undefined : handleOpenChange}
     >
-      <Modal.Container>
+      <Modal.Container placement="center">
         <Modal.Dialog className="border border-border bg-card text-foreground shadow-[var(--shadow-popover)] sm:max-w-[360px]">
           <Modal.CloseTrigger className="bg-secondary text-muted-foreground hover:text-foreground" />
           <Modal.Header>

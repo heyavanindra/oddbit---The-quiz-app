@@ -6,17 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
 import { authClient } from "@/features/auth/client";
 import { GoogleSignInModal } from "@/features/auth/components/google-sign-in-modal";
-import { playTapPop } from "@/lib/sound-effects";
 import { useTRPC } from "@/trpc/client";
 import type { AppRouter } from "@/trpc/router";
 import { elapsedSeconds } from "../timing";
 import { toPracticeQuestion } from "../to-practice-question";
 import PracticeQuizLoading from "./practice-quiz-loading";
 import { PracticeQuizPlayer } from "./practice-quiz-player";
-import { PracticeSetsHeader } from "./practice-sets-header";
 
 type QuizContent = inferRouterOutputs<AppRouter>["quizzes"]["getContent"];
 
@@ -27,64 +24,25 @@ function QuizSignInGate({
   quizId: string;
   quizTitle: string;
 }) {
-  const [signInOpen, setSignInOpen] = useState(false);
+  const router = useRouter();
+  const [open, setOpen] = useState(true);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <PracticeSetsHeader callbackPath={`/${quizId}`} />
-
-      <main className="mx-auto flex w-full max-w-[540px] flex-1 flex-col justify-center px-4 py-12 sm:px-6">
-        <section className="rounded-[24px] border border-border bg-card p-6 shadow-[var(--shadow-capsule)] sm:p-8">
-          <p className="text-[12.5px] font-semibold text-muted-foreground">
-            {quizTitle}
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-foreground">
-            Sign in to start
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Sign in to take this quiz and save your submission.
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                playTapPop();
-                setSignInOpen(true);
-              }}
-              className={buttonVariants({
-                variant: "cta",
-                className:
-                  "h-11 cursor-pointer gap-2.5 px-5 text-[14.5px] active:scale-[0.97]",
-              })}
-            >
-              <ButtonWipeContent>
-                <span>Sign in</span>
-              </ButtonWipeContent>
-            </button>
-
-            <Link
-              href="/quizes"
-              onClick={() => playTapPop()}
-              className={buttonVariants({
-                variant: "outline",
-                className: "h-11 rounded-full px-5 text-[14.5px] font-semibold",
-              })}
-            >
-              Quizes
-            </Link>
-          </div>
-        </section>
-      </main>
-
+    <>
+      <PracticeQuizLoading />
       <GoogleSignInModal
-        isOpen={signInOpen}
-        onOpenChange={setSignInOpen}
+        isOpen={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) {
+            router.replace("/quizes");
+          }
+        }}
         callbackPath={`/${quizId}`}
         heading="Sign in to start"
         description={`Continue with Google to take ${quizTitle} and save your submission.`}
       />
-    </div>
+    </>
   );
 }
 

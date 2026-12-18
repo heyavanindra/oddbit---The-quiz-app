@@ -8,6 +8,7 @@ import { Clock, FileText, Play } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
 import { authClient } from "@/features/auth/client";
+import { GoogleSignInModal } from "@/features/auth/components/google-sign-in-modal";
 import { playTapPop } from "@/lib/sound-effects";
 import type { PublicPracticeSetSummary } from "@/schema/quiz/types";
 import { useTRPC } from "@/trpc/client";
@@ -26,7 +27,7 @@ export function PracticeSetsList({
 type PublishedQuiz =
   inferRouterOutputs<AppRouter>["quizzes"]["listPublished"][number];
 
-type CatalogCardProps =
+type CatalogCardProps = (
   | ({ kind: "published" } & PublishedQuiz)
   | {
       kind: "preview";
@@ -35,7 +36,8 @@ type CatalogCardProps =
       coverImage: string | null;
       timeLimitMinutes: number;
       questionCount: number;
-    };
+    }
+) & { onRequireSignIn?: () => void };
 
 const catalogNoticeClass =
   "mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground";
@@ -58,11 +60,16 @@ function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
     error: sessionError,
   } = authClient.useSession();
   const [sessionResolved, setSessionResolved] = useState(false);
+  const [signInTarget, setSignInTarget] = useState<{
+    quizId: string;
+    quizName: string;
+  } | null>(null);
 
   if (!loadingSession && !sessionResolved) {
     setSessionResolved(true);
   }
 
+  const requireSignIn = sessionResolved && !session?.user;
   const showSignInCard = sessionResolved && !session?.user && !sessionError;
 
   if (query.data) {
@@ -73,18 +80,46 @@ function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
     const totalCards = query.data.length + (showSignInCard ? 1 : 0);
 
     return (
-      <ul className={catalogGridClass(totalCards)}>
-        {query.data.map((quiz) => (
-          <li key={quiz.slug}>
-            <CatalogCard kind="published" {...quiz} />
-          </li>
-        ))}
-        {showSignInCard && (
-          <li>
-            <MoreQuizzesCard />
-          </li>
-        )}
-      </ul>
+      <>
+        <ul className={catalogGridClass(totalCards)}>
+          {query.data.map((quiz) => (
+            <li key={quiz.slug}>
+              <CatalogCard
+                kind="published"
+                {...quiz}
+                onRequireSignIn={
+                  requireSignIn
+                    ? () =>
+                        setSignInTarget({
+                          quizId: quiz.id,
+                          quizName: quiz.name,
+                        })
+                    : undefined
+                }
+              />
+            </li>
+          ))}
+          {showSignInCard && (
+            <li>
+              <MoreQuizzesCard />
+            </li>
+          )}
+        </ul>
+
+        <GoogleSignInModal
+          isOpen={signInTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) setSignInTarget(null);
+          }}
+          callbackPath={signInTarget ? `/${signInTarget.quizId}` : "/quizes"}
+          heading="Sign in to start"
+          description={
+            signInTarget
+              ? `Continue with Google to take ${signInTarget.quizName} and save your submission.`
+              : undefined
+          }
+        />
+      </>
     );
   }
 
@@ -140,13 +175,18 @@ const cardClass =
 const pillClass =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-white/14 px-3 text-[12px] font-semibold text-white tabular-nums backdrop-blur-md";
 
-function CatalogCard(quiz: CatalogCardProps) {
+function CatalogCard({ onRequireSignIn, ...quiz }: CatalogCardProps) {
   const startHref =
     quiz.kind === "preview"
       ? `/quiz/${quiz.slug}`
       : quiz.isPublished && quiz.access === "free"
         ? `/${quiz.id}`
         : null;
+  const startClassName = buttonVariants({
+    variant: "cta",
+    className:
+      "btn-wipe-dark relative z-10 flex h-12 w-full cursor-pointer gap-2 bg-[#FDFCFA] px-6 text-[15px] tracking-[-0.01em] text-[#141210] shadow-[0_8px_20px_-6px_rgba(10,8,28,0.38)] active:scale-[0.97]",
+  });
 
   return (
     <article className={`${cardClass} h-full`}>
@@ -205,28 +245,44 @@ function CatalogCard(quiz: CatalogCardProps) {
           )}
         </div>
       </div>
-      {startHref && (
-        <Link
-          href={startHref}
-          prefetch={true}
-          aria-label={`Start now: ${quiz.name}`}
-          onClick={() => playTapPop()}
-          className={buttonVariants({
-            variant: "cta",
-            className:
-              "btn-wipe-dark relative z-10 flex h-12 w-full gap-2 bg-[#FDFCFA] px-6 text-[15px] tracking-[-0.01em] text-[#141210] shadow-[0_8px_20px_-6px_rgba(10,8,28,0.38)] active:scale-[0.97]",
-          })}
-        >
-          <ButtonWipeContent>
-            <Play
-              aria-hidden
-              className="size-3.5 fill-current"
-              strokeWidth={2.2}
-            />
-            <span>Start now</span>
-          </ButtonWipeContent>
-        </Link>
-      )}
+      {startHref &&
+        (onRequireSignIn ? (
+          <button
+            type="button"
+            aria-label={`Start now: ${quiz.name}`}
+            onClick={() => {
+              playTapPop();
+              onRequireSignIn();
+            }}
+            className={startClassName}
+          >
+            <ButtonWipeContent>
+              <Play
+                aria-hidden
+                className="size-3.5 fill-current"
+                strokeWidth={2.2}
+              />
+              <span>Start now</span>
+            </ButtonWipeContent>
+          </button>
+        ) : (
+          <Link
+            href={startHref}
+            prefetch={true}
+            aria-label={`Start now: ${quiz.name}`}
+            onClick={() => playTapPop()}
+            className={startClassName}
+          >
+            <ButtonWipeContent>
+              <Play
+                aria-hidden
+                className="size-3.5 fill-current"
+                strokeWidth={2.2}
+              />
+              <span>Start now</span>
+            </ButtonWipeContent>
+          </Link>
+        ))}
     </article>
   );
 }
