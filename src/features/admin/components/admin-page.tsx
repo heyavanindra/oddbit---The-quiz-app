@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { hasAdminAccess } from "@/features/auth/admin-access";
 import { authClient } from "@/features/auth/client";
+import { clearQuizSessions } from "@/features/quiz/client/session-storage";
 import { previewQuizSummary } from "@/features/quiz/preview-quiz";
 import type { AdminQuizSetSummary } from "@/schema/admin/types";
 import { useTRPC } from "@/trpc/client";
@@ -58,6 +59,7 @@ export default function AdminPage() {
         return;
       }
 
+      clearQuizSessions();
       const queryKey = trpc.quizzes.listAdmin.queryKey();
       await queryClient.cancelQueries({ queryKey });
       queryClient.removeQueries({ queryKey });

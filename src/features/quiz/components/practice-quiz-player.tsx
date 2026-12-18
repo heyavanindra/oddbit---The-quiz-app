@@ -27,6 +27,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
+import { authClient } from "@/features/auth/client";
 import { resolveCoverIllustration } from "@/features/quiz/covers";
 import { playTapPop, playTickSoft } from "@/lib/sound-effects";
 import { useSound } from "@/lib/preferences/sound";
@@ -42,7 +43,9 @@ import type {
 import {
   createSession,
   loadSession,
+  quizSessionScope,
   saveSession,
+  type QuizSessionScope,
 } from "../client/session-storage";
 import { secondsLeft } from "../timing";
 import { useQuizTimer } from "../client/use-quiz-timer";
@@ -104,11 +107,37 @@ export function PracticeQuizPlayer(props: QuizPlayerProps) {
     () => true,
     () => false,
   );
-  return hydrated ? <QuizAttempt {...props} /> : <PracticeQuizSkeleton />;
+  const { data: authSession, isPending: authPending } = authClient.useSession();
+  const [resolvedScope, setResolvedScope] = useState<QuizSessionScope | null>(
+    null,
+  );
+  const liveScope = authPending
+    ? null
+    : quizSessionScope(authSession?.user?.id);
+  if (liveScope !== null && liveScope !== resolvedScope) {
+    setResolvedScope(liveScope);
+  }
+  const storageScope = liveScope ?? resolvedScope;
+
+  if (!hydrated || storageScope === null) {
+    return <PracticeQuizSkeleton />;
+  }
+
+  return (
+    <QuizAttempt
+      key={`${props.quiz.id}:${storageScope}`}
+      {...props}
+      storageScope={storageScope}
+    />
+  );
 }
 
-function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
-  const [session, setSession] = useState(() => loadSession(quiz));
+function QuizAttempt({
+  quiz,
+  gradeAttempt,
+  storageScope,
+}: QuizPlayerProps & { storageScope: QuizSessionScope }) {
+  const [session, setSession] = useState(() => loadSession(quiz, storageScope));
   const [gradeStatus, setGradeStatus] = useState<"idle" | "pending" | "failed">(
     "idle",
   );
@@ -123,7 +152,7 @@ function QuizAttempt({ quiz, gradeAttempt }: QuizPlayerProps) {
   const questionScrollRef = useRef<HTMLDivElement>(null);
 
   const { currentIndex, answers, markedIds, result, deadlineMs } = session;
-  useEffect(() => saveSession(session), [session]);
+  useEffect(() => saveSession(session, storageScope), [session, storageScope]);
   function update(patch: Partial<QuizSession>) {
     setSession((prev) => ({ ...prev, ...patch }));
   }

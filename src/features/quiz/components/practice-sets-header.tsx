@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { AccountAvatar } from "@/features/auth/components/account-avatar";
 import { playTickSoft } from "@/lib/sound-effects";
 import { useSound } from "@/lib/preferences/sound";
 import { useTheme } from "@/lib/preferences/use-theme";
@@ -62,6 +63,8 @@ export function PracticeSetsHeader() {
               />
             )}
           </button>
+
+          <AccountAvatar />
         </div>
       </div>
     </header>

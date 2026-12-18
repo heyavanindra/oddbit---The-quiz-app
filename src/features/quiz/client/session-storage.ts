@@ -8,6 +8,16 @@ import type { QuizSession, VersionedQuiz } from "@/schema/quiz/types";
 
 const SESSION_PREFIX = "oddbit:practice-quiz:";
 
+export type QuizSessionScope = `user:${string}` | "guest";
+
+export function quizSessionScope(userId?: string | null): QuizSessionScope {
+  return userId ? `user:${userId}` : "guest";
+}
+
+function sessionKey(quizId: string, scope: QuizSessionScope) {
+  return `${SESSION_PREFIX}${scope}:${quizId}`;
+}
+
 const storedOptionIdsSchema = z.union([
   z.array(z.string()),
   z.string().transform((optionId) => [optionId]),
@@ -80,9 +90,12 @@ export function restoreSession(quiz: VersionedQuiz, value: unknown) {
   return session;
 }
 
-export function loadSession(quiz: VersionedQuiz) {
+export function loadSession(
+  quiz: VersionedQuiz,
+  scope: QuizSessionScope = "guest",
+) {
   try {
-    const raw = localStorage.getItem(SESSION_PREFIX + quiz.id);
+    const raw = localStorage.getItem(sessionKey(quiz.id, scope));
     if (raw)
       return restoreSession(quiz, JSON.parse(raw)) ?? createSession(quiz);
   } catch {
@@ -91,13 +104,33 @@ export function loadSession(quiz: VersionedQuiz) {
   return createSession(quiz);
 }
 
-export function saveSession(session: QuizSession) {
+export function saveSession(
+  session: QuizSession,
+  scope: QuizSessionScope = "guest",
+) {
   try {
     localStorage.setItem(
-      SESSION_PREFIX + session.quizId,
+      sessionKey(session.quizId, scope),
       JSON.stringify(session),
     );
   } catch {
     // Keep the in-memory attempt usable when storage is unavailable.
+  }
+}
+
+export function clearQuizSessions() {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(SESSION_PREFIX)) {
+        keys.push(key);
+      }
+    }
+    for (const key of keys) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors during sign-out cleanup.
   }
 }
