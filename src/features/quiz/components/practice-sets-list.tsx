@@ -3,13 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import Link from "next/link";
+import { useState } from "react";
 import { Clock, FileText, Play } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { ButtonWipeContent } from "@/components/ui/button-wipe-content";
+import { authClient } from "@/features/auth/client";
 import { playTapPop } from "@/lib/sound-effects";
 import type { PublicPracticeSetSummary } from "@/schema/quiz/types";
 import { useTRPC } from "@/trpc/client";
 import type { AppRouter } from "@/trpc/router";
+import { MoreQuizzesCard } from "./more-quizzes-card";
 import { QuizCardCover } from "./quiz-card-cover";
 
 export function PracticeSetsList({
@@ -37,49 +40,75 @@ type CatalogCardProps =
 const catalogNoticeClass =
   "mt-6 rounded-[24px] border border-border bg-card p-6 text-[15px] text-muted-foreground";
 
+function catalogGridClass(count: number) {
+  if (count === 1) return "mt-6 w-full max-w-[360px]";
+  if (count === 2) return "mt-6 grid max-w-[744px] gap-6 sm:grid-cols-2";
+  return "mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
+}
+
 function QuizCatalog({ previewSet }: { previewSet: PublicPracticeSetSummary }) {
   const trpc = useTRPC();
   const query = useQuery({
     ...trpc.quizzes.listPublished.queryOptions(),
     retry: false,
   });
+  const {
+    data: session,
+    isPending: loadingSession,
+    error: sessionError,
+  } = authClient.useSession();
+  const [sessionResolved, setSessionResolved] = useState(false);
+
+  if (!loadingSession && !sessionResolved) {
+    setSessionResolved(true);
+  }
+
+  const showSignInCard = sessionResolved && !session?.user && !sessionError;
 
   if (query.data) {
     if (query.data.length === 0) {
       return <p className={catalogNoticeClass}>No published quizzes yet.</p>;
     }
 
+    const totalCards = query.data.length + (showSignInCard ? 1 : 0);
+
     return (
-      <ul
-        className={`mt-6 ${
-          query.data.length === 1
-            ? "w-full max-w-[360px]"
-            : query.data.length === 2
-              ? "grid max-w-[744px] gap-6 sm:grid-cols-2"
-              : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        }`}
-      >
+      <ul className={catalogGridClass(totalCards)}>
         {query.data.map((quiz) => (
           <li key={quiz.slug}>
             <CatalogCard kind="published" {...quiz} />
           </li>
         ))}
+        {showSignInCard && (
+          <li>
+            <MoreQuizzesCard />
+          </li>
+        )}
       </ul>
     );
   }
 
   if (query.error?.data?.code === "SERVICE_UNAVAILABLE") {
+    const totalCards = 1 + (showSignInCard ? 1 : 0);
+
     return (
-      <div className="mt-6 w-full max-w-[360px]">
-        <CatalogCard
-          kind="preview"
-          slug={previewSet.slug}
-          name={previewSet.name}
-          coverImage={previewSet.cover_image ?? null}
-          timeLimitMinutes={previewSet.time_limit_minutes}
-          questionCount={previewSet.questionCount}
-        />
-      </div>
+      <ul className={catalogGridClass(totalCards)}>
+        <li>
+          <CatalogCard
+            kind="preview"
+            slug={previewSet.slug}
+            name={previewSet.name}
+            coverImage={previewSet.cover_image ?? null}
+            timeLimitMinutes={previewSet.time_limit_minutes}
+            questionCount={previewSet.questionCount}
+          />
+        </li>
+        {showSignInCard && (
+          <li>
+            <MoreQuizzesCard />
+          </li>
+        )}
+      </ul>
     );
   }
 

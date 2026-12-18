@@ -564,3 +564,62 @@
     }
   }
 }
+
+/* Companion "More quizzes" sign-in poster deck */
+.signin-deck-card {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.signin-deck-item {
+  transition: transform 240ms var(--ease-out);
+  will-change: transform;
+}
+
+.signin-deck-left {
+  transform: translate3d(-44px, 8px, 0) rotate(-10deg);
+}
+
+.signin-deck-center {
+  transform: translate3d(0, -2px, 0) rotate(0deg);
+}
+
+.signin-deck-right {
+  transform: translate3d(44px, 8px, 0) rotate(10deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signin-deck-card:hover .signin-deck-left,
+  .signin-deck-card:focus-within .signin-deck-left {
+    transform: translate3d(-56px, 4px, 0) rotate(-14deg);
+  }
+
+  .signin-deck-card:hover .signin-deck-center,
+  .signin-deck-card:focus-within .signin-deck-center {
+    transform: translate3d(0, -8px, 0) scale(1.03);
+  }
+
+  .signin-deck-card:hover .signin-deck-right,
+  .signin-deck-card:focus-within .signin-deck-right {
+    transform: translate3d(56px, 4px, 0) rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signin-deck-card {
+    transition: opacity 160ms ease;
+    transform: none;
+  }
+
+  .signin-deck-item {
+    transition: none;
+  }
+}
