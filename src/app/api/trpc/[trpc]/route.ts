@@ -22,8 +22,14 @@ function limitPostBody(request: Request) {
     }),
   );
 
-  const init = { body, duplex: "half" as const };
-  return new Request(request, init);
+  const init = {
+    method: request.method,
+    headers: request.headers,
+    signal: request.signal,
+    body,
+    duplex: "half" as const,
+  };
+  return new Request(request.url, init);
 }
 
 async function handler(request: Request) {
