@@ -39,7 +39,7 @@ export function LandingPage() {
                 <Link
                   href="/quizes"
                   onClick={() => playTapPop()}
-                  className="mt-5 inline-flex min-h-11 items-center rounded-full border border-border bg-card px-5 text-[14px] font-semibold text-foreground transition-colors hover:border-foreground"
+                  className="mt-5 inline-flex min-h-11 items-center rounded-full border border-border bg-card px-5 text-[14px] font-semibold text-foreground shadow-[var(--shadow-capsule)] transition-[box-shadow,background-color,transform] duration-150 ease-[var(--ease-out)] hover:bg-[color-mix(in_oklch,var(--card),var(--foreground)_3%)] hover:shadow-[var(--shadow-tile)] focus-visible:shadow-[0_0_16px_color-mix(in_oklch,var(--ring)_45%,transparent),var(--shadow-tile)] focus-visible:outline-none active:scale-[0.98]"
                 >
                   Browse free quizes
                 </Link>
